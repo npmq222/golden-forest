@@ -14,7 +14,16 @@
    viết độc lập và các test tính chất.
 4. **Đăng ký ở cuối.** Trước khi mở holdout, viết một văn bản xác nhận ngắn: hệ nào, kiểm định nào, ngưỡng, N. Đóng dấu
    OpenTimestamps và đăng ký OSF. Mở rồi thì không chạy lại; lỗi tìm ra sau đó báo kèm như erratum.
-5. **Tái lập theo sai số.** Ghim commit code, manifest dữ liệu (sha256) và seed. Không đòi hash model trùng từng bit.
+5. **Tái lập ở mức kết luận, đo bằng nhiễu seed.** Hai máy khác nhau cho tín hiệu từng dòng khác nhau, nhất là ở đuôi
+   điểm cao (canopy: tương quan hạng 0,992–0,995 với cùng đầu vào, 6,5–8,9% số dòng top 10% đổi), nên không so tín hiệu
+   từng dòng hay hash model.
+   - Mọi kết luận dựa trên trung bình nhiều seed, báo kèm dải seed (min–max trên các tổ hợp seed).
+   - Lần chạy lại tái lập được khi các chỉ số đánh giá (IC, lift q95, lợi nhuận theo ngày) nằm trong dải seed của lần
+     gốc. Khác biệt nằm trong dải seed không phải là phát hiện.
+   - Mọi lần chạy ghi commit code, manifest dữ liệu (sha256), seed và môi trường (CPU/GPU, hệ điều hành, phiên bản
+     thư viện), để giải thích khi có lệch.
+   - Holdout: lưu mọi model đã fit cùng dự đoán của chúng và băm các file đó; kiểm định chấm trên chính các file này.
+     Khác máy không làm lần chạy mất hiệu lực.
 
 ## 1. Dữ liệu
 
