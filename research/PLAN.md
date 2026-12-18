@@ -30,6 +30,8 @@
 **Nguồn:** kho tick L1 lịch sử của Darwinex (`tickdata.darwinex.com`, FTP, cần tài khoản Darwinex; biến môi trường
 `DARWINEX_FTP_USER`, `DARWINEX_FTP_PASS`). Mỗi giờ một file `.log.gz` riêng cho `BID` và `ASK`: thời điểm (mili giây),
 giá và khối lượng của mỗi lần cập nhật quote. Không mất phí. Có đủ luồng quote, không chỉ quote tại lúc có trade.
+Mốc thời gian là UTC, có phần mili giây (theo diễn đàn StrategyQuant, khoảng 2021). Biểu đồ MT4 của Darwinex dùng giờ máy
+chủ UTC+2/+3, nên so với MT4 phải đổi giờ; đổi sang giờ New York bằng `goldenforest.calendar`.
 
 | Mã | Chỉ số | Có dữ liệu từ | Bước giá | Phí mỗi chiều |
 |---|---|---|---|---|
