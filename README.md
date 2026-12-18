@@ -2,8 +2,8 @@
 
 Nghiên cứu định lượng trên futures chỉ số Mỹ (CME `ES`, `NQ`, `YM`), dữ liệu Databento.
 
-**Trạng thái (2026-12-18):** làm lại từ đầu. Kế hoạch nghiên cứu đang được viết lại. Chưa có seal holdout và
-chưa tải dữ liệu thị trường nào.
+**Trạng thái (2026-12-18):** kế hoạch làm việc ở [research/PLAN.md](research/PLAN.md). Chưa có seal holdout và chưa tải
+dữ liệu thị trường nào.
 
 ## Hiện có
 
