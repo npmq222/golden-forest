@@ -1,6 +1,6 @@
 # golden-forest
 
-Nghiên cứu định lượng trên futures chỉ số Mỹ (CME `ES`, `NQ`, `YM`), dữ liệu Databento.
+Nghiên cứu định lượng trên CFD chỉ số Mỹ của Darwinex (`SPXm`, `NDXm`, `WS30`), dữ liệu tick L1 của Darwinex.
 
 **Trạng thái (2026-12-18):** kế hoạch làm việc ở [research/PLAN.md](research/PLAN.md). Chưa có seal holdout và chưa tải
 dữ liệu thị trường nào.

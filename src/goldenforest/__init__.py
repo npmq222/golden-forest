@@ -1,1 +1,1 @@
-"""goldenforest: quantitative research on US index futures (CME ES, NQ, YM) with Databento data."""
+"""goldenforest: quantitative research on Darwinex US index CFDs (SPXm, NDXm, WS30)."""
