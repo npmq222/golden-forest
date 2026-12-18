@@ -1,0 +1,1 @@
+{"label": "holdout seal: holdout 1 2025-01-01..2026-12-31, holdout 2 from 2027-01-01 (git blob at sealing commit 145d183)", "path": "research/holdout_seal.json", "sha256": "87126a719ee5db79a409e511edf37d5aec6b78e27896b0ed3d310b660c79162b", "bytes": 1406, "utc": "2026-12-18T09:10:00Z", "git_head": "145d183acda049cc530e8f2f30ce6b07c0b97941"}
