@@ -1,0 +1,27 @@
+[project]
+name = "goldenforest"
+version = "0.1.0"
+description = "Quantitative research on US index futures (CME ES, NQ, YM) with Databento data"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "polars>=1.30",
+    "requests>=2.31",
+    "tzdata; sys_platform == \"win32\"",  # zoneinfo has no time zone database on Windows (America/New_York)
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-m 'not network'"
+markers = ["network: downloads real data (run with: pytest -m network)"]
