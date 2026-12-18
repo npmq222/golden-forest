@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Commit-reveal, matching canopy's scripts/research/commit_hash.py: a file that counts is committed by its SHA-256 in
+Commit-reveal: a file that counts is committed by its SHA-256 in
 research/commitments.jsonl and stamped with OpenTimestamps (research/timestamps/<sha256[:16]>.ots).
 
     commit_hash.py <file> --label "<what it is>" [--path <path to record>]
@@ -37,9 +37,6 @@ main()
 def _ots_python() -> str | None:
     if importlib.util.find_spec("otsclient") is not None:
         return sys.executable
-    canopy_py = ROOT.parent / "canopy" / ".venv" / "Scripts" / "python.exe"
-    if canopy_py.exists():
-        return str(canopy_py)
     return None
 
 

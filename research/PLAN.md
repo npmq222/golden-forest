@@ -51,11 +51,12 @@ null, số dòng.
 
 | Miền | Khoảng | Vai trò |
 |---|---|---|
-| Phát triển | từ đầu dữ liệu được tải tới trước holdout 1 | Thăm dò; chia tune và OOS walk-forward tuỳ nghiên cứu, không khoá trước |
-| Holdout 1 | **chờ chốt** (đề xuất 2024-10-01 → 2026-09-30) | Mở một lần, cho kiểm định xác nhận |
+| Phát triển | từ đầu dữ liệu được tải tới 2024-12-31 | Thăm dò; chia tune và OOS walk-forward tuỳ nghiên cứu, không khoá trước |
+| Holdout 1 | 2025-01-01 → 2026-12-31 | Mở một lần, cho kiểm định xác nhận |
 | Holdout 2 | dòng quyết định từ 2027-01-01 | Dữ liệu tương lai, mù thật; chạy theo thủ tục đã đóng băng |
 
-Embargo giữa miền phát triển và holdout 1: ít nhất horizon dài nhất (đề xuất 1 ngày).
+Ngày tính theo UTC, embargo 1 ngày: dòng quyết định cuối của miền phát triển là 2024-12-31 00:00 UTC. Seal đóng ngày
+2026-12-18 (`research/holdout_seal.json`, đọc qua `goldenforest.seal`). Tháng 2026-12 tải sau khi hết tháng, cũng tải mù.
 
 ## 3. Câu hỏi nghiên cứu (mở)
 
@@ -96,7 +97,7 @@ Chi tiết viết khi làm engine. Tối thiểu cần có:
 
 ## 6. Thứ tự công việc
 
-1. Chốt miền holdout 1. Viết seal tối giản (holdout 1, holdout 2, giữ mù dữ liệu), đóng dấu thời gian, push.
+1. ~~Seal tối giản (holdout 1, holdout 2, giữ mù dữ liệu), đóng dấu thời gian, push.~~ Xong 2026-12-18.
 2. `scripts/fetch_databento.py`: báo giá, chờ duyệt, tải miền phát triển; tải holdout mù.
 3. Kiểm tra dữ liệu: roll, khoảng trống, phiên, ngày lễ.
 4. Engine khớp lệnh, kèm simulator tham chiếu và test.
@@ -106,7 +107,6 @@ Chi tiết viết khi làm engine. Tối thiểu cần có:
 
 ## 7. Việc chờ quyết
 
-- Miền holdout 1.
 - Tải từ năm nào (dữ liệu có từ 2010-06) và chi phí chấp nhận được.
 - Quy tắc roll: chuỗi liên tục của Databento (`ES.v.0`, theo volume) hay tự tải từng hợp đồng rồi roll theo quy tắc riêng.
 - Phí mỗi hợp đồng dùng làm mặc định.

@@ -1,0 +1,20 @@
+{
+ "status": "sealed",
+ "sealed_on": "2026-12-18",
+ "study": "golden-forest: quantitative research on US index futures",
+ "unit": "decision",
+ "embargo_minutes": 1440,
+ "holdout_1": {
+  "decision_date_from": "2025-01-01",
+  "decision_date_to": "2026-12-31"
+ },
+ "holdout_2": {
+  "decision_date_from": "2027-01-01",
+  "decision_date_to": null
+ },
+ "dates": "UTC calendar days. A holdout holds every row whose decision time (UTC ms) falls in [decision_date_from 00:00 UTC, day after decision_date_to 00:00 UTC); holdout_2 has no end.",
+ "exploration": "rows with decision_ms + embargo_minutes <= holdout_1.decision_date_from 00:00 UTC; the labels and features of exploration rows read no data at or after that instant.",
+ "data_rule": "holdout data may be downloaded and stored before it is opened; until then only schema, null counts, row counts and file counts of it are read or printed.",
+ "opening_rule": "holdout_1 is opened once, after a confirmatory document (systems, test, threshold, number of trials) is written, timestamped and registered; after its result is written it is not rerun, and errors found later are reported with it. holdout_2 is scored mechanically by the frozen procedure as its data arrives.",
+ "immutability": "this file does not change after its sealing commit; its proof of time is the OpenTimestamps stamp of its git blob (research/commitments.jsonl, research/timestamps/)."
+}
