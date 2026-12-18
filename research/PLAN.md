@@ -85,6 +85,12 @@ Chi tiết viết khi làm engine. Tối thiểu cần có:
 - Mỗi lần chỉ đổi một yếu tố.
 - Tầng tín hiệu: IC, lift ở q95 và mean R; tầng vị thế: lợi nhuận theo ngày, max DD, số vị thế.
 - Báo khoảng dao động giữa các seed; tách Long và Short.
+- Số seed: thăm dò dùng 3 seed; so sánh để chốt quyết định và hệ cuối dùng 5–6 seed, báo dải [min..max] trên các tổ
+  hợp 3 seed. Sớm chạy một thí nghiệm khoảng 10 seed trên một mô hình đơn giản để đo trực tiếp dải nhiễu của 3 và
+  5 seed trên dữ liệu futures (canopy: 1 seed lệch Sharpe tới 1,2; ens 3 seed lệch q95 khoảng ±7% với Long, ±16%
+  với Short, IR ngày khoảng ±25%; Short nhiễu hơn Long).
+- Nhiễu seed khác nhau theo chỉ số: IC ổn định, lift q95 vừa, Sharpe/IR ngày rất nhiễu. So sánh biến thể dựa trên IC
+  và lift q95, không dựa trên IR ngày.
 - Kelly hay sizing đòn bẩy chỉ xét ở bước cuối.
 - Mỗi báo cáo ghi riêng (A) mô hình được train trên gì và (B) luật giao dịch dùng để chấm.
 
