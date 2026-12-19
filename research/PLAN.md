@@ -8,8 +8,9 @@
 1. **Thăm dò tự do, xác nhận khoá muộn.** Chỉ khoá sớm hai thứ, trong seal (`research/holdout_seal.json`): miền ngày
    holdout và quy tắc giữ mù dữ liệu holdout. Seal không ghi nguồn dữ liệu hay phương pháp. Sự kiện, feature, horizon,
    mô hình, luật giao dịch và sizing đều được thăm dò tự do trên miền phát triển.
-2. **Đếm mọi lần thử.** Mỗi biến thể được chấm trên OOS ghi một dòng vào `research/trials.jsonl` (chỉ ghi thêm). N,
-   DSR và PBO lúc viết bài tính từ sổ này.
+2. **Đếm mọi lần thử, cổng là holdout.** Mỗi biến thể được chấm trên OOS ghi một dòng vào `research/trials.jsonl`
+   (chỉ ghi thêm), để bài báo cáo trung thực N, DSR và PBO. DSR (và SR0) không làm cổng chặn: cổng duy nhất để công nhận
+   kết quả là holdout.
 3. **Engine trước kết quả.** Trước lần chấm OOS đầu tiên, simulator khớp lệnh phải qua đối chiếu với một bản tham chiếu
    viết độc lập và các test tính chất.
 4. **Đăng ký ở cuối.** Trước khi mở holdout, viết một văn bản xác nhận ngắn: hệ nào, kiểm định nào, ngưỡng, N. Đóng dấu
@@ -186,12 +187,13 @@ Chi tiết viết khi làm engine. Tối thiểu cần có:
 
 ### 5.2 Chia walk-forward (nháp chờ duyệt)
 
-- Miền phát triển 2012–2024. OOS theo năm dương lịch 2016 → 2024 (9 fold); mỗi fold train trên mọi năm trước nó
-  (cửa sổ mở rộng). 2012–2015 chỉ để train (tick thưa).
+- Miền phát triển 2012–2024. OOS theo năm dương lịch 2020 → 2024 (5 fold); mỗi fold train trên mọi năm trước nó
+  (cửa sổ mở rộng), fold đầu train trên 2012–2019. Năm năm OOS là đủ: có COVID 2020, năm giảm 2022 và hồi phục
+  2023–2024; lấy OOS sâu hơn ít ý nghĩa vì alpha có thể suy giảm theo thời gian. 2012–2019 chỉ để train và tune.
 - Purge: bỏ khỏi train các sự kiện có horizon nhãn chạm điểm đầu fold OOS; embargo 1 ngày giao dịch (dài hơn horizon
   lớn nhất 240 phút).
 - Tune siêu tham số chỉ trong train: năm cuối của train làm tập validation. OOS không dùng để chọn gì trong fold đó.
-- Kết quả của một trial là gộp 9 fold OOS; báo thêm theo từng năm để thấy hệ có sống nhờ riêng 2020 hay 2022 không.
+- Kết quả của một trial là gộp 5 fold OOS; báo thêm theo từng năm để thấy hệ có sống nhờ riêng 2020 hay 2022 không.
 - Mô hình cuối cho holdout train trên toàn bộ 2012–2024 với cấu hình đã chọn.
 
 ### 5.3 Mô hình chuẩn để so (nháp chờ duyệt)
@@ -207,16 +209,16 @@ của mô hình theo cụm (mục 5.1) cho p-value của phần "chọn hướng
 
 ### 5.4 Thế nào là một trial (nháp chờ duyệt)
 
-- **Một trial** = một cấu hình đầy đủ được chấm trên OOS (9 fold) một lần: họ sự kiện và tham số, tập mã, cửa sổ
+- **Một trial** = một cấu hình đầy đủ được chấm trên OOS (5 fold) một lần: họ sự kiện và tham số, tập mã, cửa sổ
   (d, H, k), định nghĩa nhãn, tập feature, lớp mô hình cùng không gian tìm siêu tham số, luật giao dịch. Tune trong train
   không tính thêm trial, nhưng ghi kích thước không gian tìm. Sửa bất kỳ phần nào rồi chấm lại là trial mới, kể cả
   sửa lỗi (ghi `fixes: <trial id>`).
 - **Không phải trial:** thống kê mô tả không có hướng lệnh và không chấm lời lỗ (như các số đo chi phí/σ ở mục 3, 4).
 - **Ghi `research/trials.jsonl`** (chỉ ghi thêm): id, thời điểm, commit code, hash cấu hình, hash manifest dữ liệu,
   seed, môi trường, họ, chỉ số theo fold (IC, lift q95, mean R, lợi nhuận ngày), so với B0–B3.
-- **Đa kiểm định:** N của DSR là tổng số trial trong sổ; báo thêm N hiệu dụng (phân cụm theo tương quan lợi nhuận ngày
-  giữa các trial). PBO tính trên các trial cùng họ. Ngân sách mềm: khoảng 100 trial trước khi đăng ký; vượt thì ghi lý
-  do, không xoá.
+- **Đa kiểm định:** chỉ để báo cáo, không làm cổng (cổng là holdout, mục 0). N của DSR là tổng số trial trong sổ;
+  báo thêm N hiệu dụng (phân cụm theo tương quan lợi nhuận ngày giữa các trial) và PBO trên các trial cùng họ. Không
+  giới hạn số trial; không xoá dòng nào.
 
 ## 6. Thứ tự công việc
 
