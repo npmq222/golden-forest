@@ -1,1 +1,1 @@
-"""goldenforest: quantitative research on Darwinex US index CFDs (SPXm, NDXm, WS30)."""
+"""goldenforest: quantitative research on US index CFDs (Dukascopy bid/ask ticks)."""

@@ -1,6 +1,6 @@
 # Kế hoạch nghiên cứu golden-forest
 
-**Bản làm việc 0.1, 2026-12-18.** Đây là tài liệu sống: sửa thẳng khi nghiên cứu cho thấy cần đổi, không ghi "sai lệch".
+**Bản làm việc 0.2, 2026-12-19.** Đây là tài liệu sống: sửa thẳng khi nghiên cứu cho thấy cần đổi, không ghi "sai lệch".
 Đây không phải bản đăng ký. Bản đăng ký là văn bản xác nhận viết ở bước 6 của mục 6.
 
 ## 0. Nguyên tắc
@@ -27,53 +27,75 @@
 
 ## 1. Dữ liệu
 
-**Nguồn:** kho tick L1 lịch sử của Darwinex (`tickdata.darwinex.com`, FTP, cần tài khoản Darwinex; biến môi trường
-`DARWINEX_FTP_USER`, `DARWINEX_FTP_PASS`). Mỗi giờ một file `.log.gz` riêng cho `BID` và `ASK`: thời điểm (mili giây),
-giá và khối lượng của mỗi lần cập nhật quote. Không mất phí. Có đủ luồng quote, không chỉ quote tại lúc có trade.
-Mốc thời gian là UTC, có phần mili giây (theo diễn đàn StrategyQuant, khoảng 2021). Biểu đồ MT4 của Darwinex dùng giờ máy
-chủ UTC+2/+3, nên so với MT4 phải đổi giờ; đổi sang giờ New York bằng `goldenforest.calendar`.
+**Nguồn chính:** kho dữ liệu chính thức của Dukascopy trên S3, `s3://cfg-public-proper-wallaby` (eu-west-1, Requester
+Pays: người tải trả phí request và đường truyền, khoảng vài chục cent cho toàn bộ dữ liệu dưới đây; tài liệu:
+wiki.dukascopy.com/en/development/data-export). Khoá AWS chỉ đọc nằm trong biến môi trường
+`DUKASCOPY_S3_ACCESS_KEY_ID`, `DUKASCOPY_S3_SECRET_ACCESS_KEY`. Darwinex bị bỏ làm nguồn: lịch sử MT5 của gói Zero futures
+quá mỏng cho miền phát triển (ES chỉ có quote thật từ 2025) và không có quyền FTP tick.
 
-| Mã | Chỉ số | Có dữ liệu từ | Bước giá | Phí mỗi chiều |
-|---|---|---|---|---|
-| `SPXm` | S&P 500 | 2018-06-27 | 0,01 | $0,0275 mỗi đơn vị chỉ số |
-| `NDXm` | Nasdaq-100 | 2018-06-27 | 0,01 | $0,275 mỗi đơn vị chỉ số |
-| `WS30` | Dow Jones | 2017-10-01 | 0,01 | $0,35 mỗi đơn vị chỉ số |
+Cấu trúc bucket (kiểm 2026-12-19): `SYMBOL/YYYY/MM/...`, **tháng đánh số từ 0** (`00` = tháng 1; wiki ghi sai là từ 1).
+Mỗi ngày có `DD_ticks.bi5` và thư mục `DD/` chứa nến phút, giờ, ngày cho `BID` và `ASK`. File nén LZMA, bản ghi
+big-endian; giá là số nguyên, chia cho hệ số của từng mã (chỉ số, vàng, dầu, JPY: 10³; EURUSD, AUDUSD: 10⁵; BTC: 10).
+Ngày không có file tick là ngày không có quote. Nến có đủ 1440 phút mỗi ngày; nến volume 0 là nến lấp, lặp giá cũ.
 
-Ngày bắt đầu và phí lấy từ thiết kế Darwinex trước (2026-11); kiểm lại với FTP và biểu phí hiện tại trước khi dùng.
+**Mã giao dịch: tick bid/ask** (`scripts/fetch_dukascopy.py`), CFD chỉ số của Dukascopy:
+
+| Mã | Chỉ số | Có tick từ | Tick 2011–2024 |
+|---|---|---|---|
+| `USA500IDXUSD` | S&P 500 | 2011-09 | 154 triệu |
+| `USATECHIDXUSD` | Nasdaq-100 | 2011-09 | 533 triệu |
+| `USA30IDXUSD` | Dow Jones | 2011-09 | 373 triệu |
+
+Mật độ tick tăng mạnh từ 2015 và đổi theo năm (S&P 500 thưa hơn hẳn hai mã kia); phải kiểm trước khi dùng mật độ tick
+làm feature. Mỗi tick là một lần đổi giá tốt nhất (thời điểm mili giây UTC, bid, ask, khối lượng hai phía), không phải
+trade.
+
+**Mã feature: nến 1 phút bid/ask** (`scripts/fetch_dukascopy_m1.py`; có quote từ 2011-01 hoặc 2011-09 nếu không ghi khác):
+- Chỉ số ngoài Mỹ: `DEUIDXEUR` (DAX, nến từ 2013-09; tick từ 2012), `GBRIDXGBP` (FTSE 100), `EUSIDXEUR` (Euro Stoxx 50), `JPNIDXJPY` (Nikkei 225),
+  `HKGIDXHKD` (Hang Seng).
+- Tiền tệ: `USDJPY`, `AUDUSD`, `EURUSD`, `DOLLARIDXUSD` (DXY, từ 2017-12).
+- Hàng hoá: `XAUUSD`, `LIGHTCMDUSD` (WTI).
+- Lãi suất: `USTBONDTRUSD` (từ 2018-01), `TLTUSUSD` (từ 2017-01).
+- Mỹ khác: `USSC2000IDXUSD` (Russell 2000, từ 2019-03), `SPYUSUSD`, `QQQUSUSD` (CFD ETF, chỉ giờ Mỹ, từ 2017-01).
+- Khẩu vị rủi ro: `BTCUSD` (từ 2017-05, có giá cuối tuần).
+
+Không lấy: `VOLIDXUSD` (VIX, chỉ từ 2023; dùng VIX ngày của Cboe), các mã cũ `US30USD`/`US500USD`/`USTECUSD` (dừng 2014).
 
 Giới hạn của dữ liệu CFD, cần ghi rõ trong bài:
-- Giá là giá của broker, không phải giá khớp trên sàn. "Khối lượng" là khối lượng gắn với quote của broker, và số lần
-  cập nhật quote, không phải khối lượng hợp đồng khớp thật.
-- Kết quả gắn với một broker; chi phí (spread, phí, swap qua đêm) là của Darwinex.
-- Lịch sử ngắn hơn futures: miền phát triển khoảng 6,5 năm.
+- Giá là báo giá của Dukascopy, không phải giá khớp trên sàn; khối lượng là khối lượng gắn với quote.
+- Spread lấy từ chính dữ liệu bid/ask; kết quả gắn với giá của một nhà cung cấp.
+- Nơi giao dịch thật (broker nào, phí, swap) còn mở (mục 7): nếu khác Dukascopy thì phải đo chênh lệch giá và chi phí.
 
-**Lưu trữ:** Parquet theo mã và tháng, manifest sha256 cho mỗi file. Tháng thuộc holdout tải "mù": chỉ in schema, số
-null, số dòng.
+**Lưu trữ:** `data/` (không đưa vào git): file gốc `data/raw/dukascopy/` giữ nguyên như tải về, Parquet theo mã và tháng ở
+`data/dukascopy/` (tick) và `data/dukascopy_m1/` (nến). Manifest mỗi tháng (số file, số dòng, sha256 file gốc và Parquet)
+ở `research/manifests/`, có trong git. Script từ chối tải tháng chạm holdout. Holdout sẽ tải sau, mù: chỉ in schema,
+số null, số dòng.
 
-**Dữ liệu ngày (nếu cần):** FRED, Cboe VIX, CFTC COT, mỗi giá trị có `available_ms` nhân quả.
+**Dữ liệu ngày (nếu cần):** FRED, Cboe VIX và put/call, CFTC COT, AAII; mỗi giá trị có `available_ms` nhân quả.
 
 ## 2. Phân miền thời gian
 
 | Miền | Khoảng | Vai trò |
 |---|---|---|
-| Phát triển | 2018-07-01 → 2024-12-31 (khoảng 6,5 năm) | Thăm dò; chia tune và OOS walk-forward tuỳ nghiên cứu, không khoá trước |
+| Phát triển | 2012-01-01 → 2024-12-31 (13 năm; điểm đầu còn mở, dữ liệu trước 2015 thưa) | Thăm dò; chia tune và OOS walk-forward tuỳ nghiên cứu, không khoá trước |
 | Holdout 1 | 2025-01-01 → 2026-12-31 | Mở một lần, cho kiểm định xác nhận |
 | Holdout 2 | dòng quyết định từ 2027-01-01 | Dữ liệu tương lai, mù thật; chạy theo thủ tục đã đóng băng |
 
 Ngày tính theo UTC, embargo 1 ngày: dòng quyết định cuối của miền phát triển là 2024-12-31 00:00 UTC. Seal đóng ngày
 2026-12-18 (`research/holdout_seal.json`, đọc qua `goldenforest.seal`). Tháng 2026-12 tải sau khi hết tháng, cũng tải mù.
 Trường `study` của seal ghi "US index futures": cùng ngày, sau khi niêm phong và trước khi tải dữ liệu nào, nghiên cứu
-chuyển sang CFD của Darwinex vì giá dữ liệu futures; ngày holdout không đổi.
+chuyển sang CFD vì giá dữ liệu futures; ngày 2026-12-19 nguồn chuyển từ Darwinex sang Dukascopy và miền phát triển kéo
+về trước (từ 2018-07 thành 2012-01). Ngày holdout không đổi.
 
 ## 3. Câu hỏi nghiên cứu (mở)
 
-Câu hỏi chung: trên CFD chỉ số Mỹ của Darwinex, có quy tắc vào lệnh nào dự báo được lợi nhuận ròng ngoài mẫu, sau khi tính đủ
+Câu hỏi chung: trên CFD chỉ số Mỹ, có quy tắc vào lệnh nào dự báo được lợi nhuận ròng ngoài mẫu, sau khi tính đủ
 spread, bước giá, độ trễ, trượt giá và phí hay không?
 
 Các hướng thăm dò ban đầu. Đây là giả thuyết, chưa phải cam kết:
 - Sự kiện khối lượng hoặc biến động nội ngày, đã khử chu kỳ theo phút New York.
 - Phản ứng quanh tin 08:30 NY và giờ mở phiên cash 09:30 NY.
-- Quan hệ dẫn dắt giữa SPXm, NDXm và WS30.
+- Quan hệ dẫn dắt giữa S&P 500, Nasdaq-100 và Dow; và từ các thị trường ở mục 1 (châu Âu, châu Á, tiền tệ, lãi suất).
 - Vào lệnh limit hay market; giữ trong ngày hay qua đêm.
 
 Horizon, định nghĩa sự kiện, nhãn và luật giao dịch sẽ được chọn bằng nghiên cứu trên miền phát triển.
@@ -85,7 +107,19 @@ Chi tiết viết khi làm engine. Tối thiểu cần có:
 - Lệnh limit mua chỉ khớp khi giá ask xuyên qua giá limit ít nhất 1 tick (bán: bid); không biết vị trí trong hàng đợi.
 - Lệnh market và cắt lỗ khớp ở phía đối diện (mua ở ask, bán ở bid), theo quy tắc bi quan.
 - Khi TP và SL cùng chạm trong một khoảng không phân biệt được thứ tự thì SL thắng.
-- Phí theo đơn vị chỉ số mỗi chiều (mục 1); swap tính cho mỗi đêm giữ vị thế.
+- Spread theo bid/ask của dữ liệu; phí và swap của nơi giao dịch (mục 7) tính cho mỗi chiều và mỗi đêm giữ vị thế.
+- Phí mặc định: biểu phí Dukascopy (2026-12-19, dukascopy.com/swiss/english/about/fee-schedule), USD trên 1 triệu USD
+  mỗi chiều, mức thấp nhất trong ba tiêu chí nạp ròng, vốn, khối lượng 30 ngày. Chấm theo mức ≥$25k; kiểm độ nhạy ở <$5k.
+
+  | Nạp ròng / vốn | FX | Chỉ số, kim loại, hàng hoá, bond |
+  |---|---|---|
+  | < $5k | 35 | 52,5 |
+  | ≥ $25k | 25 | 37,5 |
+  | ≥ $50k | 18 | 27 |
+
+  MT4 thêm $5 mỗi triệu cho cả vòng. Đo trên miền phát triển (spread trung vị + 2 lần phí, so với |lợi nhuận 60 phút|
+  trung vị theo giờ NY): Nasdaq và Dow 7–10% lúc 09–11 NY, S&P 500 10–14%, EURUSD/USDJPY 10–13% lúc 08–10 NY, vàng 16–18%
+  lúc 08–11 NY (2020–2024), phiên Á và rollover 17:00 NY từ 30% đến trên 100%.
 
 ## 5. Quy ước đánh giá
 
@@ -104,7 +138,7 @@ Chi tiết viết khi làm engine. Tối thiểu cần có:
 ## 6. Thứ tự công việc
 
 1. ~~Seal tối giản (holdout 1, holdout 2, giữ mù dữ liệu), đóng dấu thời gian, push.~~ Xong 2026-12-18.
-2. `scripts/fetch_darwinex.py`: tải miền phát triển; tải holdout mù.
+2. ~~`scripts/fetch_dukascopy.py`, `scripts/fetch_dukascopy_m1.py`: tải miền phát triển.~~ Xong 2026-12-19. Holdout tải mù sau.
 3. Kiểm tra dữ liệu: khoảng trống, phiên, ngày lễ, nghỉ bảo trì.
 4. Engine khớp lệnh, kèm simulator tham chiếu và test.
 5. Thăm dò trên miền phát triển, ghi `trials.jsonl`.
@@ -113,5 +147,7 @@ Chi tiết viết khi làm engine. Tối thiểu cần có:
 
 ## 7. Việc chờ quyết
 
-- Tài khoản FTP Darwinex.
-- Phí và swap hiện tại của Darwinex cho ba mã.
+- Nơi giao dịch thật và chi phí của nó (spread, phí, swap). Ứng viên: Dukascopy, Darwinex Zero (đã mua gói futures MT5;
+  quote ES/NQ/YM của gói chỉ đủ dày từ 2021–2025, dùng được để đo chi phí, không dùng để thăm dò).
+- Ghi liên tục tick MT5 và sentiment realtime (IG, OANDA) từ nay, vì các nguồn này không có lịch sử.
+- Điểm đầu miền phát triển: 2012 hay 2015 (khi tick đủ dày).

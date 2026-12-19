@@ -1,7 +1,7 @@
 [project]
 name = "goldenforest"
 version = "0.1.0"
-description = "Quantitative research on Darwinex US index CFDs (SPXm, NDXm, WS30)"
+description = "Quantitative research on US index CFDs (Dukascopy bid/ask ticks)"
 requires-python = ">=3.11"
 dependencies = [
     "numpy>=1.26",
@@ -12,6 +12,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "opentimestamps-client"]
+fetch = ["boto3>=1.35"]  # scripts/fetch_dukascopy*.py
 
 [build-system]
 requires = ["setuptools>=68"]
