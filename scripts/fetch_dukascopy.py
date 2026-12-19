@@ -2,13 +2,13 @@
 """
 Download Dukascopy daily tick files from the official Requester Pays bucket and convert them to monthly Parquet.
 
-    fetch_dukascopy.py --from 2012-01 --to 2024-12 [--symbols USA500IDXUSD USATECHIDXUSD USA30IDXUSD]
+    fetch_dukascopy.py --from 2012-01 --to 2024-12 [--symbols USA500IDXUSD USATECHIDXUSD USA30IDXUSD XAUUSD ...]
 
 Source: s3://cfg-public-proper-wallaby (eu-west-1, Requester Pays; https://wiki.dukascopy.com/en/development/data-export).
 Key layout SYMBOL/YYYY/MM/DD_ticks.bi5 with MM ZERO-based (00 = January, as on the datafeed; the wiki says 1-based,
 but folder 01 of 2019 holds days 01..28 and February price levels); a missing day has no ticks.
 Each file is raw LZMA; records are 20 bytes big-endian >IIIff: ms since the UTC day start, ask, bid (integer points),
-ask volume, bid volume.
+ask volume, bid volume. Default symbols: the three US indices; gold and FX ticks with --symbols.
 
 Months that overlap a holdout are refused: this script only fetches exploration data.
 Credentials: DUKASCOPY_S3_ACCESS_KEY_ID / DUKASCOPY_S3_SECRET_ACCESS_KEY (environment or Windows user variables).
@@ -39,8 +39,9 @@ from goldenforest.seal import is_holdout_month, load_seal  # noqa: E402
 BUCKET = "cfg-public-proper-wallaby"
 REGION = "eu-west-1"
 SYMBOLS = ["USA500IDXUSD", "USATECHIDXUSD", "USA30IDXUSD"]
-# integer points per index point (checked against known index levels before the first full download)
-POINT = {"USA500IDXUSD": 1000, "USATECHIDXUSD": 1000, "USA30IDXUSD": 1000}
+# integer points per price unit (checked against known price levels of January 2019)
+POINT = {"USA500IDXUSD": 1000, "USATECHIDXUSD": 1000, "USA30IDXUSD": 1000,
+         "XAUUSD": 1000, "EURUSD": 100_000, "USDJPY": 1000}
 RAW = ROOT / "data" / "raw" / "dukascopy"
 OUT = ROOT / "data" / "dukascopy"
 MANIFEST = ROOT / "research" / "manifests" / "dukascopy.jsonl"

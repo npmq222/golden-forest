@@ -89,16 +89,43 @@ về trước (từ 2018-07 thành 2012-01). Ngày holdout không đổi.
 
 ## 3. Câu hỏi nghiên cứu (mở)
 
-Câu hỏi chung: trên CFD chỉ số Mỹ, có quy tắc vào lệnh nào dự báo được lợi nhuận ròng ngoài mẫu, sau khi tính đủ
-spread, bước giá, độ trễ, trượt giá và phí hay không?
+Câu hỏi chung: sau một sự kiện biết được tại thời điểm quyết định (tin định sẵn, cú sốc giá, mở phiên), có quy tắc vào
+lệnh nào trên CFD chỉ số, vàng hoặc FX dự báo được lợi nhuận ròng ngoài mẫu, sau khi tính đủ spread, phí, độ trễ, trượt
+giá và swap hay không? Mã giao dịch chưa chốt; chọn mã là một phần của thăm dò.
 
-Các hướng thăm dò ban đầu. Đây là giả thuyết, chưa phải cam kết:
-- Sự kiện khối lượng hoặc biến động nội ngày, đã khử chu kỳ theo phút New York.
-- Phản ứng quanh tin 08:30 NY và giờ mở phiên cash 09:30 NY.
-- Quan hệ dẫn dắt giữa S&P 500, Nasdaq-100 và Dow; và từ các thị trường ở mục 1 (châu Âu, châu Á, tiền tệ, lãi suất).
-- Vào lệnh limit hay market; giữ trong ngày hay qua đêm.
+**Mã ứng viên:** Dow (`USA30IDXUSD`), DAX (`DEUIDXEUR`), S&P 500, Nasdaq-100, `USDJPY`, `EURUSD`, `XAUUSD`. Dầu
+(`LIGHTCMDUSD`) để sau: spread khoảng 10 bp, đuôi rất dày (σ gấp 2,4 lần σ bền sau cú sốc).
 
-Horizon, định nghĩa sự kiện, nhãn và luật giao dịch sẽ được chọn bằng nghiên cứu trên miền phát triển.
+**Họ sự kiện** (mọi định nghĩa chỉ đọc dữ liệu trước thời điểm quyết định):
+
+| Họ | Định nghĩa | Nguồn |
+|---|---|---|
+| A. Tin định sẵn | 08:30 NY (NFP, CPI, PPI, bán lẻ, trợ cấp thất nghiệp), 10:00 (ISM, JOLTS, UMich), 14:00/14:30 (FOMC), 10:30 thứ Tư (EIA), ECB, BoJ | Lịch phát hành có lịch sử: ALFRED/FRED, lịch FOMC của Fed |
+| B. Cú sốc giá | \|r5\| ≥ K × trung vị \|r5\| của cùng khung 5 phút NY trong 20 lần trước, và ≥ 5 × chi phí khứ hồi; cách nhau ≥ 60 phút | Giá |
+| C. Mở phiên | Cash Mỹ 09:30, London 03:00, Tokyo 09:00 JST | Lịch |
+| D. Lan truyền | Cú sốc ở mã X (gồm các mã feature), giao dịch mã Y | Giá |
+| E. Mật độ tick | Số tick trong phút tăng vọt so với thường lệ (giống canopy) | Tick |
+
+Đo mô tả trên miền phát triển 2015–2024 (K = 6, chưa xét hướng, không phải trial): 260–770 sự kiện B mỗi năm mỗi
+mã, nhiều nhất lúc 08:35 và 14:05 NY. Sau cú sốc σ 60 phút tăng 1,2–1,6 lần mà spread gần như giữ nguyên; chi phí
+khứ hồi / σ 60 phút: Dow 4,5%, DAX 4,6%, USDJPY 4,9%, EURUSD 5,0%, S&P 500 5,2%, Nasdaq 6,1%, vàng 8,6% (cùng giờ không
+có sự kiện: 5,2–9,8%). Vào trễ 15 phút vẫn giữ gần đủ σ.
+
+**Cửa sổ giao dịch:**
+- Quyết định tại T + d, T là lúc nến sự kiện đóng, d ∈ {0, 1, 5, 15} phút; thăm dò mặc định d = 5.
+- Horizon 15, 60 hoặc 240 phút, mặc định 60; đóng trước 16:00 NY. Thoát kiểu triple-barrier như canopy:
+  R = k·σ·√H với σ đo trước sự kiện; chỉ gắn nhãn khi R ≥ 5 × chi phí khứ hồi.
+- Không giữ lệnh qua 16:00–18:00 NY (rollover: spread FX phình 4–5 lần) và qua cuối tuần.
+
+**Ngày bỏ qua** (`goldenforest.calendar.skip_day`, lịch XNYS của `exchange_calendars`): cuối tuần; ngày NYSE đóng
+cửa; ngày NYSE đóng sớm; 22/12 → 2/1. FX và vàng bỏ thêm ngày nghỉ của thị trường trái phiếu Mỹ (lễ liên bang, gồm
+Columbus và Veterans Day, và Good Friday). Đo trên miền phát triển, 09:30–13:00 NY: σ còn ×0,3 ngày NYSE đóng cửa (CFD
+vẫn có giá, chi phí/σ ×2,7–3,3), ×0,6–0,7 ngày đóng sớm và cuối năm; USDJPY ×0,67 ngày Columbus/Veterans. Quy tắc
+dựa trên σ và spread, không dựa trên lời lỗ, chốt trước khi thăm dò. Ngày lễ ngoài Mỹ (bank holiday Anh, Golden Week)
+chưa xét.
+
+Horizon, định nghĩa sự kiện, nhãn và luật giao dịch được chọn bằng nghiên cứu trên miền phát triển; mỗi tổ hợp
+họ × mã × cửa sổ chấm trên OOS là một dòng trong `trials.jsonl`.
 
 ## 4. Mô phỏng khớp lệnh: yêu cầu tối thiểu
 

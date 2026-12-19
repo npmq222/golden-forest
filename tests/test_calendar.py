@@ -32,3 +32,18 @@ def test_swap_nights_counts_wednesday_triple_and_skips_weekend():
     # Mon -> Fri same hour: Mon 1 + Tue 1 + Wed 3 + Thu 1
     assert swap_nights(ms(2024, 7, 8, 12), ms(2024, 7, 12, 12)) == 6
     assert swap_nights(ms(2024, 7, 10, 22), ms(2024, 7, 10, 21)) == 0
+
+
+def test_nyse_sessions_and_skip_days():
+    import datetime as dt
+    from goldenforest.calendar import is_nyse_early_close, is_nyse_session, is_us_bond_holiday, skip_day
+    assert not is_nyse_session(dt.date(2012, 10, 29))   # Hurricane Sandy
+    assert not is_nyse_session(dt.date(2018, 12, 5))    # national day of mourning
+    assert not is_nyse_session(dt.date(2019, 4, 19))    # Good Friday
+    assert is_nyse_session(dt.date(2019, 10, 14))       # Columbus Day: NYSE open
+    assert is_nyse_early_close(dt.date(2019, 11, 29))   # day after Thanksgiving
+    assert is_us_bond_holiday(dt.date(2019, 10, 14)) and is_us_bond_holiday(dt.date(2019, 4, 19))
+    assert skip_day(dt.date(2019, 12, 23)) and skip_day(dt.date(2020, 1, 2))
+    assert not skip_day(dt.date(2019, 10, 14)) and skip_day(dt.date(2019, 10, 14), "fx")
+    assert not skip_day(dt.date(2019, 10, 15)) and not skip_day(dt.date(2019, 10, 15), "fx")
+    assert skip_day(dt.date(2019, 10, 12))              # Saturday

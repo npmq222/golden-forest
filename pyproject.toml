@@ -6,6 +6,7 @@ requires-python = ">=3.11"
 dependencies = [
     "numpy>=1.26",
     "polars>=1.30",
+    "exchange_calendars>=4.5",  # NYSE sessions and early closes (goldenforest.calendar)
     "requests>=2.31",
     "tzdata; sys_platform == \"win32\"",  # zoneinfo has no time zone database on Windows (America/New_York)
 ]
