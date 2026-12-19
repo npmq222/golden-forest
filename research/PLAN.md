@@ -71,6 +71,19 @@ Giới hạn của dữ liệu CFD, cần ghi rõ trong bài:
 ở `research/manifests/`, có trong git. Script từ chối tải tháng chạm holdout. Holdout sẽ tải sau, mù: chỉ in schema,
 số null, số dòng.
 
+**Lịch tin (họ A; nháp chờ duyệt 2026-12-19):**
+- Ngày phát hành từ ALFRED/FRED (`fred/release/dates`, gồm cả ngày đã lên lịch không có số liệu; cần FRED API key
+  miễn phí, biến môi trường `FRED_API_KEY`) cho: Employment Situation (NFP), CPI, PPI, Retail Sales, Jobless Claims,
+  ISM Manufacturing/Services, JOLTS, UMich sentiment, GDP, PCE. Giờ phát hành lấy theo lịch chuẩn của cơ quan (BLS,
+  BEA, Census 08:30 NY; ISM, JOLTS, UMich 10:00), ghi rõ ngoại lệ.
+- FOMC: ngày họp và giờ ra statement (14:00 NY) và họp báo (14:30, mọi kỳ từ 2019, trước đó mỗi quý) từ trang lịch
+  của Fed; gồm các cuộc họp bất thường (ví dụ 2020-03-03, 2020-03-15). EIA tồn kho dầu: thứ Tư 10:30 NY, ngày dời vì
+  lễ lấy từ lịch EIA. ECB và BoJ: ngày quyết định lãi suất.
+- Lưu `research/calendar/events.csv` (trong git: nhỏ, công khai): `event`, `scheduled_ms` (UTC), `source`,
+  `retrieved` (ngày lấy). Tin bị dời (chính phủ đóng cửa 2013, 2018–2019) dùng ngày thực tế, đánh dấu `rescheduled`.
+- Nhân quả: lịch định sẵn được biết trước, nên dùng làm sự kiện; không dùng giá trị số liệu hay mức bất ngờ so với dự
+  báo (không có nguồn đồng thuận lịch sử miễn phí). Mức bất ngờ được thay bằng phản ứng giá trong vài phút đầu.
+
 **Dữ liệu ngày (nếu cần):** FRED, Cboe VIX và put/call, CFTC COT, AAII; mỗi giá trị có `available_ms` nhân quả.
 
 ## 2. Phân miền thời gian
@@ -162,11 +175,54 @@ Chi tiết viết khi làm engine. Tối thiểu cần có:
 - Kelly hay sizing đòn bẩy chỉ xét ở bước cuối.
 - Mỗi báo cáo ghi riêng (A) mô hình được train trên gì và (B) luật giao dịch dùng để chấm.
 
+### 5.1 Sự kiện đồng thời và suy diễn (nháp chờ duyệt)
+
+- **Cụm:** các sự kiện của mọi mã có thời điểm quyết định cách nhau ≤ 5 phút, hoặc cùng một tin ở mục 1, là một cụm.
+  Một tin 08:30 kích hoạt nhiều mã cùng lúc nên kết quả của chúng không độc lập.
+- **Sai số và kiểm định:** khoảng tin cậy bằng block bootstrap theo ngày giao dịch (stationary bootstrap, khối trung
+  bình 5 ngày); kiểm định hoán vị dấu hoán theo cả cụm. Không dùng sai số coi từng lệnh là độc lập.
+- **Danh mục:** tối đa một vị thế mỗi mã; rủi ro mỗi cụm tối đa 1 R, chia đều cho các vị thế của cụm; tối đa 3 vị thế
+  mở cùng lúc. Lợi nhuận danh mục báo theo ngày; số liệu theo từng lệnh báo kèm số cụm, không chỉ số lệnh.
+
+### 5.2 Chia walk-forward (nháp chờ duyệt)
+
+- Miền phát triển 2012–2024. OOS theo năm dương lịch 2016 → 2024 (9 fold); mỗi fold train trên mọi năm trước nó
+  (cửa sổ mở rộng). 2012–2015 chỉ để train (tick thưa).
+- Purge: bỏ khỏi train các sự kiện có horizon nhãn chạm điểm đầu fold OOS; embargo 1 ngày giao dịch (dài hơn horizon
+  lớn nhất 240 phút).
+- Tune siêu tham số chỉ trong train: năm cuối của train làm tập validation. OOS không dùng để chọn gì trong fold đó.
+- Kết quả của một trial là gộp 9 fold OOS; báo thêm theo từng năm để thấy hệ có sống nhờ riêng 2020 hay 2022 không.
+- Mô hình cuối cho holdout train trên toàn bộ 2012–2024 với cấu hình đã chọn.
+
+### 5.3 Mô hình chuẩn để so (nháp chờ duyệt)
+
+Mỗi trial báo cạnh các quy tắc ngây thơ trên cùng sự kiện, cùng cửa sổ và cùng chi phí:
+- **B0 ngẫu nhiên:** hướng tung đồng xu (đo phân phối, kỳ vọng = −chi phí).
+- **B1 theo đà:** luôn vào theo hướng của cú sốc.
+- **B2 đảo chiều:** luôn vào ngược hướng cú sốc.
+- **B3 không sự kiện:** cùng quy tắc, cùng giờ NY, vào những ngày không có sự kiện (tách phần nhờ sự kiện với phần nhờ
+  giờ trong ngày).
+Một hệ chỉ được xét tiếp khi hơn quy tắc tốt nhất trong B1/B2 trên OOS, không chỉ hơn 0. Kiểm định hoán vị dấu hướng
+của mô hình theo cụm (mục 5.1) cho p-value của phần "chọn hướng".
+
+### 5.4 Thế nào là một trial (nháp chờ duyệt)
+
+- **Một trial** = một cấu hình đầy đủ được chấm trên OOS (9 fold) một lần: họ sự kiện và tham số, tập mã, cửa sổ
+  (d, H, k), định nghĩa nhãn, tập feature, lớp mô hình cùng không gian tìm siêu tham số, luật giao dịch. Tune trong train
+  không tính thêm trial, nhưng ghi kích thước không gian tìm. Sửa bất kỳ phần nào rồi chấm lại là trial mới, kể cả
+  sửa lỗi (ghi `fixes: <trial id>`).
+- **Không phải trial:** thống kê mô tả không có hướng lệnh và không chấm lời lỗ (như các số đo chi phí/σ ở mục 3, 4).
+- **Ghi `research/trials.jsonl`** (chỉ ghi thêm): id, thời điểm, commit code, hash cấu hình, hash manifest dữ liệu,
+  seed, môi trường, họ, chỉ số theo fold (IC, lift q95, mean R, lợi nhuận ngày), so với B0–B3.
+- **Đa kiểm định:** N của DSR là tổng số trial trong sổ; báo thêm N hiệu dụng (phân cụm theo tương quan lợi nhuận ngày
+  giữa các trial). PBO tính trên các trial cùng họ. Ngân sách mềm: khoảng 100 trial trước khi đăng ký; vượt thì ghi lý
+  do, không xoá.
+
 ## 6. Thứ tự công việc
 
 1. ~~Seal tối giản (holdout 1, holdout 2, giữ mù dữ liệu), đóng dấu thời gian, push.~~ Xong 2026-12-18.
 2. ~~`scripts/fetch_dukascopy.py`, `scripts/fetch_dukascopy_m1.py`: tải miền phát triển.~~ Xong 2026-12-19. Holdout tải mù sau.
-3. Kiểm tra dữ liệu: khoảng trống, phiên, ngày lễ, nghỉ bảo trì.
+3. Kiểm tra dữ liệu: khoảng trống, phiên, ngày lễ, nghỉ bảo trì. Lịch tin `research/calendar/events.csv` (mục 1).
 4. Engine khớp lệnh, kèm simulator tham chiếu và test.
 5. Thăm dò trên miền phát triển, ghi `trials.jsonl`.
 6. Chọn hệ, đóng băng, đăng ký, mở holdout 1.
@@ -178,3 +234,4 @@ Chi tiết viết khi làm engine. Tối thiểu cần có:
   quote ES/NQ/YM của gói chỉ đủ dày từ 2021–2025, dùng được để đo chi phí, không dùng để thăm dò).
 - Ghi liên tục tick MT5 và sentiment realtime (IG, OANDA) từ nay, vì các nguồn này không có lịch sử.
 - Điểm đầu miền phát triển: 2012 hay 2015 (khi tick đủ dày).
+- Duyệt các nháp: lịch tin (mục 1), 5.1–5.4.
