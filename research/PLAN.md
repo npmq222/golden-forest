@@ -99,16 +99,20 @@ Giới hạn của dữ liệu CFD, cần ghi rõ trong bài:
 ở `research/manifests/`, có trong git. Script từ chối tải tháng chạm holdout. Holdout sẽ tải sau, mù: chỉ in schema,
 số null, số dòng.
 
-**Lịch tin (họ A; nháp chờ duyệt 2026-12-19):**
-- Ngày phát hành từ ALFRED/FRED (`fred/release/dates`, gồm cả ngày đã lên lịch không có số liệu; cần FRED API key
-  miễn phí, biến môi trường `FRED_API_KEY`) cho: Employment Situation (NFP), CPI, PPI, Retail Sales, Jobless Claims,
-  ISM Manufacturing/Services, JOLTS, UMich sentiment, GDP, PCE. Giờ phát hành lấy theo lịch chuẩn của cơ quan (BLS,
-  BEA, Census 08:30 NY; ISM, JOLTS, UMich 10:00), ghi rõ ngoại lệ.
-- FOMC: ngày họp và giờ ra statement (14:00 NY) và họp báo (14:30, mọi kỳ từ 2019, trước đó mỗi quý) từ trang lịch
-  của Fed; gồm các cuộc họp bất thường (ví dụ 2020-03-03, 2020-03-15). EIA tồn kho dầu: thứ Tư 10:30 NY, ngày dời vì
-  lễ lấy từ lịch EIA. ECB và BoJ: ngày quyết định lãi suất.
-- Lưu `research/calendar/events.csv` (trong git: nhỏ, công khai): `event`, `scheduled_ms` (UTC), `source`,
-  `retrieved` (ngày lấy). Tin bị dời (chính phủ đóng cửa 2013, 2018–2019) dùng ngày thực tế, đánh dấu `rescheduled`.
+**Lịch tin** (`scripts/build_events.py` → `research/calendar/events.csv`, trong git; 2008 → 2024, cắt trước holdout):
+- Cột: `event`, `family`, `date`, `time_ny`, `ts_ms` (UTC), `scheduled`. Chỉ có lịch, không có giá trị số liệu.
+- Ngày công bố lấy từ FRED `fred/release/dates` (cần `FRED_API_KEY`). Giờ theo lịch chuẩn của cơ quan: 08:30 NY cho
+  NFP, CPI, PPI, bán lẻ, GDP, PCE, trợ cấp thất nghiệp, housing starts; 09:15 cho sản lượng công nghiệp; 10:00 cho
+  JOLTS, doanh số nhà mới. Release housing của FRED gộp cả ngày doanh số nhà mới, nên housing starts bỏ các ngày đó.
+- FOMC: release FOMC của FRED có ngày nào cũng có, nên lấy từ federalreserve.gov (trang từng năm và trang lịch). Giờ
+  đọc từ dòng "For release at" của mỗi thông cáo; trang chỉ ghi "for immediate release" (khoảng trước 2013) dùng
+  14:15, hoặc 12:30 cho kỳ có họp báo 2011-04 → 2012-12; từ 2013 là 14:00. 140 statement, 10 bất thường
+  (`scheduled` = false, ví dụ 2008-10-08 07:00, 2020-03-03 10:00, 2020-03-15 17:00 Chủ nhật).
+- Kiểm tra giờ (`scripts/check_events.py`, USDJPY 2011–2024): tỷ lệ |giá 5 phút sau tin| / trung vị |5 phút| trong
+  giờ trước tin. Trung vị: NFP 16, FOMC 10, CPI 6,6, bán lẻ 6,2, GDP 4,2, trợ cấp thất nghiệp 3,0, housing 2,7,
+  doanh số nhà mới 2,1, JOLTS 1,8, sản lượng công nghiệp 1,3 (gần như không phản ứng). Các FOMC phản ứng yếu đúng giờ
+  đều có bước nhảy lớn ở +15/+30 phút (họp báo), không phải sai giờ. Trước 2011 không có tick để kiểm.
+- Chưa có: ISM, UMich (FRED không có lịch), EIA tồn kho dầu (thứ Tư 10:30), ECB, BoJ, giờ họp báo FOMC riêng.
 - Nhân quả: lịch định sẵn được biết trước, nên dùng làm sự kiện; không dùng giá trị số liệu hay mức bất ngờ so với dự
   báo (không có nguồn đồng thuận lịch sử miễn phí). Mức bất ngờ được thay bằng phản ứng giá trong vài phút đầu.
 
