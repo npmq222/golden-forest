@@ -41,7 +41,7 @@ REGION = "eu-west-1"
 SYMBOLS = ["USA500IDXUSD", "USATECHIDXUSD", "USA30IDXUSD"]
 # integer points per price unit (checked against known price levels of January 2019)
 POINT = {"USA500IDXUSD": 1000, "USATECHIDXUSD": 1000, "USA30IDXUSD": 1000,
-         "XAUUSD": 1000, "EURUSD": 100_000, "USDJPY": 1000}
+         "XAUUSD": 1000, "EURUSD": 100_000, "USDJPY": 1000, "DEUIDXEUR": 1000}
 RAW = ROOT / "data" / "raw" / "dukascopy"
 OUT = ROOT / "data" / "dukascopy"
 MANIFEST = ROOT / "research" / "manifests" / "dukascopy.jsonl"

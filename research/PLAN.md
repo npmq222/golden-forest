@@ -39,13 +39,17 @@ Mỗi ngày có `DD_ticks.bi5` và thư mục `DD/` chứa nến phút, giờ, n
 big-endian; giá là số nguyên, chia cho hệ số của từng mã (chỉ số, vàng, dầu, JPY: 10³; EURUSD, AUDUSD: 10⁵; BTC: 10).
 Ngày không có file tick là ngày không có quote. Nến có đủ 1440 phút mỗi ngày; nến volume 0 là nến lấp, lặp giá cũ.
 
-**Mã giao dịch: tick bid/ask** (`scripts/fetch_dukascopy.py`), CFD chỉ số của Dukascopy:
+**Mã giao dịch: tick bid/ask** (`scripts/fetch_dukascopy.py`):
 
 | Mã | Chỉ số | Có tick từ | Tick 2011–2024 |
 |---|---|---|---|
 | `USA500IDXUSD` | S&P 500 | 2011-09 | 154 triệu |
 | `USATECHIDXUSD` | Nasdaq-100 | 2011-09 | 533 triệu |
 | `USA30IDXUSD` | Dow Jones | 2011-09 | 373 triệu |
+| `XAUUSD` | Vàng | 2011-01 | 531 triệu |
+| `EURUSD` | EUR/USD | 2011-01 | 366 triệu |
+| `USDJPY` | USD/JPY | 2011-01 | 341 triệu |
+| `DEUIDXEUR` | DAX (chỉ 2011-09 → 2013-12, để dựng nến) | 2011-09 | |
 
 Mật độ tick tăng mạnh từ 2015 và đổi theo năm (S&P 500 thưa hơn hẳn hai mã kia); phải kiểm trước khi dùng mật độ tick
 làm feature. Mỗi tick là một lần đổi giá tốt nhất (thời điểm mili giây UTC, bid, ask, khối lượng hai phía), không phải
@@ -57,7 +61,9 @@ trade.
 - Tiền tệ: `USDJPY`, `AUDUSD`, `EURUSD`, `DOLLARIDXUSD` (DXY, từ 2017-12).
 - Hàng hoá: `XAUUSD`, `LIGHTCMDUSD` (WTI).
 - Lãi suất: `USTBONDTRUSD` (từ 2018-01), `TLTUSUSD` (từ 2017-01).
-- Mỹ khác: `USSC2000IDXUSD` (Russell 2000, từ 2019-03), `SPYUSUSD`, `QQQUSUSD` (CFD ETF, chỉ giờ Mỹ, từ 2017-01).
+- Mỹ khác: `USSC2000IDXUSD` (Russell 2000, từ 2019-03), `IWMUSUSD` (ETF Russell 2000, từ 2017-01), `SPYUSUSD`,
+  `QQQUSUSD` (CFD ETF, chỉ giờ Mỹ, từ 2017-01).
+- Thành phần DXY để dựng DXY trước 2017-12: `GBPUSD`, `USDCAD`, `USDSEK`, `USDCHF` (cùng `EURUSD`, `USDJPY`).
 - Khẩu vị rủi ro: `BTCUSD` (từ 2017-05, có giá cuối tuần).
 
 Không lấy: `VOLIDXUSD` (VIX, chỉ từ 2023; dùng VIX ngày của Cboe), các mã cũ `US30USD`/`US500USD`/`USTECUSD` (dừng 2014).
@@ -66,6 +72,27 @@ Giới hạn của dữ liệu CFD, cần ghi rõ trong bài:
 - Giá là báo giá của Dukascopy, không phải giá khớp trên sàn; khối lượng là khối lượng gắn với quote.
 - Spread lấy từ chính dữ liệu bid/ask; kết quả gắn với giá của một nhà cung cấp.
 - Nơi giao dịch thật (broker nào, phí, swap) còn mở (mục 7): nếu khác Dukascopy thì phải đo chênh lệch giá và chi phí.
+
+**Dữ liệu dựng lại** (`data/derived/`):
+- `m1_ticks/`: nến phút bid/ask dựng từ tick (`scripts/build_m1_from_ticks.py`), cho các mã giao dịch và cho DAX
+  2011-09 → 2013-08 (bucket không có nến). Đối chiếu DAX 2013-10: OHLC và volume trùng 100% với nến của bucket ở
+  15.656 phút; khác duy nhất là phút không có tick thì không có nến (không có nến lấp).
+- `dxy_m1/`: DXY tổng hợp theo công thức ICE từ sáu cặp tiền (`scripts/build_dxy.py`), dùng trước khi `DOLLARIDXUSD`
+  bắt đầu (2017-12). Đối chiếu với `DOLLARIDXUSD`: từ giữa 2018 mức giá khớp (tỷ lệ ≈ 1,000) và tương quan lợi nhuận
+  5 phút ≥ 0,95 (trung vị 0,987); chỉ 2017-12 → 2018-04 lệch (giá 0,8–1,1%, tương quan 0,43–0,94), do CFD của
+  Dukascopy lúc mới mở. Dùng DXY tổng hợp cho cả giai đoạn để chuỗi nhất quán.
+
+**Số liệu ngày** (`scripts/fetch_daily.py`, `data/daily/`; mỗi dòng có `available_ms` thận trọng, cắt trước holdout):
+- Lợi suất trái phiếu Mỹ 3 tháng, 2 năm, 10 năm (Bộ Tài chính, nguồn gốc của chuỗi DGS của FRED; FRED không vào được
+  từ máy này), 2008–2024; dùng được từ 08:00 NY ngày hôm sau.
+- VIX (2008–2024), VXN (từ 2009-09) của Cboe; dùng được từ 16:30 NY cùng ngày.
+- Put/call tổng và cổ phiếu của Cboe: chỉ đến 2019-10-04 (sau đó Cboe không có file), nên không phủ OOS 2020–2024.
+- COT legacy futures-only của CFTC cho ES, NQ, YM, vàng, EUR, JPY, DXY, 10-year note, WTI (2008–2024): vị thế thứ Ba,
+  dùng được từ thứ Sáu 16:00 NY (dời nếu nghỉ lễ; các báo cáo trễ vì đóng cửa chính phủ 2013 và 2018–2019 chỉ dùng
+  được sau khi CFTC công bố bù xong).
+- AAII: không lấy được (aaii.com đòi đăng nhập).
+- Không có nguồn miễn phí: VIX intraday trước 2023 (thay bằng biến động thực tự tính từ tick), volume intraday của
+  futures (thay bằng số tick mỗi phút), trái phiếu Mỹ intraday trước 2016–2018.
 
 **Lưu trữ:** `data/` (không đưa vào git): file gốc `data/raw/dukascopy/` giữ nguyên như tải về, Parquet theo mã và tháng ở
 `data/dukascopy/` (tick) và `data/dukascopy_m1/` (nến). Manifest mỗi tháng (số file, số dòng, sha256 file gốc và Parquet)

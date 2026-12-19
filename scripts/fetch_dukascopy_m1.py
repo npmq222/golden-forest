@@ -42,6 +42,8 @@ POINT = {
     "USDJPY": 1000, "AUDUSD": 100_000, "EURUSD": 100_000, "XAUUSD": 1000, "LIGHTCMDUSD": 1000,
     "USTBONDTRUSD": 1000, "DOLLARIDXUSD": 1000, "USSC2000IDXUSD": 1000, "SPYUSUSD": 1000, "QQQUSUSD": 1000,
     "TLTUSUSD": 1000, "BTCUSD": 10,
+    # DXY components (synthetic DXY before DOLLARIDXUSD starts) and the Russell 2000 ETF
+    "GBPUSD": 100_000, "USDCAD": 100_000, "USDSEK": 100_000, "USDCHF": 100_000, "IWMUSUSD": 1000,
 }
 DTYPE = np.dtype([("s", ">u4"), ("open", ">u4"), ("close", ">u4"), ("low", ">u4"), ("high", ">u4"), ("vol", ">f4")])
 
