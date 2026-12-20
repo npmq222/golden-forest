@@ -4,7 +4,7 @@ import datetime
 import numpy as np
 import pytest
 
-from goldenforest.fill import NY, Costs, Order, flat_by, rollovers, simulate, simulate_reference
+from goldenforest.fill import NY, Costs, Order, flat_by, in_rollover, rollovers, simulate, simulate_reference
 
 C = Costs(tick=0.1, commission_per_m=0.0, latency_ms=1000, stop_latency_ms=1000)
 
@@ -94,3 +94,12 @@ def test_tick_loader_refuses_holdout():
     from goldenforest.ticks import load
     with pytest.raises(PermissionError):
         load("USA30IDXUSD", exploration_end_ms() - 1000, exploration_end_ms() + 1)
+
+
+def test_flat_by_never_crosses_rollover():
+    ms = lambda d, h, m=0: int(datetime.datetime(*d, h, m, tzinfo=NY).timestamp() * 1000)
+    assert flat_by(ms((2019, 3, 6), 14), 240) == ms((2019, 3, 6), 15, 59)
+    assert flat_by(ms((2019, 3, 6), 20), 240) == ms((2019, 3, 7), 0)            # evening FX trade, horizon fits
+    assert flat_by(ms((2019, 3, 7), 13), 240) == ms((2019, 3, 7), 15, 59)
+    assert flat_by(ms((2019, 3, 8), 14), 240) == ms((2019, 3, 8), 15, 59)       # Friday: not over the weekend
+    assert in_rollover(ms((2019, 3, 6), 16, 30)) and not in_rollover(ms((2019, 3, 6), 18))

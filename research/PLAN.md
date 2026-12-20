@@ -276,7 +276,9 @@ chống rò rỉ và nơi đo:
 - OOS là 2020–2024, đo theo từng năm dương lịch; dự báo cho năm Y chỉ dùng mô hình train trên dữ liệu trước năm Y
   (train lại tối đa mỗi năm một lần trừ khi cấu hình ghi khác, và vẫn chỉ dùng dữ liệu trước thời điểm dự báo).
   Năm năm OOS là đủ: có COVID 2020, năm giảm 2022 và hồi phục 2023–2024; sâu hơn ít ý nghĩa vì alpha suy giảm.
-- Purge: bỏ khỏi train các sự kiện có horizon nhãn chạm điểm đầu đoạn OOS; embargo 1 ngày giao dịch.
+- Purge: bỏ khỏi train các sự kiện có horizon nhãn chạm điểm đầu đoạn OOS. Không embargo thêm: mọi lệnh nằm trong một
+  ngày giao dịch NY (không giữ qua rollover 16:00–18:00 NY hay cuối tuần, `fill.flat_by`), và ranh giới năm nằm
+  trong khoảng 22/12–2/1 vốn bị bỏ qua. (Embargo 1 ngày của seal holdout là chuyện khác, giữ nguyên.)
 - Tune siêu tham số chỉ trong dữ liệu train; OOS không dùng để chọn gì trong fold đó.
 - Kết quả trial là gộp các năm OOS, báo thêm từng năm.
 - Hệ cuối cho holdout train theo cấu hình đã chọn, trên dữ liệu đến hết 2024, rồi đóng băng suốt holdout (2 năm

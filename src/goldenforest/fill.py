@@ -78,12 +78,23 @@ def rollovers(entry_ms: int, exit_ms: int) -> int:
         d += datetime.timedelta(days=1)
 
 
+def in_rollover(decision_ms: int, close_hm: tuple[int, int] = (15, 59), reopen_hm: tuple[int, int] = (18, 0)) -> bool:
+    """True when the decision falls between close_hm and reopen_hm New York time: no new trade then."""
+    d = datetime.datetime.fromtimestamp(decision_ms / 1000, NY)
+    return close_hm <= (d.hour, d.minute) < reopen_hm
+
+
 def flat_by(decision_ms: int, horizon_min: int, close_hm: tuple[int, int] = (15, 59)) -> int:
-    """exit_ms for a horizon, cut at close_hm New York time on the decision's NY day (default one minute before 16:00)."""
+    """exit_ms for a horizon, cut at the next close_hm New York time (default one minute before 16:00): no trade is held
+    through the 16:00-18:00 NY rollover, and so not over a weekend either. A decision after close_hm is cut at the next
+    day's close_hm (callers skip decisions inside the rollover, see in_rollover)."""
     t = decision_ms + horizon_min * 60_000
     d = datetime.datetime.fromtimestamp(decision_ms / 1000, NY)
-    cut = int(datetime.datetime(d.year, d.month, d.day, *close_hm, tzinfo=NY).timestamp() * 1000)
-    return min(t, cut) if decision_ms < cut else t
+    cut = datetime.datetime(d.year, d.month, d.day, *close_hm, tzinfo=NY)
+    if decision_ms >= cut.timestamp() * 1000:
+        nd = d.date() + datetime.timedelta(days=1)
+        cut = datetime.datetime(nd.year, nd.month, nd.day, *close_hm, tzinfo=NY)
+    return min(t, int(cut.timestamp() * 1000))
 
 
 def _finish(o: Order, c: Costs, e_ms, e_px, x_ms, x_px, reason) -> Fill:
