@@ -36,12 +36,22 @@ Bàn giao cho agent tiếp theo. Đọc `research/PLAN.md` trước (nguồn s�
    (sổ trial chỉ ghi thêm), `stats.py` (cụm, bootstrap), `events.py` (cú sốc họ B), `ticks.py`. 30 test qua.
 5. **Thăm dò — đang làm.**
    - Xong: mô tả 2015–2019 (`research/notes/describe_2015_2019.md`): không có lợi thế vô điều kiện; biến động 3–25
-     lần chi phí; hướng gần như ngẫu nhiên → cần feature.
-   - Đã thống nhất thứ tự: (a) dựng module feature `src/goldenforest/features.py` có test nhân quả; (b) IC theo hạng
-     từng feature, theo họ và mã, độ ổn định theo năm, gom cụm feature tương quan (như canopy e8), tất cả trên
-     2015–2019; (c) CV có purge chỉ trong 2015–2019 (train 2015–2017 kiểm 2018; train 2015–2018 kiểm 2019);
-     (d) chỉ cấu hình có tín hiệu ổn định mới lên trial.
+     lần chi phí; hướng gần như ngẫu nhiên → cần feature. (Lưu ý: `scripts/describe_events.py` dòng 82 dùng
+     `searchsorted(ts, T, "right") - 1` so với `ts` đầu phút, lệch 1 phút so với `close_ms <= T`.)
+   - Xong (2026-12-20, `research/notes/features_ic_cv_2015_2019.md`):
+     - (a) `src/goldenforest/features.py` (253 feature: `ev_`, `st_`, `ib_`, `ms_`, `xm_`, `dy_`, `cal_`, `hist_`,
+       `close_ms <= T` / `dec_ms`, `available_ms <= dec_ms`, bỏ `putcall`, tách riêng `attach_targets`) +
+       `tests/test_features.py` (36/36 test qua).
+     - (b) `scripts/screen_features_2015_2019.py`: IC theo hạng và gom cụm trên 43.770 dòng 2015–2019
+       (`|ρ| = 0,95/0,90/0,80/0,70` → `221/207/176/150` cụm).
+     - (c) `scripts/cv_2015_2019.py`: CV có purge 2 fold (2018, 2019). Nổi bật nhất là **`C_us_open` + `G1_ev`
+       (12 feature phản ứng)**: `y_raw` `ridge_z` IC +0,060 / +0,044 (Sharpe proxy +0,58), `ridge_rank` Sharpe
+       proxy +0,87; `y_cont` mạnh trên 3 chỉ số Mỹ (`SP +0,076/+0,101`, `NQ +0,076/+0,181`, `Dow +0,218/+0,035`),
+       ngược dấu ở vàng/EURUSD. `A_all` IC dương 2/2 fold nhưng Sharpe proxy âm; `B_shock`/`C_london`/`C_tokyo` yếu.
    - Đề xuất feature và mã mở rộng: `research/notes/features_proposal.md`.
+   - Tiếp theo trước khi lên trial OOS: tách riêng nhóm chỉ số Mỹ (so với FX/vàng), thử `C_us_open` (`G1_ev` gọn
+     + `xm_sp_rd` / `ms_tick_imbal_d`) trên `d`, `H` và khớp lệnh tick (`backtest.py`) trong 2015–2019; hỏi Quang
+     có muốn cài `scikit-learn`/`lightgbm`/`xgboost` để thử GBDT giống canopy và có duyệt tải dữ liệu mới không.
 6–7. Chưa đến.
 
 ## Quyết định đã chốt (chi tiết trong PLAN)
