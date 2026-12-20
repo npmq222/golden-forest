@@ -100,11 +100,12 @@ Giới hạn của dữ liệu CFD, cần ghi rõ trong bài:
 số null, số dòng.
 
 **Lịch tin** (`scripts/build_events.py` → `research/calendar/events.csv`, trong git; 2008 → 2024, cắt trước holdout):
-- Cột: `event`, `family`, `date`, `time_ny`, `ts_ms` (UTC), `scheduled`. Chỉ có lịch, không có giá trị số liệu.
+- Cột: `event`, `family`, `date` (ngày theo giờ nơi công bố), `time_ny`, `ts_ms` (UTC), `scheduled`, `time_source`
+  (agency, fed_page, rule, window), `window_min`. Chỉ có lịch, không có giá trị số liệu. 4.591 tin.
 - Ngày công bố lấy từ FRED `fred/release/dates` (cần `FRED_API_KEY`). Giờ theo lịch chuẩn của cơ quan: 08:30 NY cho
   NFP, CPI, PPI, bán lẻ, GDP, PCE, trợ cấp thất nghiệp, housing starts; 09:15 cho sản lượng công nghiệp; 10:00 cho
   JOLTS, doanh số nhà mới. Release housing của FRED gộp cả ngày doanh số nhà mới, nên housing starts bỏ các ngày đó.
-- FOMC: release FOMC của FRED có ngày nào cũng có, nên lấy từ federalreserve.gov (trang từng năm và trang lịch). Giờ
+- FOMC statement: release FOMC của FRED có ngày nào cũng có, nên lấy từ federalreserve.gov (trang từng năm và trang lịch). Giờ
   đọc từ dòng "For release at" của mỗi thông cáo; trang chỉ ghi "for immediate release" (khoảng trước 2013) dùng
   14:15, hoặc 12:30 cho kỳ có họp báo 2011-04 → 2012-12; từ 2013 là 14:00. 140 statement, 10 bất thường
   (`scheduled` = false, ví dụ 2008-10-08 07:00, 2020-03-03 10:00, 2020-03-15 17:00 Chủ nhật).
@@ -112,7 +113,18 @@ số null, số dòng.
   giờ trước tin. Trung vị: NFP 16, FOMC 10, CPI 6,6, bán lẻ 6,2, GDP 4,2, trợ cấp thất nghiệp 3,0, housing 2,7,
   doanh số nhà mới 2,1, JOLTS 1,8, sản lượng công nghiệp 1,3 (gần như không phản ứng). Các FOMC phản ứng yếu đúng giờ
   đều có bước nhảy lớn ở +15/+30 phút (họp báo), không phải sai giờ. Trước 2011 không có tick để kiểm.
-- Chưa có: ISM, UMich (FRED không có lịch), EIA tồn kho dầu (thứ Tư 10:30), ECB, BoJ, giờ họp báo FOMC riêng.
+- Họp báo FOMC (`fomc_presser`, 81 lần): 14:15 NY năm 2011–2012, 14:30 từ 2013; mỗi quý đến 2018, mọi kỳ từ 2019.
+- ECB (`ecb`, 164 kỳ; `ecb_presser` 45 phút sau): 13:45 giờ Frankfurt đến 2022-06-09, 14:15 từ 2022-07-21. Mốc đổi
+  giờ đọc từ bước nhảy EURUSD: trước đó nhảy ở 13:45, sau đó ở 14:15.
+- BoJ (`boj`, 156 kỳ, từ 2010): không có giờ cố định, công bố khi họp xong (đỉnh biến động USDJPY rải từ 10:00 đến
+  15:00 Tokyo, phần lớn 11:30–13:00). `ts_ms` = 11:00 Tokyo, `window_min` = 180: quy tắc giao dịch phải tự phát hiện
+  lúc ra tin trong khung đó (ví dụ cú sốc đầu tiên), không được dùng giờ đỉnh biết sau.
+- Tồn kho dầu EIA (`eia_crude`, 887 tuần): thứ Tư 10:30 NY; có ngày lễ liên bang từ thứ Hai đến thứ Tư thì thứ Năm
+  11:00; Giáng sinh hoặc năm mới rơi vào thứ Tư thì thứ Sáu 11:00 (127 tuần dời, quy tắc đọc từ WTI).
+- Kiểm tra thêm: ECB 3,4 (EURUSD), họp báo ECB 2,5, họp báo FOMC 2,4, EIA 4,0 tuần thường và 2,8 tuần dời (WTI).
+  Họp báo phản ứng nhỏ hơn statement vì phần lớn giá đã đi ở statement. EIA có vài tuần chậm vì sự cố hệ thống
+  (2022–2023) không nằm trong quy tắc.
+- Chưa có: ISM, UMich (FRED không có lịch), BoJ trước 2010.
 - Nhân quả: lịch định sẵn được biết trước, nên dùng làm sự kiện; không dùng giá trị số liệu hay mức bất ngờ so với dự
   báo (không có nguồn đồng thuận lịch sử miễn phí). Mức bất ngờ được thay bằng phản ứng giá trong vài phút đầu.
 
