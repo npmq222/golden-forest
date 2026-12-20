@@ -255,8 +255,10 @@ Yêu cầu ban đầu:
 
 ### 5.1 Sự kiện đồng thời và suy diễn (nháp chờ duyệt)
 
-- **Cụm:** các sự kiện của mọi mã có thời điểm quyết định cách nhau ≤ 5 phút, hoặc cùng một tin ở mục 1, là một cụm.
-  Một tin 08:30 kích hoạt nhiều mã cùng lúc nên kết quả của chúng không độc lập.
+- **Cụm** (chốt 2026-12-20): quy tắc chính là các sự kiện của mọi mã có thời điểm quyết định cách nhau ≤ 5 phút,
+  hoặc cùng một tin ở mục 1 (ví dụ statement và họp báo FOMC), là một cụm. Một tin 08:30 kích hoạt nhiều mã cùng lúc
+  nên kết quả của chúng không độc lập. Kiểm độ nhạy, báo kèm: cụm 60 phút (bằng horizon mặc định, bắt các lệnh chồng
+  nhau) và cụm theo ngày giao dịch. Quy tắc chính đã chốt trước, không đổi theo kết quả.
 - **Sai số và kiểm định:** khoảng tin cậy bằng block bootstrap theo ngày giao dịch (stationary bootstrap, khối trung
   bình 5 ngày); kiểm định hoán vị dấu hoán theo cả cụm. Không dùng sai số coi từng lệnh là độc lập.
 - **Danh mục:** tối đa một vị thế mỗi mã; rủi ro mỗi cụm tối đa 1 R, chia đều cho các vị thế của cụm; tối đa 3 vị thế
