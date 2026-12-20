@@ -214,8 +214,11 @@ Engine: `src/goldenforest/fill.py` (một lệnh trên lưới tick; bản numpy
   cùng tick thì SL thắng; tick vào lệnh không được thoát.
 - Thoát theo thời gian ở tick đầu tiên từ `exit_ms`; `flat_by` cắt horizon ở 15:59 NY; `rollovers` đếm số lần qua
   17:00 NY để tính swap. Phí tính mỗi chiều theo tỷ lệ notional.
-- `tick` (bước giá tối thiểu) là tham số của mỗi mã: Dukascopy báo chỉ số đến 0,001 điểm, nên quy tắc xuyên 1 tick
-  gần như là chạm; cần đặt theo bước giá của nơi giao dịch thật (mục 7) hoặc thận trọng hơn (ví dụ 1 điểm chỉ số).
+- `tick` (bước giá cho quy tắc xuyên 1 tick; chốt 2026-12-20): mặc định là bước giá của dữ liệu Dukascopy (chỉ số
+  và vàng 0,001; EURUSD 0,00001; USDJPY 0,001). Kiểm độ nhạy với các mức thận trọng hơn: chỉ số 0,1 / 0,5 / 1 điểm,
+  vàng 0,01 / 0,05 / 0,1, FX 0,1 / 0,5 / 1 pip. Không dùng bước giá bằng spread (quá bi quan). Khi chốt nơi giao dịch
+  (mục 7) thêm bước giá thật của nơi đó vào kiểm độ nhạy. Kiểm độ nhạy không phải trial mới: các mức chấm cùng
+  trong một dòng trial.
 
 Yêu cầu ban đầu:
 - Giá trên lưới tick; lệnh có hiệu lực sau một độ trễ (đề xuất 1 giây).
