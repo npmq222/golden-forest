@@ -134,7 +134,7 @@ số null, số dòng.
 
 | Miền | Khoảng | Vai trò |
 |---|---|---|
-| Phát triển | 2012-01-01 → 2024-12-31 (13 năm; điểm đầu còn mở, dữ liệu trước 2015 thưa) | Thăm dò; chia tune và OOS walk-forward tuỳ nghiên cứu, không khoá trước |
+| Phát triển | 2015-01-01 → 2024-12-31 (10 năm, mọi mã) | Thăm dò; chia tune và OOS walk-forward tuỳ nghiên cứu, không khoá trước |
 | Holdout 1 | 2025-01-01 → 2026-12-31 | Mở một lần, cho kiểm định xác nhận |
 | Holdout 2 | dòng quyết định từ 2027-01-01 | Dữ liệu tương lai, mù thật; chạy theo thủ tục đã đóng băng |
 
@@ -142,7 +142,10 @@ Ngày tính theo UTC, embargo 1 ngày: dòng quyết định cuối của miền
 2026-12-18 (`research/holdout_seal.json`, đọc qua `goldenforest.seal`). Tháng 2026-12 tải sau khi hết tháng, cũng tải mù.
 Trường `study` của seal ghi "US index futures": cùng ngày, sau khi niêm phong và trước khi tải dữ liệu nào, nghiên cứu
 chuyển sang CFD vì giá dữ liệu futures; ngày 2026-12-19 nguồn chuyển từ Darwinex sang Dukascopy và miền phát triển kéo
-về trước (từ 2018-07 thành 2012-01). Ngày holdout không đổi.
+về trước (từ 2018-07 thành 2012-01). Ngày 2026-12-20 điểm đầu chốt là 2015-01-01 cho mọi mã, theo kiểm tra dữ liệu
+(mục 1): tick chỉ số năm 2012 không có spread (bid = ask), 2013–2014 mất đầu phiên cash (dữ liệu từ 09:50 NY);
+vàng và FX sạch từ 2012 nhưng dùng cùng điểm đầu để các mã đồng nhất (cần cho họ D). Ngày holdout không đổi.
+Dữ liệu 2011–2014 vẫn giữ, chỉ dùng làm warm-up cho feature có cửa sổ dài (như trung vị 20 lần cùng khung giờ).
 
 ## 3. Câu hỏi nghiên cứu (mở)
 
@@ -242,14 +245,14 @@ Yêu cầu ban đầu:
 
 ### 5.2 Chia walk-forward (nháp chờ duyệt)
 
-- Miền phát triển 2012–2024. OOS theo năm dương lịch 2020 → 2024 (5 fold); mỗi fold train trên mọi năm trước nó
-  (cửa sổ mở rộng), fold đầu train trên 2012–2019. Năm năm OOS là đủ: có COVID 2020, năm giảm 2022 và hồi phục
-  2023–2024; lấy OOS sâu hơn ít ý nghĩa vì alpha có thể suy giảm theo thời gian. 2012–2019 chỉ để train và tune.
+- Miền phát triển 2015–2024. OOS theo năm dương lịch 2020 → 2024 (5 fold); mỗi fold train trên mọi năm trước nó
+  (cửa sổ mở rộng), fold đầu train trên 2015–2019. Năm năm OOS là đủ: có COVID 2020, năm giảm 2022 và hồi phục
+  2023–2024; lấy OOS sâu hơn ít ý nghĩa vì alpha có thể suy giảm theo thời gian. 2015–2019 chỉ để train và tune.
 - Purge: bỏ khỏi train các sự kiện có horizon nhãn chạm điểm đầu fold OOS; embargo 1 ngày giao dịch (dài hơn horizon
   lớn nhất 240 phút).
 - Tune siêu tham số chỉ trong train: năm cuối của train làm tập validation. OOS không dùng để chọn gì trong fold đó.
 - Kết quả của một trial là gộp 5 fold OOS; báo thêm theo từng năm để thấy hệ có sống nhờ riêng 2020 hay 2022 không.
-- Mô hình cuối cho holdout train trên toàn bộ 2012–2024 với cấu hình đã chọn.
+- Mô hình cuối cho holdout train trên toàn bộ 2015–2024 với cấu hình đã chọn.
 
 ### 5.3 Mô hình chuẩn để so (nháp chờ duyệt)
 
@@ -294,5 +297,4 @@ của mô hình theo cụm (mục 5.1) cho p-value của phần "chọn hướng
 - Nơi giao dịch thật và chi phí của nó (spread, phí, swap). Ứng viên: Dukascopy, Darwinex Zero (đã mua gói futures MT5;
   quote ES/NQ/YM của gói chỉ đủ dày từ 2021–2025, dùng được để đo chi phí, không dùng để thăm dò).
 - Ghi liên tục tick MT5 và sentiment realtime (IG, OANDA) từ nay, vì các nguồn này không có lịch sử.
-- Điểm đầu miền phát triển: 2012 hay 2015 (khi tick đủ dày).
 - Duyệt các nháp: lịch tin (mục 1), 5.1–5.4.

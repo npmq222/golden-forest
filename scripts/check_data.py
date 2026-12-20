@@ -8,7 +8,8 @@ For each symbol and New York calendar day (weekdays only):
     ticks            number of ticks
     crossed, locked  ticks with ask < bid, ask == bid
     spikes           ticks whose mid moves more than SPIKE_SIGMA robust sigmas (of that day's tick-to-tick mid
-                     changes) away and comes back within 5 ticks: isolated bad prints
+                     changes) and more than SPIKE_SPREADS median spreads, and comes back within 5 ticks: isolated
+                     bad prints
     max_gap_min      longest run of minutes without a tick inside the core window (CORE below)
     core_minutes     minutes of the core window with at least one tick
     spread_med, spread_p99   relative spread (ask - bid) / mid
@@ -40,6 +41,7 @@ CORE = {s: ("America/New_York", 9 * 60 + 30, 16 * 60, "index") for s in SYMBOLS[
 CORE["DEUIDXEUR"] = ("Europe/Berlin", 8 * 60, 11 * 60 + 30, "index")
 CORE.update({s: ("America/New_York", 3 * 60, 16 * 60, "fx") for s in ("XAUUSD", "EURUSD", "USDJPY")})
 SPIKE_SIGMA = 25
+SPIKE_SPREADS = 3  # and more than 3 median spreads: when most ticks leave the mid unchanged, sigma alone is tiny
 
 
 def day_stats(t: pl.DataFrame, sym: str) -> pl.DataFrame:
@@ -51,10 +53,12 @@ def day_stats(t: pl.DataFrame, sym: str) -> pl.DataFrame:
         ((pl.col("bid") + pl.col("ask")) / 2).alias("mid"))
     t = t.with_columns((pl.col("mid").log().diff().over("day")).alias("r"),
                        ((pl.col("lt").dt.hour().cast(pl.Int32) * 60) + pl.col("lt").dt.minute().cast(pl.Int32)).alias("mod"))
-    mad = t.group_by("day").agg((pl.col("r").abs().median() * 1.4826).alias("sig"))
+    mad = t.group_by("day").agg((pl.col("r").abs().median() * 1.4826).alias("sig"),
+                                ((pl.col("ask") - pl.col("bid")) / pl.col("mid")).median().alias("spr_day"))
     t = t.join(mad, on="day")
     # isolated print: a big move followed within 5 ticks by a big move back
-    big = (pl.col("r").abs() > SPIKE_SIGMA * pl.col("sig")) & (pl.col("sig") > 0)
+    big = pl.col("r").abs() > pl.max_horizontal(SPIKE_SIGMA * pl.col("sig"), SPIKE_SPREADS * pl.col("spr_day"))
+    big = big & (pl.max_horizontal(pl.col("sig"), pl.col("spr_day")) > 0)
     back = pl.any_horizontal([(pl.col("r").shift(-k).over("day") * pl.col("r") < 0)
                               & (pl.col("r").shift(-k).over("day").abs() > 0.5 * pl.col("r").abs()) for k in range(1, 6)])
     t = t.with_columns((big & back).alias("spike"))
