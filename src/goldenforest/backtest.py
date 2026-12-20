@@ -71,7 +71,9 @@ def run(symbol: str, events: pl.DataFrame, side: str | Callable[[pl.DataFrame], 
                 continue
             sig = _sigma(ts, bid, ask, t, sigma_min)
             R = k * sig * np.sqrt(h_min)
-            i = np.searchsorted(ts, t, "right") - 1
+            # Anchor TP/SL and entry cost at decision time `dec` (NOT `t`), otherwise a move during [t, dec]
+            # places TP closer than SL (or even behind the entry fill!).
+            i = np.searchsorted(ts, dec, "right") - 1
             cost = (ask[i] - bid[i]) / ((ask[i] + bid[i]) / 2) + 2 * commission_per_m / 1e6 if i >= 0 else np.nan
             if not np.isfinite(R) or not np.isfinite(cost) or R < min_r_cost * cost:
                 rows.append(dict(T=t, side=s, reason="skip_small", R=R, cost=cost))

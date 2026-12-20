@@ -72,7 +72,7 @@ Hai fold có purge chặt (`y_exit_ms < 2018-01-01` → kiểm 2018; `y_exit_ms 
   - 2018: Tiếp diễn gross +0,436 R (**net +0,183 R**), Đảo chiều gross +0,205 R (net +0,017 R).
   - 2019: Tiếp diễn gross +0,540 R (**net +0,267 R**), Đảo chiều gross −0,026 R (net −0,171 R).
   - IC theo mã (2018 / 2019): `USA500` **+0,076 / +0,101**, `USATECH` **+0,076 / +0,181**, `USA30` **+0,218 / +0,035**, `DEUIDXEUR` −0,039 / +0,017; ngược lại **`XAUUSD` −0,072 / −0,087** và **`EURUSD` −0,061 / −0,044**.
-- **Hệ số Ridge (`C_us_open | y_cont | G1_ev`, chọn `alpha = 1e6` — co cực mạnh, gần trung bình đều, ít overfit):**
+- **Hệ số Ridge (`C_us_open | y_cont | G1_ev`, Fold 2018 chọn `alpha = 10`, Fold 2019 chọn `alpha = 1e6` — đã đính chính sau red-team audit; các hệ số dưới đây là của Fold 2019):**
   - `ev_d_adverse_ext_sig` −0,00076, `ev_d_ret_sig` / `ev_d_abs_sig` +0,00071, `ev_d_max_ext_sig` +0,00063, `ev_d_z` +0,00060, `ev_d_range_sig` +0,00044, `ev_d_retrace` −0,00031, `ev_d_flips` −0,00022.
   - Ý nghĩa kinh tế rất gọn: ở giờ mở phiên Mỹ 09:30–09:35 NY, **nếu 5 phút đầu đi mạnh và sạch (ít quét ngược, ít hồi, ít đảo chiều), chỉ số Mỹ tiếp diễn trong 60 phút tiếp theo**; vàng/EURUSD ngược lại có xu hướng bị hút lại.
   - Lưu ý về `cost_R` ở `C_us_open`: phần chênh `gross - net` trên nhóm decile lên tới 0,22–0,25 R (cao hơn trung vị 0,118 R) vì `G1_ev` chia cho `ev_sig60` trước mở phiên; những ngày `ev_sig60` trước 09:30 rất thấp tạo ra `ev_d_ret_sig` lớn đồng thời làm `cost_T / (ev_sig60 · √60)` bị phóng đại. Cần kiểm tra thật trên `backtest.py` (engine tick) khi lên trial.

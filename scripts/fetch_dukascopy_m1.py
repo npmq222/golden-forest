@@ -44,6 +44,16 @@ POINT = {
     "TLTUSUSD": 1000, "BTCUSD": 10,
     # DXY components (synthetic DXY before DOLLARIDXUSD starts) and the Russell 2000 ETF
     "GBPUSD": 100_000, "USDCAD": 100_000, "USDSEK": 100_000, "USDCHF": 100_000, "IWMUSUSD": 1000,
+    # Extended feature symbols (features_proposal.md section 5; divisors verified on 2021-06-15 & 2019-01-15)
+    # J10YRTRJPY skipped: frozen at 150.328 (0/1440 quoted, 1888 bytes) from 2019 through 2024.
+    "XAGUSD": 1000, "COPPERCMDUSD": 10_000, "BRENTCMDUSD": 1000, "GASCMDUSD": 10_000,
+    "AUDJPY": 1000, "USDMXN": 100_000, "USDZAR": 100_000, "USDCNH": 100_000, "NZDUSD": 100_000,
+    "EURJPY": 1000, "GBPJPY": 1000, "EURCHF": 100_000, "USDNOK": 100_000,
+    "FRAIDXEUR": 1000, "ESPIDXEUR": 1000, "AUSIDXAUD": 1000,
+    "XLFUSUSD": 1000, "XLKUSUSD": 1000, "XLEUSUSD": 1000, "GLDUSUSD": 1000, "GDXUSUSD": 1000,
+    "EEMUSUSD": 1000, "FXIUSUSD": 1000, "VXXUSUSD": 1000, "IEFUSUSD": 1000,
+    "AAPLUSUSD": 1000, "NVDAUSUSD": 1000, "MSFTUSUSD": 1000, "AMZNUSUSD": 1000,
+    "BUNDTREUR": 1000, "UKGILTTRGBP": 1000,
 }
 DTYPE = np.dtype([("s", ">u4"), ("open", ">u4"), ("close", ">u4"), ("low", ">u4"), ("high", ">u4"), ("vol", ">f4")])
 
@@ -120,6 +130,7 @@ def main() -> None:
     ap.add_argument("--to", dest="last", required=True, help="YYYY-MM")
     ap.add_argument("--symbols", nargs="+", default=list(POINT))
     ap.add_argument("--workers", type=int, default=16)
+    ap.add_argument("--symbol-workers", type=int, default=1, help="symbols downloaded in parallel")
     args = ap.parse_args()
 
     seal = fd.load_seal()
@@ -131,11 +142,14 @@ def main() -> None:
     if unknown:
         sys.exit(f"no price divisor for {unknown}")
 
+    import threading
     import boto3
     import urllib3
     from botocore.config import Config
     warnings.filterwarnings("ignore", category=urllib3.exceptions.InsecureRequestWarning)  # see fetch_dukascopy.py
-    s3 = boto3.client("s3", region_name=fd.REGION, config=Config(max_pool_connections=args.workers + 4,
+    sym_w = max(1, min(args.symbol_workers, len(args.symbols)))
+    per_sym_w = max(2, args.workers // sym_w)
+    s3 = boto3.client("s3", region_name=fd.REGION, config=Config(max_pool_connections=sym_w * per_sym_w + 8,
                                                                  retries={"max_attempts": 10, "mode": "adaptive"}),
                       **fd.credentials())
 
@@ -145,10 +159,14 @@ def main() -> None:
             r = json.loads(line)
             done[(r["symbol"], r["month"])] = r
     MANIFEST.parent.mkdir(parents=True, exist_ok=True)
-    with ThreadPoolExecutor(args.workers) as pool:
-        for sym in args.symbols:
+    lock = threading.Lock()
+
+    def run_symbol(sym: str) -> None:
+        since_flush = 0
+        with ThreadPoolExecutor(per_sym_w) as pool:
             for mo in todo:
-                old = done.get((sym, mo))
+                with lock:
+                    old = done.get((sym, mo))
                 if old and (ROOT / old["parquet"]).exists() and \
                         hashlib.sha256((ROOT / old["parquet"]).read_bytes()).hexdigest() == old["parquet_sha256"]:
                     continue
@@ -156,10 +174,24 @@ def main() -> None:
                 if rec["files"] == 0:
                     (ROOT / rec["parquet"]).unlink()
                     continue
-                done[(sym, mo)] = rec
-                print(f"{sym} {mo}: {rec['files']} files {rec['raw_bytes'] / 1e6:.1f} MB "
-                      f"{rec['rows_quoted']:,}/{rec['rows']:,} minutes quoted", flush=True)
+                with lock:
+                    done[(sym, mo)] = rec
+                    since_flush += 1
+                    print(f"{sym} {mo}: {rec['files']} files {rec['raw_bytes'] / 1e6:.1f} MB "
+                          f"{rec['rows_quoted']:,}/{rec['rows']:,} minutes quoted", flush=True)
+                    if since_flush >= 12:
+                        fd.write_manifest(MANIFEST, done)
+                        since_flush = 0
+        with lock:
+            if since_flush:
                 fd.write_manifest(MANIFEST, done)
+
+    if sym_w == 1:
+        for sym in args.symbols:
+            run_symbol(sym)
+    else:
+        with ThreadPoolExecutor(sym_w) as sp:
+            list(sp.map(run_symbol, args.symbols))
 
 
 if __name__ == "__main__":

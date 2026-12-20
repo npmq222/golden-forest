@@ -258,3 +258,103 @@ def test_holdout_refused():
 
     with pytest.raises(PermissionError):
         build_features_dataset(["USA500IDXUSD"], datetime.date(2024, 12, 1), datetime.date(2025, 1, 2))
+
+
+def test_london_dst_and_tokyo_monday():
+    from goldenforest.features import LONDON, TOKYO, build_symbol_events
+
+    # US switches DST on 2018-03-11, UK switches on 2018-03-25 -> 2018-03-15 is a mismatch week!
+    # 08:00 Europe/London on 2018-03-15 is 04:00 NY (NOT 03:00 NY!).
+    d = datetime.date(2018, 3, 15)
+    from goldenforest.features import session_opens
+
+    opens = session_opens(d, d)
+    ldn_ts = [t for fam, _, t in opens if fam == "C_london"][0]
+    ldn_dt = datetime.datetime.fromtimestamp(ldn_ts / 1000, LONDON)
+    assert ldn_dt.hour == 8 and ldn_dt.minute == 0
+
+    # Monday 09:00 JST (2018-01-22) = Sunday 19:00 NY (2018-01-21) must NOT be dropped by skip_day!
+    m = _synth_minutes(days=30, seed=5)
+    cal = _synth_cal([datetime.date(2018, 1, 22)])
+    ev = build_symbol_events("USDJPY", m, datetime.date(2018, 1, 22), datetime.date(2018, 1, 22), cal, d_min=5)
+    tokyo_ev = ev.filter(pl.col("family") == "C_tokyo")
+    assert tokyo_ev.height == 1
+    tk_dt = datetime.datetime.fromtimestamp(tokyo_ev["T"][0] / 1000, TOKYO)
+    assert tk_dt.date() == datetime.date(2018, 1, 22) and tk_dt.hour == 9
+
+
+def test_ms_impact_corr_bounded_and_scheduled_fomc():
+    m = _synth_minutes(days=30, seed=9)
+    # Inject gaps where ticks are null to reproduce the old mask mismatch bug
+    m_gap = m.with_columns(
+        pl.when((pl.col("ts_ms") // 60_000) % 17 == 0).then(None).otherwise(pl.col("ticks")).alias("ticks")
+    )
+    st = build_symbol_state(m_gap, FeatureConfig(include_interbar=False))
+    c = st["ms_impact_corr_48"].drop_nulls().to_numpy()
+    assert len(c) > 0
+    assert np.all((c >= -1.0 - 1e-12) & (c <= 1.0 + 1e-12))
+
+    # Unscheduled emergency FOMC must NOT leak into cal_days_to_fomc or cal_fomc_week
+    d_now = datetime.date(2018, 1, 24)
+    d_unsched = datetime.date(2018, 1, 26)
+    d_sched = datetime.date(2018, 2, 14)
+    cal = pl.DataFrame(
+        [
+            ("fomc", "B", d_unsched.isoformat(), "10:00", ny_ms(d_unsched, 10, 0), False, "fed_page", 0),
+            ("fomc", "B", d_sched.isoformat(), "14:00", ny_ms(d_sched, 14, 0), True, "fed_page", 0),
+            ("cpi", "A", d_now.isoformat(), "08:30", ny_ms(d_now, 8, 30), True, "agency", 0),
+        ],
+        schema=["event", "family", "date", "time_ny", "ts_ms", "scheduled", "time_source", "window_min"],
+        orient="row",
+    )
+    cfg = FeatureConfig(d_min=5, h_min=60)
+    ev = pl.DataFrame(
+        {
+            "symbol": ["USA500IDXUSD"],
+            "family": ["C_us_open"],
+            "event_name": ["us_open"],
+            "day": [d_now],
+            "T": [ny_ms(d_now, 9, 30)],
+            "dec_ms": [ny_ms(d_now, 9, 35)],
+            "d_min": [5],
+            "side_init": [0],
+            "is_scheduled": [1],
+        }
+    )
+    res = attach_calendar_and_history(_event_1m_features("USA500IDXUSD", ev, m, cfg), cal, m, cfg)
+    assert res["cal_fomc_week"][0] == 0.0
+    assert res["cal_days_to_fomc"][0] > 15.0
+    assert res["cal_has_0830_news_today"][0] == 1.0
+
+
+def test_prev_us_close_evening_event():
+    m = _synth_minutes(days=30, seed=14)
+    cfg = FeatureConfig(d_min=5, h_min=60)
+    d = datetime.date(2018, 1, 24)
+    # Event at 19:00 NY (Tokyo morning) should see 2018-01-24 16:00 NY close, NOT 2018-01-23!
+    T_eve = ny_ms(d, 19, 0)
+    ev = pl.DataFrame(
+        {
+            "symbol": ["USDJPY"],
+            "family": ["C_tokyo"],
+            "event_name": ["tokyo_open"],
+            "day": [datetime.date(2018, 1, 25)],
+            "T": [T_eve],
+            "dec_ms": [T_eve + 5 * 60_000],
+            "d_min": [5],
+            "side_init": [0],
+            "is_scheduled": [1],
+        }
+    )
+    res = _event_1m_features("USDJPY", ev, m, cfg)
+    # Manually grab 2018-01-24 16:00 NY close
+    t_16 = ny_ms(d, 16, 0)
+    p16 = float(m.filter(pl.col("close_ms") <= t_16).sort("close_ms")["mid"][-1])
+    pT = float(res["mid_T"][0])
+    sig = float(res["ev_sig60"][0])
+    expected = np.log(pT / p16) / (sig * np.sqrt(60.0))
+    assert np.isclose(res["st_dist_prev_us_close"][0], expected, atol=1e-9)
+    # Before 09:30 NY, st_overnight_gap should be null (not duplicating st_dist_prev_us_close)
+    assert res["st_overnight_gap"][0] is None
+    # Asia session fallback should populate (using previous JST day since 09:00 JST has < 30 bars)
+    assert res["st_asia_ret"][0] is not None

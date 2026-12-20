@@ -14,6 +14,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8", "opentimestamps-client"]
 fetch = ["boto3>=1.35"]  # scripts/fetch_dukascopy*.py
+ml = ["scikit-learn>=1.5", "lightgbm>=4.5", "xgboost>=2.1"]
 
 [build-system]
 requires = ["setuptools>=68"]

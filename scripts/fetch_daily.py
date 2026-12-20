@@ -142,21 +142,80 @@ def cot(last_year: int) -> tuple[pl.DataFrame, list[str]]:
     return d.with_columns(pl.col("date").map_elements(cot_available, return_dtype=pl.Int64).alias("available_ms")), hashes
 
 
+def fred_series(series_id: str, last_date: datetime.date, avail_fn) -> tuple[pl.DataFrame, list[str]]:
+    import os
+    k = os.environ.get("FRED_API_KEY")
+    if not k and sys.platform == "win32":
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as h:
+            k = winreg.QueryValueEx(h, "FRED_API_KEY")[0]
+    if not k:
+        sys.exit("FRED_API_KEY is not set")
+    r = requests.get(
+        "https://api.stlouisfed.org/fred/series/observations",
+        params={
+            "series_id": series_id,
+            "api_key": k,
+            "file_type": "json",
+            "observation_start": f"{FIRST_YEAR}-01-01",
+            "observation_end": last_date.isoformat(),
+        },
+        headers=UA,
+        timeout=60,
+    )
+    r.raise_for_status()
+    raw = r.content
+    obs = r.json()["observations"]
+    rows = []
+    for o in obs:
+        v = o["value"]
+        if v == "." or v == "":
+            continue
+        rows.append((datetime.date.fromisoformat(o["date"]), float(v)))
+    d = pl.DataFrame(rows, schema=["date", "value"], orient="row").sort("date")
+    d = d.with_columns(pl.col("date").map_elements(avail_fn, return_dtype=pl.Int64).alias("available_ms"))
+    return d, [hashlib.sha256(raw).hexdigest()]
+
+
+def next_bday_offset_8(d: datetime.date, days: int) -> int:
+    x = d + datetime.timedelta(days=days)
+    while not is_us_business_day(x):
+        x += datetime.timedelta(days=1)
+    return ny_ms(x, 8)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--sources", nargs="+", default=["treasury", "vix", "vxn", "putcall", "cot"])
+    ap.add_argument(
+        "--sources",
+        nargs="+",
+        default=["treasury", "vix", "vxn", "putcall", "cot"],
+    )
     args = ap.parse_args()
     seal = load_seal()
     h1 = seal.holdout_1[0]
     last_year = h1.year - 1
+    last_date = h1 - datetime.timedelta(days=1)
     OUT.mkdir(parents=True, exist_ok=True)
     MANIFEST.parent.mkdir(parents=True, exist_ok=True)
     done = {}
     if MANIFEST.exists():
         done = {json.loads(l)["source"]: json.loads(l) for l in MANIFEST.read_text(encoding="utf-8").splitlines()}
+    loaders = {
+        "treasury": lambda: treasury(last_year),
+        "vix": lambda: cboe_index("VIX"),
+        "vxn": lambda: cboe_index("VXN"),
+        "putcall": putcall,
+        "cot": lambda: cot(last_year),
+        # Group 12 FRED series (features_proposal.md). BAMLH0A0HYM2 starts 2023-12-19 (ICE rolling window), skipped for 2015-2023 gap.
+        "fred_t5yie": lambda: fred_series("T5YIE", last_date, next_day_8),
+        "fred_t10yie": lambda: fred_series("T10YIE", last_date, next_day_8),
+        "fred_nfci": lambda: fred_series("NFCI", last_date, lambda d: next_bday_offset_8(d, 6)),      # Fri obs -> Thu 08:00 NY (rel Wed)
+        "fred_stlfsi4": lambda: fred_series("STLFSI4", last_date, lambda d: next_bday_offset_8(d, 7)),  # Fri obs -> Fri 08:00 NY (rel Thu 17:30 NY)
+        "fred_usepuindxd": lambda: fred_series("USEPUINDXD", last_date, lambda d: next_bday_offset_8(d, 2)),  # daily news -> +2d 08:00 NY conservative
+    }
     for src in args.sources:
-        d, hashes = {"treasury": lambda: treasury(last_year), "vix": lambda: cboe_index("VIX"),
-                     "vxn": lambda: cboe_index("VXN"), "putcall": putcall, "cot": lambda: cot(last_year)}[src]()
+        d, hashes = loaders[src]()
         d = d.filter((pl.col("date") < h1) & (pl.col("available_ms") < seal.start_ms)
                      & (pl.col("date") >= datetime.date(FIRST_YEAR, 1, 1)))
         dst = OUT / f"{src}.parquet"

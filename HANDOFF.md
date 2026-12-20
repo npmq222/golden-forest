@@ -35,23 +35,25 @@ Bàn giao cho agent tiếp theo. Đọc `research/PLAN.md` trước (nguồn s�
 4. Engine và công cụ — xong: `fill.py` (khớp lệnh trên tick, có simulator tham chiếu), `backtest.py`, `trials.py`
    (sổ trial chỉ ghi thêm), `stats.py` (cụm, bootstrap), `events.py` (cú sốc họ B), `ticks.py`. 30 test qua.
 5. **Thăm dò — đang làm.**
-   - Xong: mô tả 2015–2019 (`research/notes/describe_2015_2019.md`): không có lợi thế vô điều kiện; biến động 3–25
-     lần chi phí; hướng gần như ngẫu nhiên → cần feature. (Lưu ý: `scripts/describe_events.py` dòng 82 dùng
-     `searchsorted(ts, T, "right") - 1` so với `ts` đầu phút, lệch 1 phút so với `close_ms <= T`.)
-   - Xong (2026-12-20, `research/notes/features_ic_cv_2015_2019.md`):
-     - (a) `src/goldenforest/features.py` (253 feature: `ev_`, `st_`, `ib_`, `ms_`, `xm_`, `dy_`, `cal_`, `hist_`,
-       `close_ms <= T` / `dec_ms`, `available_ms <= dec_ms`, bỏ `putcall`, tách riêng `attach_targets`) +
-       `tests/test_features.py` (36/36 test qua).
-     - (b) `scripts/screen_features_2015_2019.py`: IC theo hạng và gom cụm trên 43.770 dòng 2015–2019
-       (`|ρ| = 0,95/0,90/0,80/0,70` → `221/207/176/150` cụm).
-     - (c) `scripts/cv_2015_2019.py`: CV có purge 2 fold (2018, 2019). Nổi bật nhất là **`C_us_open` + `G1_ev`
-       (12 feature phản ứng)**: `y_raw` `ridge_z` IC +0,060 / +0,044 (Sharpe proxy +0,58), `ridge_rank` Sharpe
-       proxy +0,87; `y_cont` mạnh trên 3 chỉ số Mỹ (`SP +0,076/+0,101`, `NQ +0,076/+0,181`, `Dow +0,218/+0,035`),
-       ngược dấu ở vàng/EURUSD. `A_all` IC dương 2/2 fold nhưng Sharpe proxy âm; `B_shock`/`C_london`/`C_tokyo` yếu.
-   - Đề xuất feature và mã mở rộng: `research/notes/features_proposal.md`.
-   - Tiếp theo trước khi lên trial OOS: tách riêng nhóm chỉ số Mỹ (so với FX/vàng), thử `C_us_open` (`G1_ev` gọn
-     + `xm_sp_rd` / `ms_tick_imbal_d`) trên `d`, `H` và khớp lệnh tick (`backtest.py`) trong 2015–2019; hỏi Quang
-     có muốn cài `scikit-learn`/`lightgbm`/`xgboost` để thử GBDT giống canopy và có duyệt tải dữ liệu mới không.
+   - Xong: mô tả 2015–2019 (`research/notes/describe_2015_2019.md`).
+   - Xong v1 (2026-12-20, `research/notes/features_ic_cv_2015_2019.md`) + Red-Team Audit & brainstorm 4 subagent
+     (`research/notes/feature_brainstorm_audit_2026-12-20.md`).
+   - **Xong tải dữ liệu mở rộng (2026-12-20):** 31 mã M1 Dukascopy 2011–2024 (`1,67 GB`, ~\$0,25; bỏ `J10YRTRJPY`
+     đứng giá 2019–2024) + 5 chuỗi FRED nhóm 12 (`fred_t5yie`, `fred_t10yie`, `fred_nfci`, `fred_stlfsi4`,
+     `fred_usepuindxd`; bỏ `BAMLH0A0HYM2` vì chỉ từ 2023-12-19).
+   - **Xong v2 + sửa bug `backtest.py` + CV tick thật (2026-12-20, `research/notes/features_v2_tick_ml_2015_2019.md`):**
+     - Sửa bug `backtest.py` (`ref` và `cost` neo tại `dec` thay vì `T`), toàn bộ bug DST/`C_tokyo`/`prev_us_close`/
+       `ms_impact_corr_48`/`xm_resid_sp_r60`/`scheduled==True` trong `features.py`, thêm `slot20`. **43/43 test pass.**
+     - Cài `scikit-learn`, `lightgbm`, `xgboost` (ưu tiên chạy **Colab hơn GCP** khi chạy VM nặng).
+     - `features_v2_2015_2019.parquet`: `45.376` dòng × `333` feature (`276` cơ bản + `35` tick micro + `22` composite
+       từ `src/goldenforest/factors.py`).
+     - CV có purge trên **tick thật (`fill.py`, `ref = dec`, `R = slot_vol_20`, phí 37,5/M, trễ 1s)** cho
+       `US_IDX | C_us_open`: `F_ev_plus_tk | rf` Sharpe **+1,98** (`USA30` +2,81/+1,80, `USATECH` +0,91/+0,94),
+       `F_ev_clean | xgb` **+1,92**, `F_ev_tk_t1 | ridge_z` **+1,65** (`time60` thắng áp đảo `tp2sl1`/`tp1sl1`;
+       `SHORT` mạnh hơn `LONG` ở cả 2018 và 2019, vượt xa `B1/B2/B4`).
+   - Lưu ý: chat chỉ làm việc trên `golden-forest` (chỉ đọc `canopy` để tham khảo).
+   - Đang chờ Quang chọn bước kế tiếp: đóng băng 1–3 cấu hình chạy **trial OOS 2020–2024 đầu tiên** (`trials.jsonl`),
+     hay quét trước `d`, `H`, `Long/Short`, độ nhạy chi phí/bước giá trên 2015–2019 (hoặc trên Colab).
 6–7. Chưa đến.
 
 ## Quyết định đã chốt (chi tiết trong PLAN)

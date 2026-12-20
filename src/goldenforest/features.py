@@ -151,8 +151,11 @@ SESSIONS = {
     "us": (NY, (9, 30), (16, 0)),
 }
 
-META_COLS = {"symbol", "family", "event_name", "day", "year", "T", "dec_ms", "d_min", "h_min", "side_init", "side_dir",
-             "ev_sig60", "mid_T", "mid_dec", "cost_T", "is_scheduled"}
+META_COLS = {
+    "symbol", "family", "event_name", "day", "year", "T", "dec_ms", "d_min", "h_min", "side_init", "side_dir",
+    "ev_sig60", "mid_T", "mid_dec", "cost_T", "cost_spr_d", "cost_entry", "is_scheduled",
+    "slot_vol_20", "slot_abs_d_20", "slot_spr_d_20", "slot_ticks_d_20",
+}
 
 INTERBAR_LENGTHS = (8, 16, 32, 64, 128)
 
@@ -293,7 +296,11 @@ def five_min_bars(m: pl.DataFrame) -> pl.DataFrame:
     closing at `close_ms = (b + 1) * 300_000`. Computes causal tick-rule signed flow from consecutive 1m mids.
     """
     ms = m.sort("ts_ms").with_columns(
-        pl.col("mid").log().diff().sign().fill_null(0.0).alias("_sgn"),
+        pl.when(pl.col("ts_ms").diff() == 60_000)
+        .then(pl.col("mid").log().diff().sign())
+        .otherwise(0.0)
+        .fill_null(0.0)
+        .alias("_sgn"),
         (pl.col("ts_ms") // 300_000).alias("b"),
     )
     ms = ms.with_columns(
@@ -527,14 +534,18 @@ def build_symbol_state(m: pl.DataFrame, cfg: FeatureConfig = FeatureConfig()) ->
         _ratio(pl.col("ask_range") - pl.col("bid_range"), pl.col("close") * pl.col("spr")).alias("ms_ask_bid_range_asym_5m"),
     ]
     # Kyle's lambda proxy: 5m return (in prev_sigma) vs signed tick flow (in baseline ticks)
-    x = _ratio(pl.col("signed_tick"), pl.col("_base_ticks").shift(1))
-    y = _ratio(log_ret, prev_sigma)
+    # Use a shared validity mask so covariance and variances average over the exact same bars (|corr| <= 1).
+    x_raw = _ratio(pl.col("signed_tick"), pl.col("_base_ticks").shift(1))
+    y_raw = _ratio(log_ret, prev_sigma)
+    xy_ok = x_raw.is_not_null() & y_raw.is_not_null() & x_raw.is_finite() & y_raw.is_finite()
+    x = pl.when(xy_ok).then(x_raw).otherwise(None)
+    y = pl.when(xy_ok).then(y_raw).otherwise(None)
     m48 = lambda e: roll(e, 48, "mean")  # noqa: E731
     cov = m48(x * y) - m48(x) * m48(y)
     vx, vy = m48(x * x) - m48(x) ** 2, m48(y * y) - m48(y) ** 2
     exprs += [
-        pl.when(full(48)).then(_ratio(cov, vx)).alias("ms_impact_48"),
-        pl.when(full(48) & (vx > 0) & (vy > 0)).then(cov / (vx * vy).sqrt()).alias("ms_impact_corr_48"),
+        pl.when(full(48) & (vx > 0)).then(_ratio(cov, vx)).alias("ms_impact_48"),
+        pl.when(full(48) & (vx > 0) & (vy > 0)).then((cov / (vx * vy).sqrt()).clip(-1.0, 1.0)).alias("ms_impact_corr_48"),
     ]
 
     # Inter-bar features (normalized by prev_ema * prev_sigma, matching canopy)
@@ -570,8 +581,9 @@ def session_opens(first: datetime.date, last: datetime.date) -> list[tuple[str, 
     while d <= last:
         if d.weekday() < 5:
             out.append(("C_us_open", "us_open", ny_ms(d, 9, 30)))
-            out.append(("C_london", "london_open", ny_ms(d, 3, 0)))
-            tokyo_t = int(datetime.datetime(d.year, d.month, d.day, 9, tzinfo=TOKYO).timestamp() * 1000)
+            london_t = int(datetime.datetime(d.year, d.month, d.day, 8, 0, tzinfo=LONDON).timestamp() * 1000)
+            out.append(("C_london", "london_open", london_t))
+            tokyo_t = int(datetime.datetime(d.year, d.month, d.day, 9, 0, tzinfo=TOKYO).timestamp() * 1000)
             out.append(("C_tokyo", "tokyo_open", tokyo_t))
         d += datetime.timedelta(days=1)
     return out
@@ -607,12 +619,14 @@ def build_symbol_events(
         raw.append((fam, ev, t, 0, 1))
 
     market = "index" if symbol in INDEX_SYMBOLS else "fx"
-    t0, t1 = ny_ms(first, 0), ny_ms(last + datetime.timedelta(days=1), 0)
     rows = []
     for fam, ev, T, side_init, is_sched in raw:
-        if not (t0 <= T < t1) or T >= exploration_end_ms():
+        if T >= exploration_end_ms():
             continue
-        day = datetime.datetime.fromtimestamp(T / 1000, NY).date()
+        # Use FX trading_day (>= 17:00 NY rolls to next day) so Sunday-night NY / Monday-morning JST Tokyo opens are kept.
+        day = trading_day(T)
+        if not (first <= day <= last):
+            continue
         if skip_day(day, market) or is_bad_day(symbol, day):
             continue
         dec = T + d_min * 60_000
@@ -660,24 +674,41 @@ def _event_1m_features(symbol: str, ev: pl.DataFrame, m: pl.DataFrame, cfg: Feat
     ny_tday_ord = ny_date_ord + (ny_hour >= 17).astype(np.int32)
     ny_tod_min = ny_hour * 60 + ny_min
 
-    # Precompute NY 16:00 close per NY calendar date (last bar closing <= 16:00 NY)
-    prev_us_close_by_date: dict[int, float] = {}
-    is_rth = ny_tod_min <= 16 * 60
+    # Precompute NY 16:00 close and daily RTH OHLC indexed by exact `close_ms` of the 16:00 NY bar
+    # (so evening events >= 17:00 NY see the US close from ~3 hours earlier, not 27 hours earlier!)
+    us_close_ts_list, us_close_val_list = [], []
+    us_high_list, us_low_list, us_rng_list = [], [], []
+    is_rth = (ny_tod_min >= 9 * 60 + 30) & (ny_tod_min <= 16 * 60)
     rth_idx = np.flatnonzero(is_rth)
     if len(rth_idx):
         rth_d = ny_date_ord[rth_idx]
-        ends = np.flatnonzero(np.diff(rth_d) != 0)
-        ends = np.append(ends, len(rth_idx) - 1)
-        for e in ends:
-            prev_us_close_by_date[int(rth_d[e])] = float(mid[rth_idx[e]])
-    sorted_us_dates = sorted(prev_us_close_by_date)
-    sorted_us_vals = np.array([prev_us_close_by_date[d] for d in sorted_us_dates], dtype=np.float64)
-    sorted_us_arr = np.array(sorted_us_dates, dtype=np.int32)
+        splits = np.flatnonzero(np.diff(rth_d) != 0) + 1
+        starts_d = np.concatenate([[0], splits])
+        ends_d = np.concatenate([splits - 1, [len(rth_idx) - 1]])
+        for s_i, e_i in zip(starts_d, ends_d):
+            sl = rth_idx[s_i : e_i + 1]
+            c_ms_day = int(close_ms[sl[-1]])
+            hi_d = float(mid[sl].max())
+            lo_d = float(mid[sl].min())
+            cl_d = float(mid[sl[-1]])
+            us_close_ts_list.append(c_ms_day)
+            us_close_val_list.append(cl_d)
+            us_high_list.append(hi_d)
+            us_low_list.append(lo_d)
+            us_rng_list.append(math.log(hi_d / lo_d) if lo_d > 0 else np.nan)
+    us_close_ts = np.array(us_close_ts_list, dtype=np.int64)
+    us_close_val = np.array(us_close_val_list, dtype=np.float64)
+    us_high_arr = np.array(us_high_list, dtype=np.float64)
+    us_low_arr = np.array(us_low_list, dtype=np.float64)
+    us_rng_arr = np.array(us_rng_list, dtype=np.float64)
 
-    # Precompute Asia time (JST) date/hour for Asia session stats
+    # Precompute Asia time (JST) and London time (DST-aware!) for session stats
     dt_tk = pl.from_epoch(pl.Series("c", close_ms), time_unit="ms").dt.replace_time_zone("UTC").dt.convert_time_zone("Asia/Tokyo")
     tk_hour = dt_tk.dt.hour().to_numpy().astype(np.int32)
     tk_date_ord = dt_tk.dt.date().to_physical().to_numpy().astype(np.int32)
+    dt_ldn = pl.from_epoch(pl.Series("c", close_ms), time_unit="ms").dt.replace_time_zone("UTC").dt.convert_time_zone("Europe/London")
+    ldn_hour = dt_ldn.dt.hour().to_numpy().astype(np.int32)
+    ldn_date_ord = dt_ldn.dt.date().to_physical().to_numpy().astype(np.int32)
 
     # Precompute cumulative tick-weighted VWAP per NY trading day (strictly causal)
     if has_ticks:
@@ -704,12 +735,15 @@ def _event_1m_features(symbol: str, ev: pl.DataFrame, m: pl.DataFrame, cfg: Feat
     out: dict[str, np.ndarray] = {
         k: np.full(n, np.nan, dtype=np.float64)
         for k in (
-            "ev_sig60", "mid_T", "mid_dec", "cost_T", "st_cost_sig60", "st_sig_ratio_5m_60m",
+            "ev_sig60", "mid_T", "mid_dec", "cost_T", "cost_spr_d", "cost_entry", "st_cost_sig60", "st_sig_ratio_5m_60m",
             "ms_ticks_1m_last", "ms_spr_d_med", "ms_ticks_d_sum", "ms_tick_imbal_d",
             "ev_d_ret_sig", "ev_d_abs_sig", "ev_d_range_sig", "ev_d_max_ext_sig", "ev_d_retrace",
-            "ev_d_flips", "ev_d_first1_share", "ev_d_adverse_ext_sig",
+            "ev_d_flips", "ev_d_first1_share", "ev_d_last1_share", "ev_d_adverse_ext_sig",
+            "ev_d_adv_frac", "ev_d_eff", "ev_d_peak_time", "ev_d_gap_fill_frac",
             "st_dist_day_high", "st_dist_day_low", "st_day_range_pos", "st_dist_prev_us_close",
-            "st_overnight_gap", "st_asia_ret", "st_asia_range", "st_eur_ret", "st_eur_range",
+            "st_overnight_gap", "st_gap_atr20", "st_prev_clv", "st_prev_range_atr20",
+            "st_dd_high_20d", "st_up_low_20d", "st_range_pos_20d", "st_vr_5_60m",
+            "st_asia_ret", "st_asia_range", "st_eur_ret", "st_eur_range",
             "st_us_open30_range", "st_vwap_dist_sig", "st_vwap_crossings",
             "ev_ny_hour", "ev_ny_sin", "ev_ny_cos", "ev_weekday", "ev_min_since_us_open",
             "ev_session_asia", "ev_session_europe", "ev_session_us",
@@ -728,7 +762,10 @@ def _event_1m_features(symbol: str, ev: pl.DataFrame, m: pl.DataFrame, cfg: Feat
         a = int(np.searchsorted(close_ms, T - 3_600_000, "right"))  # close_ms > T - 60m
         if i < 0 or (i - a) < 39 or (T - close_ms[i]) > 120_000:
             continue
-        r1 = np.diff(log_mid[a : i + 1])
+        # Gap-adjusted 1-minute return std over [T-60m, T] (avoid inflating sig60 across missing minutes)
+        dt_m = np.diff(close_ms[a : i + 1]) / 60_000.0
+        r1_raw = np.diff(log_mid[a : i + 1])
+        r1 = r1_raw / np.sqrt(np.maximum(dt_m, 1.0))
         sig60 = float(r1.std())
         if not (sig60 > 0 and np.isfinite(sig60)):
             continue
@@ -743,13 +780,33 @@ def _event_1m_features(symbol: str, ev: pl.DataFrame, m: pl.DataFrame, cfg: Feat
         spr_win = spr[a : i + 1]
         spr_mean = float(np.nanmean(spr_win)) if np.isfinite(spr_win).any() else np.nan
         cost_T = (spr_mean if np.isfinite(spr_mean) else 0.0) + 2.0 * comm / 1e6
+        spr_d_arr = spr[i + 1 : j + 1]
+        if len(spr_d_arr) and np.isfinite(spr_d_arr).any():
+            cost_spr_d = float(np.nanmedian(spr_d_arr))
+        elif np.isfinite(spr[j]):
+            cost_spr_d = float(spr[j])
+        else:
+            cost_spr_d = spr_mean if np.isfinite(spr_mean) else 0.0
         out["ev_sig60"][idx] = sig60
         out["mid_T"][idx] = mT
         out["mid_dec"][idx] = mD
         out["cost_T"][idx] = cost_T
+        out["cost_spr_d"][idx] = cost_spr_d
+        out["cost_entry"][idx] = cost_spr_d + 2.0 * comm / 1e6
         out["st_cost_sig60"][idx] = cost_T / sig60
         if len(r1) >= 5:
             out["st_sig_ratio_5m_60m"][idx] = float(r1[-5:].std()) / sig60
+        # 1m -> 5m variance ratio over prior 60 minutes (gap-free bars)
+        if len(r1_raw) >= 30 and (dt_m == 1.0).mean() > 0.9:
+            v1 = float(np.var(r1_raw[dt_m == 1.0]))
+            lm_w = log_mid[a : i + 1]
+            cm_w = close_ms[a : i + 1]
+            r5_w = []
+            for p0 in range(len(lm_w) - 5):
+                if cm_w[p0 + 5] - cm_w[p0] == 300_000:
+                    r5_w.append(lm_w[p0 + 5] - lm_w[p0])
+            if len(r5_w) >= 15 and v1 > 0:
+                out["st_vr_5_60m"][idx] = float(np.var(r5_w)) / (5.0 * v1)
         if has_ticks and np.isfinite(ticks[i]):
             out["ms_ticks_1m_last"][idx] = float(ticks[i])
 
@@ -771,15 +828,27 @@ def _event_1m_features(symbol: str, ev: pl.DataFrame, m: pl.DataFrame, cfg: Feat
             if max_abs > 0:
                 out["ev_d_retrace"][idx] = 1.0 - abs(d_ret) / max_abs
             r_d = np.diff(path)
+            dt_d = np.diff(close_ms[i : j + 1])
+            sum_abs_r = float(np.sum(np.abs(r_d)))
+            if sum_abs_r > 0:
+                out["ev_d_eff"][idx] = abs(d_ret) / sum_abs_r
             if len(r_d) >= 2:
                 sgn_d = np.sign(r_d)
                 nz = sgn_d[sgn_d != 0]
                 if len(nz) >= 2:
-                    out["ev_d_flips"][idx] = float(np.sum(nz[1:] != nz[:-1])) / max(d_min - 1, 1)
+                    # Divide by observed non-zero steps - 1 (not constant d_min - 1)
+                    out["ev_d_flips"][idx] = float(np.sum(nz[1:] != nz[:-1])) / float(len(nz) - 1)
             if max_abs > 0 and len(r_d) >= 1:
                 out["ev_d_first1_share"][idx] = abs(float(r_d[0])) / max_abs
+            if abs(d_ret) > 1e-12 and len(r_d) >= 1 and s != 0:
+                out["ev_d_last1_share"][idx] = (s * float(r_d[-1])) / abs(d_ret)
             if s != 0:
-                out["ev_d_adverse_ext_sig"][idx] = float(np.max(np.maximum(-s * path, 0.0))) / d_scale
+                adv = float(np.max(np.maximum(-s * path, 0.0)))
+                out["ev_d_adverse_ext_sig"][idx] = adv / d_scale
+                if abs(d_ret) > 1e-12:
+                    out["ev_d_adv_frac"][idx] = adv / abs(d_ret)
+                sp = s * path
+                out["ev_d_peak_time"][idx] = float(np.argmax(sp)) / float(max(len(path) - 1, 1))
             spr_d = spr[i + 1 : j + 1]
             if np.isfinite(spr_d).any():
                 out["ms_spr_d_med"][idx] = float(np.nanmedian(spr_d))
@@ -788,8 +857,10 @@ def _event_1m_features(symbol: str, ev: pl.DataFrame, m: pl.DataFrame, cfg: Feat
                 if np.isfinite(tk_d).any():
                     tk_sum = float(np.nansum(tk_d))
                     out["ms_ticks_d_sum"][idx] = tk_sum
+                    # Only weight consecutive 1-min returns (mask gaps to 0 sign so gap move isn't dumped onto last minute)
                     if tk_sum > 0 and len(r_d) == len(tk_d):
-                        out["ms_tick_imbal_d"][idx] = float(np.nansum(np.sign(r_d) * tk_d)) / tk_sum
+                        sgn_ok = np.where(dt_d == 60_000, np.sign(r_d), 0.0)
+                        out["ms_tick_imbal_d"][idx] = float(np.nansum(sgn_ok * tk_d)) / tk_sum
 
         # NY-day levels strictly <= T
         unit1h = sig60 * math.sqrt(60.0)
@@ -812,38 +883,63 @@ def _event_1m_features(symbol: str, ev: pl.DataFrame, m: pl.DataFrame, cfg: Feat
                     if len(sdv) >= 2:
                         out["st_vwap_crossings"][idx] = float(np.sum(sdv[1:] != sdv[:-1]))
 
-        # Previous US cash close (16:00 NY on strictly earlier NY date)
+        # Latest completed US cash 16:00 NY close with close_ms <= T (fixes evening/Tokyo stale 27h close bug!)
         cur_ny_date = int(ny_date_ord[i])
-        pos = int(np.searchsorted(sorted_us_arr, cur_ny_date, "left")) - 1
+        pos = int(np.searchsorted(us_close_ts, T, "right")) - 1
         if pos >= 0:
-            prev_c = float(sorted_us_vals[pos])
+            prev_c = float(us_close_val[pos])
             out["st_dist_prev_us_close"][idx] = math.log(mT / prev_c) / unit1h
-            # Overnight gap: 09:30 NY today vs prev close if >= 09:30, else current vs prev close
+            # Prior-day CLV and 20-day daily ATR / high / low (strictly completed days <= T)
+            p_hi, p_lo, p_rng = float(us_high_arr[pos]), float(us_low_arr[pos]), float(us_rng_arr[pos])
+            if p_hi > p_lo:
+                out["st_prev_clv"][idx] = (prev_c - p_lo) / (p_hi - p_lo)
+            w_lo = max(0, pos - 19)
+            atr20 = float(np.nanmean(us_rng_arr[w_lo : pos + 1])) if (pos - w_lo + 1) >= 5 else np.nan
+            if np.isfinite(atr20) and atr20 > 0:
+                if np.isfinite(p_rng):
+                    out["st_prev_range_atr20"][idx] = p_rng / atr20
+                hi20 = float(max(np.max(us_high_arr[w_lo : pos + 1]), mT))
+                lo20 = float(min(np.min(us_low_arr[w_lo : pos + 1]), mT))
+                out["st_dd_high_20d"][idx] = math.log(mT / hi20) / atr20
+                out["st_up_low_20d"][idx] = math.log(mT / lo20) / atr20
+                if hi20 > lo20:
+                    out["st_range_pos_20d"][idx] = (mT - lo20) / (hi20 - lo20)
+            # Overnight gap: ONLY set once T >= 09:30 NY today (otherwise null, avoiding duplicating st_dist_prev_us_close)
             us_open_ms = ny_ms(datetime.date.fromordinal(cur_ny_date + 719163), 9, 30)
-            if T >= us_open_ms:
-                io = int(np.searchsorted(close_ms[: i + 1], us_open_ms, "left"))
-                if io <= i and abs(close_ms[io] - us_open_ms) <= 600_000:
-                    out["st_overnight_gap"][idx] = math.log(float(mid[io]) / prev_c) / unit1h
-            else:
-                out["st_overnight_gap"][idx] = math.log(mT / prev_c) / unit1h
+            if T >= us_open_ms and int(us_close_ts[pos]) < us_open_ms:
+                io = int(np.searchsorted(close_ms[: i + 1], us_open_ms, "right")) - 1
+                if io >= 0 and abs(close_ms[io] - us_open_ms) <= 600_000:
+                    gap_lr = math.log(float(mid[io]) / prev_c)
+                    out["st_overnight_gap"][idx] = gap_lr / unit1h
+                    if np.isfinite(atr20) and atr20 > 0:
+                        out["st_gap_atr20"][idx] = gap_lr / atr20
+            # Gap-fill fraction during (T, dec] relative to prev US close (meaningful when |gap| >= 0.05%)
+            gap_T = math.log(prev_c / mT)
+            if abs(gap_T) >= 5e-4:
+                out["ev_d_gap_fill_frac"][idx] = float(np.clip(d_ret / gap_T, -1.0, 2.0))
 
-        # Asia session (09:00-18:00 JST, strictly <= T)
+        # Asia session (09:00-18:00 JST, strictly <= T; fallback to prior JST day when < 30 bars!)
         tk_d = tk_date_ord[i]
-        a_lo = max(0, i - 1440)
+        a_lo = max(0, i - 1800)
         tk_sl = tk_date_ord[a_lo : i + 1]
         tk_hr = tk_hour[a_lo : i + 1]
         asia_mask = (tk_sl == tk_d) & (tk_hr >= 9) & (tk_hr < 18)
-        if not asia_mask.any():
+        if asia_mask.sum() < 30:
             asia_mask = (tk_sl == tk_d - 1) & (tk_hr >= 9) & (tk_hr < 18)
         if asia_mask.sum() >= 30:
             am = mid[a_lo : i + 1][asia_mask]
             out["st_asia_ret"][idx] = math.log(float(am[-1]) / float(am[0])) / unit1h
             out["st_asia_range"][idx] = math.log(float(am.max()) / float(am.min())) / unit1h
 
-        # Europe session (03:00-09:30 NY today, strictly <= T)
+        # Europe session (08:00 Europe/London DST-aware .. 09:30 NY, strictly <= T)
         tod_sl = ny_tod_min[d_lo : i + 1]
         nd_sl = ny_date_ord[d_lo : i + 1]
-        eur_mask = (nd_sl == cur_ny_date) & (tod_sl >= 3 * 60) & (tod_sl < 9 * 60 + 30)
+        ldn_h_sl = ldn_hour[d_lo : i + 1]
+        ldn_d_sl = ldn_date_ord[d_lo : i + 1]
+        cur_ldn_d = int(ldn_date_ord[i])
+        eur_mask = (ldn_d_sl == cur_ldn_d) & (ldn_h_sl >= 8) & (
+            (nd_sl < cur_ny_date) | ((nd_sl == cur_ny_date) & (tod_sl < 9 * 60 + 30))
+        )
         if eur_mask.sum() >= 30:
             em = mid[d_lo : i + 1][eur_mask]
             out["st_eur_ret"][idx] = math.log(float(em[-1]) / float(em[0])) / unit1h
@@ -1023,9 +1119,9 @@ def attach_intermarket(
             new_cols[f"xm_{name}_r60"] = peer_r60[a] + sign_b * peer_r60[b]
             new_cols[f"xm_{name}_rd"] = peer_rd[a] + sign_b * peer_rd[b]
 
-    # Macro alignment during reaction window (T, dec]
+    # Macro alignment during reaction window (T, dec] (exclude self-comparison USA500IDXUSD from risk_basket)
     risk_basket = [
-        ("USA500IDXUSD", 1.0), ("USATECHIDXUSD", 1.0), ("USA30IDXUSD", 1.0), ("DEUIDXEUR", 1.0),
+        ("USATECHIDXUSD", 1.0), ("USA30IDXUSD", 1.0), ("DEUIDXEUR", 1.0),
         ("EUSIDXEUR", 1.0), ("GBRIDXGBP", 1.0), ("AUDUSD", 1.0), ("USDJPY", 1.0),
     ]
     if "USA500IDXUSD" in peer_rd:
@@ -1088,8 +1184,8 @@ def attach_intermarket(
             if tag == "sp":
                 new_cols["xm_beta_sp_5d"] = b5_e
                 if symbol in peer_r60 and "USA500IDXUSD" in peer_r60:
-                    # Idiosyncratic 60m return residual vs S&P
-                    new_cols["xm_resid_sp_r60"] = peer_r60[symbol] - b5_e * peer_r60["USA500IDXUSD"]
+                    # Idiosyncratic sigma-standardized 60m return residual vs S&P uses dimensionless correlation (not raw beta)
+                    new_cols["xm_resid_sp_r60"] = peer_r60[symbol] - c5_e * peer_r60["USA500IDXUSD"]
 
     return pl.concat([ev, pl.DataFrame(new_cols)], how="horizontal").with_columns(pl.col(pl.Float64).fill_nan(None))
 
@@ -1230,18 +1326,27 @@ def attach_calendar_and_history(
     df = ev.sort("T", "family", "event_name")
     n = df.height
 
-    # Precompute scheduled release timestamps and dates
-    sched = cal_events.filter(pl.col("window_min") == 0).sort("ts_ms")
+    # Precompute scheduled release timestamps and dates (filter scheduled == True so unscheduled future FOMC cuts never leak!)
+    sched = cal_events.filter((pl.col("window_min") == 0) & (pl.col("scheduled") == True)).sort("ts_ms")  # noqa: E712
     s_ts = sched["ts_ms"].to_numpy()
     s_days = np.array([datetime.datetime.fromtimestamp(int(t) / 1000, NY).date() for t in s_ts])
+    s_tod = np.array([
+        datetime.datetime.fromtimestamp(int(t) / 1000, NY).hour * 60 + datetime.datetime.fromtimestamp(int(t) / 1000, NY).minute
+        for t in s_ts
+    ])
     day_counts: dict[datetime.date, int] = {}
-    for d in s_days:
+    days_with_0830: set[datetime.date] = set()
+    for d, tod in zip(s_days, s_tod):
         day_counts[d] = day_counts.get(d, 0) + 1
+        if 8 * 60 + 30 <= tod < 9 * 60 + 30:
+            days_with_0830.add(d)
 
     fomc_dates = sorted(
         {
             datetime.datetime.fromtimestamp(int(t) / 1000, NY).date()
-            for t in cal_events.filter(pl.col("event") == "fomc")["ts_ms"].to_list()
+            for t in cal_events.filter(
+                (pl.col("event") == "fomc") & (pl.col("window_min") == 0) & (pl.col("scheduled") == True)  # noqa: E712
+            )["ts_ms"].to_list()
         }
     )
     fomc_weeks = {(d.isocalendar().year, d.isocalendar().week) for d in fomc_dates}
@@ -1263,6 +1368,14 @@ def attach_calendar_and_history(
     cal_quad = np.zeros(n, dtype=np.float64)
     cal_eom = np.zeros(n, dtype=np.float64)
     cal_eoq = np.zeros(n, dtype=np.float64)
+    cal_has_0830 = np.zeros(n, dtype=np.float64)
+    cal_dst_mismatch = np.zeros(n, dtype=np.float64)
+    cal_min_wmr = np.zeros(n, dtype=np.float64)
+    cal_min_ny_cut = np.zeros(n, dtype=np.float64)
+    cal_is_gotobi = np.zeros(n, dtype=np.float64)
+    cal_min_nakane = np.zeros(n, dtype=np.float64)
+    cal_tom = np.zeros(n, dtype=np.float64)
+    cal_fomc_pre24h = np.zeros(n, dtype=np.float64)
     hist_prior_ev_today = np.zeros(n, dtype=np.float64)
     hist_prior_shocks_today = np.zeros(n, dtype=np.float64)
     hist_prev5_ret = np.full(n, np.nan, dtype=np.float64)
@@ -1275,6 +1388,33 @@ def attach_calendar_and_history(
     closed_by_fam: dict[str, list[tuple[int, float]]] = {}
     shocks_by_day: dict[datetime.date, list[int]] = {}
     fomc_arr = np.array([d.toordinal() for d in fomc_dates], dtype=np.int64)
+    fomc_ts_arr = np.array([ny_ms(d, 14, 0) for d in fomc_dates], dtype=np.int64)
+
+    # Helper: Gotobi dates in Japan (5, 10, 15, 20, 25, last day of month; moved back to Friday if weekend)
+    def _is_gotobi(dt_d: datetime.date) -> bool:
+        nxt = (dt_d.replace(day=28) + datetime.timedelta(days=4)).replace(day=1)
+        eom_d = nxt - datetime.timedelta(days=1)
+        targets = {5, 10, 15, 20, 25, eom_d.day}
+        if dt_d.weekday() >= 5:
+            return False
+        if dt_d.day in targets:
+            return True
+        if dt_d.weekday() == 4:
+            return ((dt_d.day + 1) in targets) or ((dt_d.day + 2) in targets)
+        return False
+
+    def _is_tom(dt_d: datetime.date) -> bool:
+        if _is_last_n_bdays(dt_d, 2, quarter=False):
+            return True
+        if not is_us_business_day(dt_d):
+            return False
+        bd = 0
+        c = dt_d.replace(day=1)
+        while c <= dt_d:
+            if is_us_business_day(c):
+                bd += 1
+            c += datetime.timedelta(days=1)
+        return bd <= 4
 
     for idx in range(n):
         T = int(T_arr[idx])
@@ -1282,6 +1422,22 @@ def attach_calendar_and_history(
         d = day_list[idx]
         fam = fam_list[idx]
         cal_n_day[idx] = float(day_counts.get(d, 0))
+        cal_has_0830[idx] = 1.0 if d in days_with_0830 else 0.0
+
+        # Clock distances to key institutional fixes at decision time `dec`
+        d_utc = datetime.datetime.fromtimestamp(dec / 1000, datetime.timezone.utc)
+        d_ny = d_utc.astimezone(NY)
+        d_ldn = d_utc.astimezone(LONDON)
+        d_tk = d_utc.astimezone(TOKYO)
+        # Normal NY - London offset is 5 hours; mismatch weeks are 4 hours (spring/fall DST gap)
+        ny_off = d_ny.utcoffset().total_seconds()
+        ldn_off = d_ldn.utcoffset().total_seconds()
+        cal_dst_mismatch[idx] = 1.0 if abs((ldn_off - ny_off) / 3600.0 - 5.0) > 0.1 else 0.0
+        cal_min_wmr[idx] = float(np.clip((16 * 60) - (d_ldn.hour * 60 + d_ldn.minute), -360, 360))
+        cal_min_ny_cut[idx] = float(np.clip((10 * 60) - (d_ny.hour * 60 + d_ny.minute), -360, 360))
+        cal_is_gotobi[idx] = 1.0 if _is_gotobi(d_tk.date()) else 0.0
+        cal_min_nakane[idx] = float(np.clip((9 * 60 + 55) - (d_tk.hour * 60 + d_tk.minute), -360, 360))
+        cal_tom[idx] = 1.0 if _is_tom(d) else 0.0
 
         # Next scheduled event strictly after dec (exclude exact same T)
         p_after = int(np.searchsorted(s_ts, dec, "right"))
@@ -1302,9 +1458,13 @@ def attach_calendar_and_history(
 
         iso = d.isocalendar()
         cal_fomc_wk[idx] = 1.0 if (iso.year, iso.week) in fomc_weeks else 0.0
-        pf = int(np.searchsorted(fomc_arr, d.toordinal(), "left"))
-        if pf < len(fomc_arr):
-            cal_days_fomc[idx] = float(min(int(fomc_arr[pf]) - d.toordinal(), 60))
+        # Next scheduled FOMC strictly after dec (so after 14:00 NY on FOMC day, points to next meeting)
+        pf_ts = int(np.searchsorted(fomc_ts_arr, dec, "right"))
+        if pf_ts < len(fomc_ts_arr):
+            dt_h = (int(fomc_ts_arr[pf_ts]) - dec) / 3_600_000.0
+            cal_days_fomc[idx] = float(min(dt_h / 24.0, 60.0))
+            if 0.0 < dt_h <= 24.0:
+                cal_fomc_pre24h[idx] = 1.0
 
         is_opex = d.weekday() == 4 and 15 <= d.day <= 21
         cal_opex[idx] = 1.0 if is_opex else 0.0
@@ -1345,6 +1505,14 @@ def attach_calendar_and_history(
         pl.Series("cal_quad_witch", cal_quad),
         pl.Series("cal_month_end", cal_eom),
         pl.Series("cal_quarter_end", cal_eoq),
+        pl.Series("cal_has_0830_news_today", cal_has_0830),
+        pl.Series("cal_dst_mismatch_us_eu", cal_dst_mismatch),
+        pl.Series("cal_min_to_wmr", cal_min_wmr),
+        pl.Series("cal_min_to_ny_cut", cal_min_ny_cut),
+        pl.Series("cal_is_gotobi", cal_is_gotobi),
+        pl.Series("cal_min_to_nakane", cal_min_nakane),
+        pl.Series("cal_tom", cal_tom),
+        pl.Series("cal_fomc_pre24h", cal_fomc_pre24h),
         pl.Series("hist_prior_events_today", hist_prior_ev_today),
         pl.Series("hist_prior_shocks_today", hist_prior_shocks_today),
         pl.Series("hist_prev5_same_fam_ret", hist_prev5_ret),
@@ -1392,20 +1560,63 @@ def build_features_dataset(
         if ev.height == 0:
             continue
         state = build_symbol_state(m, cfg)
-        ev = ev.sort("T").join_asof(state, left_on="T", right_on="close_ms", strategy="backward")
-        # Derived ratios combining 1m event features and slot baselines
+        ev = ev.sort("T").join_asof(state, left_on="T", right_on="close_ms", strategy="backward", tolerance=900_000)
+
+        # Strictly causal slot20 baselines on 5m bars:
+        # - At dec slot: prior 20 occurrences of [T, dec] bar's |r_d|, median spread, ticks sum (shift(1) excludes today!)
+        # - For horizon H: rolling median of |log(close_{end}/close_{start})| keyed by orig_slot, available strictly at end_ms <= T
+        b5_slot = five_min_bars(m).sort("close_ms")
+        d_bars = max(cfg.d_min // 5, 1)
+        h_bars = max(cfg.h_min // 5, 1)
+        dec_abs_expr = (pl.col("close") / pl.col("close").shift(d_bars)).log().abs()
+        fwd_abs_expr = (pl.col("close") / pl.col("close").shift(h_bars)).log().abs()
+        b5_slot = b5_slot.with_columns(
+            pl.when(pl.col("b").diff(d_bars) == d_bars).then(dec_abs_expr).otherwise(None).alias("_d_abs"),
+            pl.when(pl.col("b").diff(h_bars) == h_bars).then(fwd_abs_expr).otherwise(None).alias("_h_abs"),
+            ((pl.col("slot") - h_bars) % 288).alias("_orig_slot"),
+        ).with_columns(
+            pl.col("_d_abs").rolling_median(window_size=20, min_samples=10).shift(1).over("slot").alias("slot_abs_d_20"),
+            pl.col("spr").rolling_median(window_size=20, min_samples=10).shift(1).over("slot").alias("slot_spr_d_20"),
+            pl.col("ticks").rolling_median(window_size=20, min_samples=10).shift(1).over("slot").alias("slot_ticks_d_20"),
+            pl.col("_h_abs").rolling_median(window_size=20, min_samples=10).over("_orig_slot").alias("_h_med_at_end"),
+        )
+        ev_dec_slots = b5_slot.select(
+            pl.col("close_ms").alias("_dec_key"), "slot_abs_d_20", "slot_spr_d_20", "slot_ticks_d_20"
+        ).sort("_dec_key")
+        ev = ev.sort("dec_ms").join_asof(
+            ev_dec_slots, left_on="dec_ms", right_on="_dec_key", strategy="backward", tolerance=300_000
+        )
+        # Map each event's dec slot -> strictly latest closed H-window of that same orig_slot with end_ms <= T
+        t_dec = pl.from_epoch("dec_ms", time_unit="ms").dt.replace_time_zone("UTC").dt.convert_time_zone("America/New_York")
+        ev = ev.with_columns(((t_dec.dt.hour().cast(pl.Int32) * 12 + t_dec.dt.minute().cast(pl.Int32) // 5)).alias("_dec_slot"))
+        h_lookup = (
+            b5_slot.filter(pl.col("_h_med_at_end").is_not_null())
+            .select(pl.col("_orig_slot").alias("_dec_slot"), pl.col("close_ms").alias("_h_end_ms"), pl.col("_h_med_at_end").alias("slot_vol_20"))
+            .sort("_h_end_ms")
+        )
+        ev = ev.sort("T").join_asof(
+            h_lookup, left_on="T", right_on="_h_end_ms", by="_dec_slot", strategy="backward"
+        )
+
+        # Derived ratios combining 1m event features, pre-event slot baselines, and dec-slot baselines
         ev = ev.with_columns(
             _ratio(pl.col("ms_ticks_1m_last"), pl.col("_slot_ticks_base") / 5.0).alias("ms_ticks_1m_rel_slot"),
-            _ratio(pl.col("ms_spr_d_med"), pl.col("_slot_spr_base")).alias("ms_spr_rel_d"),
-            _ratio(pl.col("ms_ticks_d_sum"), pl.col("_slot_ticks_base") * (max(cfg.d_min, 1) / 5.0)).alias("ms_ticks_d_rel_slot"),
+            _ratio(pl.col("ms_spr_d_med"), pl.col("slot_spr_d_20")).alias("ms_spr_rel_d"),
+            _ratio(pl.col("ms_ticks_d_sum"), pl.col("slot_ticks_d_20") * (max(cfg.d_min, 1) / 5.0)).alias("ms_ticks_d_rel_slot"),
             _ratio(pl.col("_state_r5").abs(), pl.col("_slot_r5_base")).alias("ev_pre_r5_z"),
-            _ratio((pl.col("mid_dec") / pl.col("mid_T")).log().abs(), pl.col("_slot_r5_base")).alias("ev_d_z"),
+            _ratio((pl.col("mid_dec") / pl.col("mid_T")).log().abs(), pl.col("slot_abs_d_20")).alias("ev_d_z"),
+            _ratio((pl.col("mid_dec") / pl.col("mid_T")).log(), pl.col("slot_abs_d_20")).alias("ev_d_ret_slot"),
+            _ratio(pl.col("ev_d_adverse_ext_sig") * pl.col("ev_sig60") * math.sqrt(max(cfg.d_min, 1)), pl.col("slot_abs_d_20")).alias("ev_d_adv_slot"),
+            _ratio(pl.col("cost_entry"), pl.col("slot_vol_20")).alias("st_cost_slot"),
             pl.lit(cfg.h_min, dtype=pl.Int32).alias("h_min"),
         )
         ev = attach_intermarket(ev, sym, peer_cache, cfg)
         ev = attach_daily(ev, sym, daily)
         ev = attach_calendar_and_history(ev, cal_events, m, cfg)
-        drop_tmp = [c for c in ev.columns if c.startswith("_") or c in ("ms_ticks_1m_last", "ms_spr_d_med", "ms_ticks_d_sum", "close_ms")]
+        drop_tmp = [
+            c for c in ev.columns
+            if c.startswith("_") or c in ("ms_ticks_1m_last", "ms_spr_d_med", "ms_ticks_d_sum", "close_ms")
+        ]
         parts.append(ev.drop(drop_tmp))
 
     if not parts:
@@ -1422,7 +1633,7 @@ def feature_columns(df: pl.DataFrame) -> list[str]:
 
 
 def feature_group(name: str) -> str:
-    for prefix in ("ev_", "st_", "ib_", "ms_", "xm_", "dy_", "cal_", "hist_"):
+    for prefix in ("ev_", "st_", "ib_", "ms_", "tk_", "xm_", "xm2_", "dy_", "cal_", "hist_"):
         if name.startswith(prefix):
             return prefix[:-1]
     return "other"
@@ -1451,9 +1662,12 @@ def attach_targets(df: pl.DataFrame, h_min: int = 60, root: Path = ROOT) -> pl.D
         dec_arr = sub["dec_ms"].to_numpy()
         sdir_arr = sub["side_dir"].to_numpy()
         sig_arr = sub["ev_sig60"].to_numpy()
+        svol_arr = sub["slot_vol_20"].to_numpy() if "slot_vol_20" in sub.columns else np.full(len(dec_arr), np.nan)
         n = len(dec_arr)
         y_raw = np.full(n, np.nan)
         y_cont = np.full(n, np.nan)
+        y_raw_slot = np.full(n, np.nan)
+        y_cont_slot = np.full(n, np.nan)
         y_tp = np.full(n, np.nan)
         y_ex = np.full(n, -1, dtype=np.int64)
         for i in range(n):
@@ -1471,10 +1685,15 @@ def attach_targets(df: pl.DataFrame, h_min: int = 60, root: Path = ROOT) -> pl.D
             R = sig * math.sqrt(h_min)
             lr = math.log(float(mid[k]) / float(mid[j]))
             y_raw[i] = lr / R
+            sv = float(svol_arr[i])
+            if sv > 0 and np.isfinite(sv):
+                y_raw_slot[i] = lr / sv
             y_ex[i] = ex_ms
             s = int(sdir_arr[i])
             if s != 0:
                 y_cont[i] = s * y_raw[i]
+                if np.isfinite(y_raw_slot[i]):
+                    y_cont_slot[i] = s * y_raw_slot[i]
                 path = np.log(mid[j : k + 1] / mid[j]) * s
                 up = int(np.argmax(path >= R)) if (path >= R).any() else 10**9
                 dn = int(np.argmax(path <= -R)) if (path <= -R).any() else 10**9
@@ -1486,6 +1705,8 @@ def attach_targets(df: pl.DataFrame, h_min: int = 60, root: Path = ROOT) -> pl.D
             sub.with_columns(
                 pl.Series("y_raw", y_raw),
                 pl.Series("y_cont", y_cont),
+                pl.Series("y_raw_slot", y_raw_slot),
+                pl.Series("y_cont_slot", y_cont_slot),
                 pl.Series("y_tp_first", y_tp),
                 pl.Series("y_exit_ms", y_ex),
             )
