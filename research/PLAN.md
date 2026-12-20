@@ -288,7 +288,12 @@ Mỗi trial báo cạnh các quy tắc ngây thơ trên cùng sự kiện, cùng
 - **B2 đảo chiều:** luôn vào ngược hướng cú sốc.
 - **B3 không sự kiện:** cùng quy tắc, cùng giờ NY, vào những ngày không có sự kiện (tách phần nhờ sự kiện với phần nhờ
   giờ trong ngày).
-**Cổng chính (chốt 2026-12-20):** chỉ hệ có Sharpe OOS > 2 mới được chạy holdout. Baseline B0–B3 báo kèm.
+**Cổng chính (chốt 2026-12-20):** chỉ hệ có Sharpe OOS > 2 mới được chạy holdout. Cách tính:
+- Lợi nhuận ròng theo ngày của danh mục (đã trừ spread, phí, swap); ngày không có lệnh tính 0 và vẫn được đếm.
+- Năm hoá √252; gộp cả 5 fold OOS 2020–2024 thành một chuỗi. Sharpe từng năm báo kèm, không yêu cầu từng năm > 2.
+- Ở mức chi phí mặc định (bước giá của dữ liệu, phí Dukascopy mức ≥ $25k); các mức thận trọng hơn chỉ báo kèm.
+- Không yêu cầu hơn B1/B2; baseline B0–B3 báo kèm.
+- Hệ có Sharpe OOS cao nhất trong nhiều trial bị thổi phồng do chọn; holdout là nơi đo lại.
 
 ### 5.4 Thế nào là một trial (nháp chờ duyệt)
 
