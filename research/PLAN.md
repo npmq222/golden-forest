@@ -9,8 +9,8 @@
    holdout và quy tắc giữ mù dữ liệu holdout. Seal không ghi nguồn dữ liệu hay phương pháp. Sự kiện, feature, horizon,
    mô hình, luật giao dịch và sizing đều được thăm dò tự do trên miền phát triển.
 2. **Đếm mọi lần thử, cổng là holdout.** Mỗi biến thể được chấm trên OOS ghi một dòng vào `research/trials.jsonl`
-   (chỉ ghi thêm), để bài báo cáo trung thực N, DSR và PBO. DSR (và SR0) không làm cổng chặn: cổng duy nhất để công nhận
-   kết quả là holdout.
+   (chỉ ghi thêm), để bài báo cáo trung thực N, DSR và PBO. DSR (và SR0) không làm cổng chặn. Cổng vào holdout:
+   Sharpe OOS > 2 (mục 5.3). Cổng để công nhận kết quả là holdout.
 3. **Engine trước kết quả.** Trước lần chấm OOS đầu tiên, simulator khớp lệnh phải qua đối chiếu với một bản tham chiếu
    viết độc lập và các test tính chất.
 4. **Đăng ký ở cuối.** Trước khi mở holdout, viết một văn bản xác nhận ngắn: hệ nào, kiểm định nào, ngưỡng, N. Đóng dấu
@@ -262,7 +262,8 @@ Yêu cầu ban đầu:
 - **Khoảng tin cậy** (chốt 2026-12-20): lời lỗ gộp theo ngày giao dịch, stationary bootstrap (Politis-Romano) với
   khối trung bình 5 ngày làm chính; kiểm độ nhạy, báo kèm: khối 1 ngày (bootstrap thường) và khối 20 ngày. Khoảng
   thay đổi nhiều theo độ dài khối nghĩa là kết quả dựa vào vài đợt chế độ thị trường.
-- **Kiểm định:** hoán vị dấu hoán theo cả cụm. Không dùng sai số coi từng lệnh là độc lập.
+- **Chọn hướng:** không có kiểm định riêng; đo bằng baseline B0 (mục 5.3), là cùng một phép tính. Không dùng sai số
+  coi từng lệnh là độc lập.
 - **Danh mục:** tối đa một vị thế mỗi mã; rủi ro mỗi cụm tối đa 1 R, chia đều cho các vị thế của cụm; tối đa 3 vị thế
   mở cùng lúc. Lợi nhuận danh mục báo theo ngày; số liệu theo từng lệnh báo kèm số cụm, không chỉ số lệnh.
 
@@ -280,13 +281,14 @@ Yêu cầu ban đầu:
 ### 5.3 Mô hình chuẩn để so (nháp chờ duyệt)
 
 Mỗi trial báo cạnh các quy tắc ngây thơ trên cùng sự kiện, cùng cửa sổ và cùng chi phí:
-- **B0 ngẫu nhiên:** hướng tung đồng xu (đo phân phối, kỳ vọng = −chi phí).
+- **B0 ngẫu nhiên:** trên đúng các lệnh của hệ, đảo hướng ngẫu nhiên theo cụm (quy tắc cụm mục 5.1) khoảng 10.000
+  lần; báo phân vị của hệ trong phân phối đó (chỉ để tham khảo, không làm cổng). Đây cũng là kiểm định khả năng chọn
+  hướng.
 - **B1 theo đà:** luôn vào theo hướng của cú sốc.
 - **B2 đảo chiều:** luôn vào ngược hướng cú sốc.
 - **B3 không sự kiện:** cùng quy tắc, cùng giờ NY, vào những ngày không có sự kiện (tách phần nhờ sự kiện với phần nhờ
   giờ trong ngày).
-Một hệ chỉ được xét tiếp khi hơn quy tắc tốt nhất trong B1/B2 trên OOS, không chỉ hơn 0. Kiểm định hoán vị dấu hướng
-của mô hình theo cụm (mục 5.1) cho p-value của phần "chọn hướng".
+**Cổng chính (chốt 2026-12-20):** chỉ hệ có Sharpe OOS > 2 mới được chạy holdout. Baseline B0–B3 báo kèm.
 
 ### 5.4 Thế nào là một trial (nháp chờ duyệt)
 
