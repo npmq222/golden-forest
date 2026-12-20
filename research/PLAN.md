@@ -253,7 +253,7 @@ Yêu cầu ban đầu:
 - Kelly hay sizing đòn bẩy chỉ xét ở bước cuối.
 - Mỗi báo cáo ghi riêng (A) mô hình được train trên gì và (B) luật giao dịch dùng để chấm.
 
-### 5.1 Sự kiện đồng thời và suy diễn (nháp chờ duyệt)
+### 5.1 Sự kiện đồng thời và suy diễn
 
 - **Cụm** (chốt 2026-12-20): quy tắc chính là các sự kiện của mọi mã có thời điểm quyết định cách nhau ≤ 5 phút,
   hoặc cùng một tin ở mục 1 (ví dụ statement và họp báo FOMC), là một cụm. Một tin 08:30 kích hoạt nhiều mã cùng lúc
@@ -284,36 +284,41 @@ chống rò rỉ và nơi đo:
 - Hệ cuối cho holdout train theo cấu hình đã chọn, trên dữ liệu đến hết 2024, rồi đóng băng suốt holdout (2 năm
   không train lại), nên cấu hình nào cũng nên được nhìn thêm ở chỗ nó sống được 1–2 năm không train lại.
 
-### 5.3 Mô hình chuẩn để so (nháp chờ duyệt)
+### 5.3 Baseline và cổng
 
-Mỗi trial báo cạnh các quy tắc ngây thơ trên cùng sự kiện, cùng cửa sổ và cùng chi phí:
+Trial qua cổng (Sharpe OOS > 2) được chấm thêm các quy tắc ngây thơ trên cùng sự kiện, cùng cửa sổ và cùng chi phí;
+trial không qua cổng không chạy baseline (chốt 2026-12-20):
 - **B0 ngẫu nhiên:** trên đúng các lệnh của hệ, đảo hướng ngẫu nhiên theo cụm (quy tắc cụm mục 5.1) khoảng 10.000
   lần; báo phân vị của hệ trong phân phối đó (chỉ để tham khảo, không làm cổng). Đây cũng là kiểm định khả năng chọn
   hướng.
-- **B1 theo đà:** luôn vào theo hướng của cú sốc.
-- **B2 đảo chiều:** luôn vào ngược hướng cú sốc.
+- **B1 theo đà:** luôn vào theo hướng của cú sốc. Với họ không có hướng sẵn (A tin định sẵn, C mở phiên): hướng của
+  biến động từ T đến T + d.
+- **B2 đảo chiều:** ngược với B1.
 - **B3 không sự kiện:** cùng quy tắc, cùng giờ NY, vào những ngày không có sự kiện (tách phần nhờ sự kiện với phần nhờ
   giờ trong ngày).
+- **B4 một chiều:** luôn Long, và luôn Short, trên cùng các sự kiện: tách phần lợi nhuận nhờ xu hướng chung (chỉ số
+  và vàng tăng mạnh 2020–2024) với phần nhờ chọn hướng.
+
 **Cổng chính (chốt 2026-12-20):** chỉ hệ có Sharpe OOS > 2 mới được chạy holdout. Cách tính:
 - Lợi nhuận ròng theo ngày của hệ trên một mã (đã trừ spread, phí, swap; danh mục ghép sau, mục 5.1); ngày không có lệnh tính 0 và vẫn được đếm.
 - Năm hoá √252; gộp cả 5 fold OOS 2020–2024 thành một chuỗi. Sharpe từng năm báo kèm, không yêu cầu từng năm > 2.
 - Ở mức chi phí mặc định (bước giá của dữ liệu, phí Dukascopy mức ≥ $25k); các mức thận trọng hơn chỉ báo kèm.
-- Không yêu cầu hơn B1/B2; baseline B0–B3 báo kèm.
+- Không yêu cầu hơn baseline nào; baseline B0–B4 báo kèm.
 - Hệ có Sharpe OOS cao nhất trong nhiều trial bị thổi phồng do chọn; holdout là nơi đo lại.
 
-### 5.4 Thế nào là một trial (nháp chờ duyệt)
+### 5.4 Thế nào là một trial
 
 - **Một trial** = một cấu hình đầy đủ được chấm trên OOS (5 fold) một lần: họ sự kiện và tham số, tập mã, cửa sổ
   (d, H, k), định nghĩa nhãn, tập feature, lớp mô hình cùng không gian tìm siêu tham số, luật giao dịch. Tune trong train
   không tính thêm trial, nhưng ghi kích thước không gian tìm. Sửa bất kỳ phần nào rồi chấm lại là trial mới, kể cả
   sửa lỗi (ghi `fixes: <trial id>`).
 - **Không phải trial:** thống kê mô tả không có hướng lệnh và không chấm lời lỗ (như các số đo chi phí/σ ở mục 3, 4).
-- **Baseline B0–B3 không phải trial:** là quy tắc cố định, không có gì để chọn, nên không thêm lần thử; chúng là mốc
-  (gate) để so. Chấm cùng sự kiện, cùng cửa sổ, cùng chi phí với trial và ghi trong trường `baselines` của chính dòng
-  trial đó. Không chạy baseline riêng trên OOS để dò xem họ, mã hay cửa sổ nào đáng nghiên cứu: làm vậy là chọn theo
+- **Baseline B0–B4 không phải trial:** là quy tắc cố định, không có gì để chọn, nên không thêm lần thử; chúng là mốc
+  (gate) để so. Chỉ chấm cho trial qua cổng, cùng sự kiện, cùng cửa sổ, cùng chi phí, và ghi trong trường `baselines` của
+  chính dòng trial đó (trial khác để trống). Không chạy baseline riêng trên OOS để dò xem họ, mã hay cửa sổ nào đáng nghiên cứu: làm vậy là chọn theo
   lời lỗ OOS, khi đó mỗi lần dò phải ghi là một trial.
 - **Ghi `research/trials.jsonl`** (chỉ ghi thêm): id, thời điểm, commit code, hash cấu hình, hash manifest dữ liệu,
-  seed, môi trường, họ, chỉ số theo fold (IC, lift q95, mean R, lợi nhuận ngày), so với B0–B3.
+  seed, môi trường, họ, chỉ số theo fold (IC, lift q95, mean R, lợi nhuận ngày), và baseline B0–B4 nếu qua cổng.
 - **Đa kiểm định:** chỉ để báo cáo, không làm cổng (cổng là holdout, mục 0). N của DSR là tổng số trial trong sổ;
   báo thêm N hiệu dụng (phân cụm theo tương quan lợi nhuận ngày giữa các trial) và PBO trên các trial cùng họ. Không
   giới hạn số trial; không xoá dòng nào.
