@@ -269,6 +269,10 @@ của mô hình theo cụm (mục 5.1) cho p-value của phần "chọn hướng
   không tính thêm trial, nhưng ghi kích thước không gian tìm. Sửa bất kỳ phần nào rồi chấm lại là trial mới, kể cả
   sửa lỗi (ghi `fixes: <trial id>`).
 - **Không phải trial:** thống kê mô tả không có hướng lệnh và không chấm lời lỗ (như các số đo chi phí/σ ở mục 3, 4).
+- **Baseline B0–B3 không phải trial:** là quy tắc cố định, không có gì để chọn, nên không thêm lần thử; chúng là mốc
+  (gate) để so. Chấm cùng sự kiện, cùng cửa sổ, cùng chi phí với trial và ghi trong trường `baselines` của chính dòng
+  trial đó. Không chạy baseline riêng trên OOS để dò xem họ, mã hay cửa sổ nào đáng nghiên cứu: làm vậy là chọn theo
+  lời lỗ OOS, khi đó mỗi lần dò phải ghi là một trial.
 - **Ghi `research/trials.jsonl`** (chỉ ghi thêm): id, thời điểm, commit code, hash cấu hình, hash manifest dữ liệu,
   seed, môi trường, họ, chỉ số theo fold (IC, lift q95, mean R, lợi nhuận ngày), so với B0–B3.
 - **Đa kiểm định:** chỉ để báo cáo, không làm cổng (cổng là holdout, mục 0). N của DSR là tổng số trial trong sổ;
