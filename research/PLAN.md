@@ -259,8 +259,10 @@ Yêu cầu ban đầu:
   hoặc cùng một tin ở mục 1 (ví dụ statement và họp báo FOMC), là một cụm. Một tin 08:30 kích hoạt nhiều mã cùng lúc
   nên kết quả của chúng không độc lập. Kiểm độ nhạy, báo kèm: cụm 60 phút (bằng horizon mặc định, bắt các lệnh chồng
   nhau) và cụm theo ngày giao dịch. Quy tắc chính đã chốt trước, không đổi theo kết quả.
-- **Sai số và kiểm định:** khoảng tin cậy bằng block bootstrap theo ngày giao dịch (stationary bootstrap, khối trung
-  bình 5 ngày); kiểm định hoán vị dấu hoán theo cả cụm. Không dùng sai số coi từng lệnh là độc lập.
+- **Khoảng tin cậy** (chốt 2026-12-20): lời lỗ gộp theo ngày giao dịch, stationary bootstrap (Politis-Romano) với
+  khối trung bình 5 ngày làm chính; kiểm độ nhạy, báo kèm: khối 1 ngày (bootstrap thường) và khối 20 ngày. Khoảng
+  thay đổi nhiều theo độ dài khối nghĩa là kết quả dựa vào vài đợt chế độ thị trường.
+- **Kiểm định:** hoán vị dấu hoán theo cả cụm. Không dùng sai số coi từng lệnh là độc lập.
 - **Danh mục:** tối đa một vị thế mỗi mã; rủi ro mỗi cụm tối đa 1 R, chia đều cho các vị thế của cụm; tối đa 3 vị thế
   mở cùng lúc. Lợi nhuận danh mục báo theo ngày; số liệu theo từng lệnh báo kèm số cụm, không chỉ số lệnh.
 
