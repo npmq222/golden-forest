@@ -264,8 +264,9 @@ Yêu cầu ban đầu:
   thay đổi nhiều theo độ dài khối nghĩa là kết quả dựa vào vài đợt chế độ thị trường.
 - **Chọn hướng:** không có kiểm định riêng; đo bằng baseline B0 (mục 5.3), là cùng một phép tính. Không dùng sai số
   coi từng lệnh là độc lập.
-- **Danh mục:** tối đa một vị thế mỗi mã; rủi ro mỗi cụm tối đa 1 R, chia đều cho các vị thế của cụm; tối đa 3 vị thế
-  mở cùng lúc. Lợi nhuận danh mục báo theo ngày; số liệu theo từng lệnh báo kèm số cụm, không chỉ số lệnh.
+- **Danh mục** (chốt 2026-12-20): chấm từng mã trước. Mỗi mã tối đa 1 vị thế, mỗi lệnh rủi ro 1R; lợi nhuận ngày,
+  Sharpe và cổng (mục 5.3) tính riêng cho từng mã. Ghép danh mục nhiều mã (chia rủi ro theo cụm, giới hạn số vị thế)
+  làm sau, khi đã có các hệ từng mã qua cổng; mỗi cách ghép là một trial. Số liệu theo lệnh báo kèm số cụm.
 
 ### 5.2 Chia walk-forward (nháp chờ duyệt)
 
@@ -289,7 +290,7 @@ Mỗi trial báo cạnh các quy tắc ngây thơ trên cùng sự kiện, cùng
 - **B3 không sự kiện:** cùng quy tắc, cùng giờ NY, vào những ngày không có sự kiện (tách phần nhờ sự kiện với phần nhờ
   giờ trong ngày).
 **Cổng chính (chốt 2026-12-20):** chỉ hệ có Sharpe OOS > 2 mới được chạy holdout. Cách tính:
-- Lợi nhuận ròng theo ngày của danh mục (đã trừ spread, phí, swap); ngày không có lệnh tính 0 và vẫn được đếm.
+- Lợi nhuận ròng theo ngày của hệ trên một mã (đã trừ spread, phí, swap; danh mục ghép sau, mục 5.1); ngày không có lệnh tính 0 và vẫn được đếm.
 - Năm hoá √252; gộp cả 5 fold OOS 2020–2024 thành một chuỗi. Sharpe từng năm báo kèm, không yêu cầu từng năm > 2.
 - Ở mức chi phí mặc định (bước giá của dữ liệu, phí Dukascopy mức ≥ $25k); các mức thận trọng hơn chỉ báo kèm.
 - Không yêu cầu hơn B1/B2; baseline B0–B3 báo kèm.
