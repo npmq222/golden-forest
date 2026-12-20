@@ -7,8 +7,8 @@ Family B, price shocks (`shocks`): 5-minute bars of the minute mid close. A bar 
 and it ends at least `min_sep_min` minutes after the previous shock of the symbol. Bars whose previous bar is
 missing (a gap) are not candidates. T is the bar's close (ms); a decision may be taken from T on.
 
-`minute_mid` reads minute bars built from ticks when they exist (data/derived/m1_ticks), else the bucket's minute
-candles (quoted minutes only), and refuses months that reach the holdout.
+`minute_mid` reads, month by month, minute bars built from ticks when they exist (data/derived/m1_ticks), else the
+bucket's minute candles (quoted minutes only), and refuses months that reach the holdout.
 """
 
 from __future__ import annotations
@@ -32,15 +32,19 @@ def minute_mid(symbol: str, months: list[str]) -> pl.DataFrame:
     if any(is_holdout_month(m) for m in months):
         raise PermissionError("refused: months reach the holdout")
     ticks = ROOT / "data" / "derived" / "m1_ticks" / symbol
-    src = ticks if ticks.exists() else ROOT / "data" / "dukascopy_m1" / symbol
-    files = [str(src / f"{m}.parquet") for m in months if (src / f"{m}.parquet").exists()]
-    if not files:
-        return pl.DataFrame(schema={"ts_ms": pl.Int64, "mid": pl.Float64, "spr": pl.Float64})
-    d = pl.scan_parquet(files)
-    if src.name != "m1_ticks" and src.parent.name == "dukascopy_m1":
-        d = d.filter((pl.col("bid_vol") > 0) & (pl.col("ask_vol") > 0))
+    bucket = ROOT / "data" / "dukascopy_m1" / symbol
     mid = (pl.col("bid_close") + pl.col("ask_close")) / 2
-    d = d.select(pl.col("ts_ms").cast(pl.Int64), mid.alias("mid"), ((pl.col("ask_close") - pl.col("bid_close")) / mid).alias("spr"))
+    cols = [pl.col("ts_ms").cast(pl.Int64), mid.alias("mid"), ((pl.col("ask_close") - pl.col("bid_close")) / mid).alias("spr")]
+    parts = []
+    for mo in months:  # per month: bars built from ticks when present, else the bucket's quoted candles
+        if (ticks / f"{mo}.parquet").exists():
+            parts.append(pl.scan_parquet(ticks / f"{mo}.parquet").select(cols))
+        elif (bucket / f"{mo}.parquet").exists():
+            parts.append(pl.scan_parquet(bucket / f"{mo}.parquet")
+                         .filter((pl.col("bid_vol") > 0) & (pl.col("ask_vol") > 0)).select(cols))
+    if not parts:
+        return pl.DataFrame(schema={"ts_ms": pl.Int64, "mid": pl.Float64, "spr": pl.Float64})
+    d = pl.concat(parts)
     return d.filter(pl.col("ts_ms") < exploration_end_ms()).collect().sort("ts_ms")
 
 
