@@ -268,16 +268,19 @@ Yêu cầu ban đầu:
   Sharpe và cổng (mục 5.3) tính riêng cho từng mã. Ghép danh mục nhiều mã (chia rủi ro theo cụm, giới hạn số vị thế)
   làm sau, khi đã có các hệ từng mã qua cổng; mỗi cách ghép là một trial. Số liệu theo lệnh báo kèm số cụm.
 
-### 5.2 Chia walk-forward (nháp chờ duyệt)
+### 5.2 Walk-forward (chốt 2026-12-20)
 
-- Miền phát triển 2015–2024. OOS theo năm dương lịch 2020 → 2024 (5 fold); mỗi fold train trên mọi năm trước nó
-  (cửa sổ mở rộng), fold đầu train trên 2015–2019. Năm năm OOS là đủ: có COVID 2020, năm giảm 2022 và hồi phục
-  2023–2024; lấy OOS sâu hơn ít ý nghĩa vì alpha có thể suy giảm theo thời gian. 2015–2019 chỉ để train và tune.
-- Purge: bỏ khỏi train các sự kiện có horizon nhãn chạm điểm đầu fold OOS; embargo 1 ngày giao dịch (dài hơn horizon
-  lớn nhất 240 phút).
-- Tune siêu tham số chỉ trong train: năm cuối của train làm tập validation. OOS không dùng để chọn gì trong fold đó.
-- Kết quả của một trial là gộp 5 fold OOS; báo thêm theo từng năm để thấy hệ có sống nhờ riêng 2020 hay 2022 không.
-- Mô hình cuối cho holdout train trên toàn bộ 2015–2024 với cấu hình đã chọn.
+Cách train không chốt trước: cửa sổ (mở rộng, trượt, trọng số theo tuổi), tần suất train lại, cách tune đều là một
+phần cấu hình của trial và được thăm dò như canopy; miền train của hệ cuối chỉ chốt ở bước 6. Chỉ cố định các luật
+chống rò rỉ và nơi đo:
+- OOS là 2020–2024, đo theo từng năm dương lịch; dự báo cho năm Y chỉ dùng mô hình train trên dữ liệu trước năm Y
+  (train lại tối đa mỗi năm một lần trừ khi cấu hình ghi khác, và vẫn chỉ dùng dữ liệu trước thời điểm dự báo).
+  Năm năm OOS là đủ: có COVID 2020, năm giảm 2022 và hồi phục 2023–2024; sâu hơn ít ý nghĩa vì alpha suy giảm.
+- Purge: bỏ khỏi train các sự kiện có horizon nhãn chạm điểm đầu đoạn OOS; embargo 1 ngày giao dịch.
+- Tune siêu tham số chỉ trong dữ liệu train; OOS không dùng để chọn gì trong fold đó.
+- Kết quả trial là gộp các năm OOS, báo thêm từng năm.
+- Hệ cuối cho holdout train theo cấu hình đã chọn, trên dữ liệu đến hết 2024, rồi đóng băng suốt holdout (2 năm
+  không train lại), nên cấu hình nào cũng nên được nhìn thêm ở chỗ nó sống được 1–2 năm không train lại.
 
 ### 5.3 Mô hình chuẩn để so (nháp chờ duyệt)
 
