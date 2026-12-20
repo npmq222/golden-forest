@@ -169,3 +169,22 @@ def skip_day(d: datetime.date, market: str = "index") -> bool:
     if d.weekday() >= 5 or not is_nyse_session(d) or is_nyse_early_close(d) or is_year_end(d):
         return True
     return market == "fx" and is_us_bond_holiday(d)
+
+
+# ---------------------------------------------------------------- data defects
+
+@functools.lru_cache(maxsize=1)
+def _bad_days() -> frozenset:
+    import csv
+    from pathlib import Path
+    f = Path(__file__).resolve().parents[2] / "research" / "calendar" / "bad_days.csv"
+    if not f.exists():
+        return frozenset()
+    with f.open(encoding="utf-8") as h:
+        return frozenset((r["symbol"], datetime.date.fromisoformat(r["day"])) for r in csv.DictReader(h))
+
+
+def is_bad_day(symbol: str, d: datetime.date) -> bool:
+    """True for a symbol-day listed in research/calendar/bad_days.csv (scripts/build_bad_days.py): feed outage or
+    flickering quotes in the core window."""
+    return (symbol, d) in _bad_days()

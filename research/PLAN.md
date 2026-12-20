@@ -94,6 +94,22 @@ Giới hạn của dữ liệu CFD, cần ghi rõ trong bài:
 - Không có nguồn miễn phí: VIX intraday trước 2023 (thay bằng biến động thực tự tính từ tick), volume intraday của
   futures (thay bằng số tick mỗi phút), trái phiếu Mỹ intraday trước 2016–2018.
 
+**Kiểm tra dữ liệu** (`scripts/check_data.py`, thống kê theo mã và ngày NY; 2026-12-20):
+- Không có quote ngược (ask < bid) ở mã nào, năm nào.
+- Chỉ số 2012: bid = ask ở mọi tick (chỉ có giá giữa, không có spread). Chỉ số 2013–2014: dữ liệu giờ cash bắt đầu
+  09:50 NY, 80–110 ngày mỗi năm hở > 15 phút trong giờ lõi. DAX 2012–2013: giá từ khoảng 09:00 Frankfurt. Vì vậy miền
+  phát triển bắt đầu 2015 (mục 2).
+- 2015–2024, ngày không bị `skip_day` loại: hở > 15 phút trong giờ lõi 3–12 ngày mỗi mã. Lặp lại trên mọi mã:
+  2016-09-02 (mất feed 115 phút đúng sáng NFP), 2015-05-06, 2023-09-25; chỉ số Mỹ 2015-11-02 → 05 (mất giờ đầu sau
+  khi Mỹ đổi giờ), 2016-06-30, 2020-03-09 và 2020-03-16 (circuit breaker 15 phút, là thật).
+- Tick nhiễu: giá nhảy hơn 25 σ bền và hơn 3 spread trung vị rồi quay lại trong 5 tick (thường là ask hoặc bid
+  chập chờn giữa hai mức, ví dụ Nasdaq 2017-02-10 ask nhảy 5 điểm khi spread 0,3). Ngày có > 100 tick như vậy: 25
+  mã-ngày, phần lớn USDJPY.
+- Ngày xấu (`research/calendar/bad_days.csv`, `scripts/build_bad_days.py`, `calendar.is_bad_day`): hở > 15 phút
+  trong giờ lõi hoặc > 100 tick nhiễu. Trong miền phát triển: Dow 14, Nasdaq 12, S&P 12, USDJPY 18, EURUSD 5, vàng 4
+  ngày. Backtest bỏ các ngày này. Ngưỡng đặt theo phân phối của thống kê, trước khi chấm lệnh nào. Circuit breaker
+  2020-03 cũng bị bỏ theo quy tắc này (giữ quy tắc cơ học, không ngoại lệ).
+
 **Lưu trữ:** `data/` (không đưa vào git): file gốc `data/raw/dukascopy/` giữ nguyên như tải về, Parquet theo mã và tháng ở
 `data/dukascopy/` (tick) và `data/dukascopy_m1/` (nến). Manifest mỗi tháng (số file, số dòng, sha256 file gốc và Parquet)
 ở `research/manifests/`, có trong git. Script từ chối tải tháng chạm holdout. Holdout sẽ tải sau, mù: chỉ in schema,
@@ -286,8 +302,8 @@ của mô hình theo cụm (mục 5.1) cho p-value của phần "chọn hướng
 
 1. ~~Seal tối giản (holdout 1, holdout 2, giữ mù dữ liệu), đóng dấu thời gian, push.~~ Xong 2026-12-18.
 2. ~~`scripts/fetch_dukascopy.py`, `scripts/fetch_dukascopy_m1.py`: tải miền phát triển.~~ Xong 2026-12-19. Holdout tải mù sau.
-3. Kiểm tra dữ liệu: khoảng trống, phiên, ngày lễ, nghỉ bảo trì. Lịch tin `research/calendar/events.csv` (mục 1).
-4. Engine khớp lệnh, kèm simulator tham chiếu và test.
+3. ~~Kiểm tra dữ liệu, ngày xấu, lịch tin (mục 1).~~ Xong 2026-12-20.
+4. ~~Engine khớp lệnh, simulator tham chiếu, test; backtest, sổ trial, suy diễn.~~ Xong 2026-12-20.
 5. Thăm dò trên miền phát triển, ghi `trials.jsonl`.
 6. Chọn hệ, đóng băng, đăng ký, mở holdout 1.
 7. Holdout 2: paper trade hoặc chấm cơ học khi đủ dữ liệu.

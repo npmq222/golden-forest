@@ -8,7 +8,7 @@ name of +1/-1/0 (0 = no trade) or a callable on the frame returning such an arra
 For each event: decision at T + d; sigma = standard deviation of 1-minute mid log returns over the `sigma_min`
 minutes before T (data before the decision only); barrier R = k x sigma x sqrt(H) as a return; market entry, take
 profit and stop at entry x (1 +/- R) (stop on the losing side); time exit at T + d + H cut at 15:59 NY on the
-decision day (fill.flat_by). Skipped: days goldenforest.calendar.skip_day skips, events whose barrier is below
+decision day (fill.flat_by). Skipped: days goldenforest.calendar.skip_day skips, symbol-days listed as bad data (is_bad_day), events whose barrier is below
 min_r_cost x the round-trip cost, events while the previous trade of the symbol is still open (one position per
 symbol). Returns one row per event with the outcome (reason no_trade / skip_* when not traded).
 """
@@ -21,7 +21,7 @@ from typing import Callable
 import numpy as np
 import polars as pl
 
-from goldenforest.calendar import NY, skip_day
+from goldenforest.calendar import NY, is_bad_day, skip_day
 from goldenforest.fill import Costs, Order, flat_by, simulate
 from goldenforest.ticks import load
 
@@ -50,6 +50,9 @@ def run(symbol: str, events: pl.DataFrame, side: str | Callable[[pl.DataFrame], 
     for day, evs in sorted(by_day.items()):
         if skip_day(day, market):
             rows += [dict(T=r["T"], side=int(r["_side"]), reason="skip_day") for r in evs]
+            continue
+        if is_bad_day(symbol, day):
+            rows += [dict(T=r["T"], side=int(r["_side"]), reason="skip_bad_data") for r in evs]
             continue
         lo = min(r["T"] for r in evs) - (sigma_min + 5) * 60_000
         hi = max(r["T"] for r in evs) + (d_min + h_min + 5) * 60_000

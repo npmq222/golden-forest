@@ -47,3 +47,10 @@ def test_nyse_sessions_and_skip_days():
     assert not skip_day(dt.date(2019, 10, 14)) and skip_day(dt.date(2019, 10, 14), "fx")
     assert not skip_day(dt.date(2019, 10, 15)) and not skip_day(dt.date(2019, 10, 15), "fx")
     assert skip_day(dt.date(2019, 10, 12))              # Saturday
+
+
+def test_bad_days_listed():
+    import datetime
+    from goldenforest.calendar import is_bad_day
+    assert is_bad_day("USA500IDXUSD", datetime.date(2016, 9, 2))      # feed outage on an NFP morning
+    assert not is_bad_day("USA500IDXUSD", datetime.date(2019, 6, 5))
