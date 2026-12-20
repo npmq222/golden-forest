@@ -51,9 +51,13 @@ Bàn giao cho agent tiếp theo. Đọc `research/PLAN.md` trước (nguồn s�
        `US_IDX | C_us_open`: `F_ev_plus_tk | rf` Sharpe **+1,98** (`USA30` +2,81/+1,80, `USATECH` +0,91/+0,94),
        `F_ev_clean | xgb` **+1,92**, `F_ev_tk_t1 | ridge_z` **+1,65** (`time60` thắng áp đảo `tp2sl1`/`tp1sl1`;
        `SHORT` mạnh hơn `LONG` ở cả 2018 và 2019, vượt xa `B1/B2/B4`).
+   - **Xong quét độ bền `US_IDX | C_us_open` (2026-12-20, `research/notes/sweep_us_open_2015_2019.md`):**
+     - **Cao nguyên rộng ở `d=5, H ∈ {60, 120, 240}`** (và dương cả ở `d=15, H=60/240`; `d=1` nhiễu).
+     - Mạnh và cân bằng nhất ở **`d=5, H=120`** (09:35–11:35 NY, **cả 4 model, cả 3 chỉ số Mỹ, cả Long lẫn Short đều dương cả 2018 & 2019**): `rf` (10s) Sharpe **+2,81 / +1,23** (`sh3` `[+2,44..+3,10]` / `[+0,96..+1,45]`, `USA30 +2,01`, `USATEC +1,17`, `USA500 +1,57`); `ridge_z_t1` **+1,41 / +1,59** (cả 3 mã `+1,01..+1,42`, không chạm biên `alpha`).
+     - **`d=5, H=240`** còn cao hơn: `ridge_z_t1` **+3,05 / +1,62** (`USA30 +1,77`, `USATEC +1,41`, `USA500 +2,36`).
+     - Thực thi bền vững: `market` >> `limit 60s` (adverse selection), không nhạy phí (`37,5` vs `52,5/M`), không nhạy trễ (`1s..5s`), không nhạy bước giá (`0,001..1,0`); `time ≥ sl1_notp ≈ tp3_sl1 > tp2_sl1 >> tp1_sl1`.
    - Lưu ý: chat chỉ làm việc trên `golden-forest` (chỉ đọc `canopy` để tham khảo).
-   - Đang chờ Quang chọn bước kế tiếp: đóng băng 1–3 cấu hình chạy **trial OOS 2020–2024 đầu tiên** (`trials.jsonl`),
-     hay quét trước `d`, `H`, `Long/Short`, độ nhạy chi phí/bước giá trên 2015–2019 (hoặc trên Colab).
+   - **Đang chờ Quang duyệt:** đóng băng 3 ứng viên gọn (`d=5, H=120 rf`, `d=5, H=120 ridge_z_t1`, `d=5, H=240 ridge_z_t1`, `time` exit, `market` entry) để chạy **trial OOS 2020–2024 đầu tiên** ghi vào `research/trials.jsonl` (0 đụng holdout 2025+).
 6–7. Chưa đến.
 
 ## Quyết định đã chốt (chi tiết trong PLAN)
