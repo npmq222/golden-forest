@@ -186,7 +186,19 @@ họ × mã × cửa sổ chấm trên OOS là một dòng trong `trials.jsonl`.
 
 ## 4. Mô phỏng khớp lệnh: yêu cầu tối thiểu
 
-Chi tiết viết khi làm engine. Tối thiểu cần có:
+Engine: `src/goldenforest/fill.py` (một lệnh trên lưới tick; bản numpy `simulate` và bản vòng lặp
+`simulate_reference` làm đặc tả, test so khớp trên 600 đường giá ngẫu nhiên), đọc tick qua `goldenforest.ticks.load`
+(từ chối khoảng chạm holdout). Quy tắc đã cài:
+- Lệnh có hiệu lực sau 1 giây; market vào ở tick đầu tiên sau đó (mua ask, bán bid).
+- Limit vào khi phía đối diện xuyên qua ít nhất 1 tick, khớp đúng giá limit; hết hạn ở `entry_deadline_ms`.
+- TP là limit (cũng phải xuyên 1 tick); SL là stop market, khớp ở giá xấu nhất trong 1 giây kể từ tick kích hoạt;
+  cùng tick thì SL thắng; tick vào lệnh không được thoát.
+- Thoát theo thời gian ở tick đầu tiên từ `exit_ms`; `flat_by` cắt horizon ở 15:59 NY; `rollovers` đếm số lần qua
+  17:00 NY để tính swap. Phí tính mỗi chiều theo tỷ lệ notional.
+- `tick` (bước giá tối thiểu) là tham số của mỗi mã: Dukascopy báo chỉ số đến 0,001 điểm, nên quy tắc xuyên 1 tick
+  gần như là chạm; cần đặt theo bước giá của nơi giao dịch thật (mục 7) hoặc thận trọng hơn (ví dụ 1 điểm chỉ số).
+
+Yêu cầu ban đầu:
 - Giá trên lưới tick; lệnh có hiệu lực sau một độ trễ (đề xuất 1 giây).
 - Lệnh limit mua chỉ khớp khi giá ask xuyên qua giá limit ít nhất 1 tick (bán: bid); không biết vị trí trong hàng đợi.
 - Lệnh market và cắt lỗ khớp ở phía đối diện (mua ở ask, bán ở bid), theo quy tắc bi quan.
