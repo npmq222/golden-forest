@@ -1,4 +1,4 @@
-# HANDOFF (2026-12-20)
+# HANDOFF (2026-12-21)
 
 Bàn giao cho agent tiếp theo. Đọc `research/PLAN.md` trước (nguồn sự thật cho quy trình), rồi file này.
 
@@ -64,8 +64,12 @@ Bàn giao cho agent tiếp theo. Đọc `research/PLAN.md` trước (nguồn s�
        - **`ALL-64 | RankIC` (`0` hyperparam):** `IC=+0,109 (5/5)`, **`sh_both=+1,58 (5/5)` `[+0,6,+1,2,+1,8,+3,0,+1,5]`**, `clip3=+1,72`, `raw-bps=+1,44`, `rr120=+1,52`, CI 95% `[+0,72,+2,40]`, shuffle 100× **`NULL=−0,59, max=+1,15, p_emp=0,0099`**! Single-sym: `U30 +1,68, NQ +0,76, SP +0,89`.
        - **`ALL-64 | RF (depth=3, leaf=60)`:** `IC=+0,115 (5/5)`, **`sh_both=+1,84 (5/5)`**, `clip3=+1,80`, `rr120=+1,65`, `sh_bps=+1,51`, single-sym `+1,52 / +1,09 / +1,38`.
        - **`Nested-Top12 | Ridge(1e4)`:** `sh_both=+1,36 (5/5)`, shuffle 100× **`NULL=−0,52, max=+0,81, p_emp=0,0099`**.
+   - **Xong thăm dò lưới 1m liên tục `H ∈ {30, 45, 60}` phút (2026-12-21, `research/notes/explore_1m_30_45_60_2015_2019.md`):**
+     - Module mới `src/goldenforest/features_1m.py` (114–116 feature 1m: `st1_*`, `ib1_*` via `interbar`, `ms1_*`, `xm1_*`, `cal1_*`, `dy_*`, `8–13s/mã`) + `tests/test_features_1m.py` (**46/46 test pass**) + `scripts/explore_1m_30_45_60_2015_2019.py` (tick thật `fill.py`, `501.094` lệnh khớp, `0` `no_data`, `2015–2019`, 5-year LOYO, rolling 20d thresholds).
+     - **Kết quả ÂM toàn diện (180 cấu hình):** chỉ `2/180` có `sh_R > 0` (`EURUSD 60 LGB 0,01: +0,374, p=0,211, 2/5 năm`; `USATECH 30 LGB 0,01: +0,093, p=0,439, 3/5 năm`; trung vị `−1,489`). **15/15 ô `(symbol, H)` và 12/12 ô `(model, tail_p)` đều âm.** Nguyên nhân: `IC` liên tục quá yếu (`0,00–0,03` vs `0,11` trên `C_us_open`), chi phí `0,07–0,14 R` giết sạch edge mỏng, và `LGB` overfit cực nặng (`gap +0,21..+0,34`) do 4 cột vĩ mô ngày `dy_*` chiếm `24–40%` gain (học thuộc drift tháng/năm).
+     - Tái sử dụng được `features_1m.py` (nhanh, sạch, nhân quả) cho các mốc sự kiện biến động mạnh.
    - Lưu ý: chat chỉ làm việc trên `golden-forest` (chỉ đọc `canopy` để tham khảo).
-   - **Đang chờ Quang duyệt:** chạy **trial OOS `2020–2024` đầu tiên** (ghi `research/trials.jsonl`, walk-forward hàng năm, `rolling-120d` quantile nhân quả, chấm single-symbol + portfolio + `raw-bps` + `B0–B4`) với 2 ứng viên 0-MDA-peek: **`US_IDX | C_us_open | d=5, H=240 | both | time exit`** (`ALL-64 RankIC` và `ALL-64 RF(depth=3, leaf=60)`), **hoặc** tải tick DAX (`< $0,20`) để mở rộng cross-market.
+   - **Đang chờ Quang duyệt:** **(A — khuyến nghị)** chạy **trial OOS `2020–2024` đầu tiên** (ghi `research/trials.jsonl`, walk-forward hàng năm, `rolling-120d` quantile nhân quả, chấm single-symbol + portfolio + `raw-bps` + `B0–B4`) với 2 ứng viên 0-MDA-peek: **`US_IDX | C_us_open | d=5, H=240 | both | time exit`** (`ALL-64 RankIC` và `ALL-64 RF(depth=3, leaf=60)`); **hoặc (B)** thử lại 1 lần gọn `1m → H=60` trên `EURUSD/USDJPY` bỏ toàn bộ `dy_*` chậm và chỉ lọc khung `08:30–11:30 NY`.
 6–7. Chưa đến.
 
 ## Quyết định đã chốt (chi tiết trong PLAN)
