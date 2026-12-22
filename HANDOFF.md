@@ -139,7 +139,14 @@ Bàn giao cho agent tiếp theo. Đọc `research/PLAN.md` trước (nguồn s�
        - **`T00012 PF_CORE3_PRE_FOMC_24H`** (100% tick thật, `USA30+XAUUSD+EURUSD`): `OOS` **`+0,764 / +0,720 / +0,649`** (`4/5+`, cả 3/3 mã dương), **`10Y: +0,963 / +0,919 / +0,867`** (`9/10+`).
      - **`T00013 PORT3` (`INT 1 + BTC`):** `InvVol120d = +1,445 / +1,298 / +1,372` (`p=0,0020`, `8Y=+1,442`) | `EW = +1,492 / +1,349 / +1,437` (`p=0,0015`, `8Y=+1,461`).
      - **`T00014 PORT4` (`INT 1 + PF_CORE3 + BTC`):** **`InvVol120d = +1,930 / +1,785 / +1,818` (`5/5+`, `nT3=+1,645`, `p=0,0005`, `CI95=[+0,93,+2,63]`, `8Y=+1,774`)** | **`EW = +1,651 / +1,512 / +1,534` (`nT3=+1,325`, `p=0,0005`, `CI95=[+0,64,+2,34]`, `8Y=+1,633`)**.
-     - *Trạng thái cổng `> 2,0`:* tất cả `gate_pass = False` (sát nhất `T00014 InvVol120d = +1,818 / fut_0x +1,930`). Chờ Quang chọn: **hạ cổng holdout `> 1,5` đóng băng `PORT4` mở holdout `2025+`** hay **tìm thêm 1–2 nhánh trực giao nữa**.
+     - *Trạng thái cổng `> 2,0`:* tất cả `gate_pass = False` (sát nhất `T00014 InvVol120d = +1,818 / fut_0x +1,930`).
+   - **Xong sàng lọc 5 họ `0`-ML trực giao mới (`Pillar 5–6`, `2015–2019`, `114` cấu hình, `research/notes/explore_pillar5_6_orthogonal_2015_2019.md`, `0` đọc OOS `2020–2024` / holdout `2025+`):**
+     - **Loại sạch `111/114`:** KMW FX fixing reversals (`WMR16`, `ECB1415`, `NY10`, `Tokyo non-Gotobi`, `AUDJPY Gotobi`), LPS OV/RTH & Gold NY AM/PM, EIA Crude (`222` events), `8` Pairs MR, `FRI_PM_SAFE`, `BTC` session/weekend, `Pre-BoJ`, `Pre-NFP/PPI/Retail`, `FOMC Even-Week` (cận ngưỡng: `TUE_POSTDN_US_IDX3 +0,60, p=0,090`).
+     - **2 ứng viên `0`-ML xuất sắc sống sót (đối chứng ngày thường cực mạnh, `max|corr| vs PORT4 ≤ 0,05`):**
+       - **`F1a_PRE_ECB_24H_EU_EQ3_L`** (`DAX+ES50+CAC40`, `n=39`): **`+27,06 bp, sh=+1,31/+1,29/+1,27, nT3=+1,03, p=0,0020, 5/5+`** (đối chứng ngày thường `DAX +24,3 bp p=0,0044`, `ES50 +32,4 bp p=0,0002`, `CAC +29,7 bp p=0,0018`, lan sang cả `USA500 +15,0 bp p=0,0013`!).
+       - **`F1c_PRE_CPI_XAUUSD_L`** (`XAUUSD`, `n=62`, **tick thật `corr=0,999899, sh_tick=+1,282`**): **`+18,10 bp, sh=+1,28/+1,25/+1,21, nT3=+0,94, p=0,0035, 4/5+`** (đối chứng `XAU +17,66 bp p=0,0033`, `XAG +17,84 bp p=0,0533`).
+     - **Dev `2017–2019` lift:** `PORT4 +1,722` → `+ PRE_ECB`: **`InvVol +2,055 | EW +2,012`** → **`+ PRE_ECB + PRE_CPI_XAUUSD`: `InvVol +2,219 | EW +2,289`**.
+     - Chờ Quang duyệt chạy **trial OOS `2020–2024` sạch (`T00015–T00018`)** cho `PRE_ECB`, `PRE_CPI_XAUUSD`, `PORT5` và `PORT6`.
 6–7. Chưa đến.
 
 ## Quyết định đã chốt (chi tiết trong PLAN)
