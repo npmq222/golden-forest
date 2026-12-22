@@ -106,7 +106,11 @@ Bàn giao cho agent tiếp theo. Đọc `research/PLAN.md` trước (nguồn s�
        - **`PORT 5`** (`S1 RankIC + S2 RankIC + N4_POST`): `EW/InvVol120d` **`+1,50..+1,51 / +1,34 / +1,17`** (`yr=[+1,67,+1,47,+1,50]`).
        - **`PORT 6`** (`S1 MLP_RG + S2 RankIC + N4_POST`): `InvVol120d` **`+1,70 / +1,55 / +1,39`**, `noT3=+1,44/+1,26/+1,07`, `yr=[+1,83,+1,88,+1,40]`, `p_sign=0,004/0,005/0,011`, **`blkShuf100 p_emp=0,0099/0,0198/0,0198`**.
        - **`PORT 7`** (`S1 MLP_RG + S2 RankIC + N4_PRE + N4_POST`): `InvVol120d` **`+1,85 / +1,71 / +1,58`**, `noT3=+1,59/+1,44/+1,29`, `yr=[+2,24,+1,64,+1,79]`, `p_sign=0,003/0,006/0,007`, **`blkShuf100 p_emp=0,0099/0,0099/0,0099`**.
-   - **Đang chờ Quang duyệt bước tiếp theo** (chưa đụng OOS `2020–2024` cho `S1/S2/N4`, chưa đụng holdout `2025+`).
+   - **Xong thăm dò `M1–M3` (`0-swap` tick thật) + tái thiết kế Nhãn × ML × Quy tắc giao dịch (`2015–2019`, `research/notes/explore_zeroswap_rules_labels_ml_2015_2019.md`, parity `0,00e+00 R`, `60/60` test pass):**
+     - `M1` (WMR London 16:00, 12/12 âm) & `M3` (Gold PM fix/COMEX, 6/6 âm) đã loại sạch. **`M2` (0 ML, 0 swap, `assert n_nights==0`) PASS:** `M2a_ECB_STMT_EU_30M_CONT` (`n=39, +2,86 bps, sh5=+0,81, p=0,028, 5/5+`), `M2b_NFP_EU_30M_FADE` (`n=59, +7,07 bps, w=62,7%, sh5=+1,03, p=0,017, 5/5+`). (Cận ngưỡng: `ECB_PRESS_60M_FADE +0,75`, `BOJ_SPK_60M_FADE +0,73`.)
+     - **Nhãn/ML/Quy tắc:** `Y_PATH_SHARPE` & `Y_WINSOR_GAUSS` thắng rõ nhãn rời rạc (`binary/ternary/barrier`). **`S2 | PLS_1`** cực ổn định (`IC=+0,1366, gap=+0,18, sh=+1,09/+1,01/+0,93, p=0,033, yr=[+1,15,+1,15,+1,34]`; với **`R3_TB_20_10`** đạt **`+1,45/+1,36/+1,26, p=0,006, nT3=+1,14`**!). `S1 | MLP_RG`: `R5b_SWAP_ADJ` (`+0,95/+0,84/+0,73`), `R1_CONT_TANH` (`+1,46/+1,27/+1,08`, nhưng không giúp `RankIC`). `S2 | R4_LIM_015R` (`28%` fill): cải thiện cả 4/4 model (`RankIC +1,10→+1,47`).
+     - **Danh mục 5 nhánh sạch (đã bỏ trùng NFP, 100% tick thật, `corr=-0,11..+0,13`, `blkShuf100 p_emp=0,0099`):** `CLEAN_5_BASE`: `EW +1,86/+1,71/+1,57`, `InvVol +1,84/+1,73/+1,62`; `CLEAN_5_PLS1`: `InvVol +1,91/+1,81/+1,71`; `CLEAN_5_SWAP_TB`: `EW +2,03/+1,90/+1,78`; `CLEAN_5_TANH`: `InvVol +2,11/+2,00/+1,88` (`TANH_LIM` *28% fill*: `EW +2,50/+2,35/+2,21`).
+   - **Đang chờ Quang duyệt bước tiếp theo** (chưa đụng OOS `2020–2024` cho `S1/S2/N4/M2`, chưa đụng holdout `2025+`).
 6–7. Chưa đến.
 
 ## Quyết định đã chốt (chi tiết trong PLAN)
