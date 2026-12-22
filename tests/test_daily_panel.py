@@ -12,6 +12,7 @@ from goldenforest.daily_panel import (
     SEQ_CHANNELS,
     SEQ_LEN,
     attach_daily_regime_and_xm,
+    attach_m1_bidask_labels,
     attach_multiday_real_tick_labels,
     build_daily_bars_from_m1,
     build_daily_panel,
@@ -196,3 +197,58 @@ def test_canopy_gru_smoke_and_reproducible():
     assert ptr1.shape == (n_tr,) and pev1.shape == (n_ev,)
     assert np.all(np.isfinite(ptr1)) and np.all(np.isfinite(pev1))
     assert np.allclose(ptr1, ptr2) and np.allclose(pev1, pev2)
+
+
+def test_m1_bidask_labels_holdout_and_causality(tmp_path):
+    # 1. Holdout refusal
+    holdout_df = pl.DataFrame({
+        "symbol": ["EURUSD"],
+        "ny_date": [datetime.date(2025, 1, 2)],
+        "dec_ms": [ny_ms(datetime.date(2025, 1, 2), 15, 55)],
+        "sigma_1d": [0.005],
+        "sigma_ov": [0.003],
+    })
+    with pytest.raises(PermissionError):
+        attach_m1_bidask_labels(holdout_df, root=tmp_path)
+
+    # 2. Synthetic M1 bid/ask fill + swap 0x/1x/2x monotonicity on 2018-03
+    sym_dir = tmp_path / "data" / "dukascopy_m1" / "EURUSD"
+    sym_dir.mkdir(parents=True)
+    d0 = datetime.date(2018, 3, 5)  # Monday
+    d1 = datetime.date(2018, 3, 6)  # Tuesday
+    d2 = datetime.date(2018, 3, 7)  # Wednesday
+    ts = np.array([
+        ny_ms(d0, 15, 54),
+        ny_ms(d0, 15, 55),
+        ny_ms(d1, 15, 55),
+        ny_ms(d2, 15, 55),
+    ], dtype=np.int64)
+    bid = np.array([1.2300, 1.2310, 1.2350, 1.2390], dtype=np.float64)
+    ask = bid + 0.0001
+    pl.DataFrame({
+        "ts_ms": ts, "bid_open": bid, "ask_open": ask,
+        "bid_vol": np.ones(len(ts)), "ask_vol": np.ones(len(ts)),
+    }).write_parquet(sym_dir / "2018-03.parquet")
+
+    # Daily treasury y3m = 2.0% -> EURUSD long swap is strictly positive cost per night
+    d_dir = tmp_path / "data" / "daily"
+    d_dir.mkdir(parents=True)
+    pl.DataFrame({
+        "date": [d0], "y3m": [2.0], "available_ms": [ny_ms(d0, 0, 0)],
+    }).write_parquet(d_dir / "treasury.parquet")
+
+    inp = pl.DataFrame({
+        "symbol": ["EURUSD"],
+        "ny_date": [d0],
+        "dec_ms": [ny_ms(d0, 15, 55)],
+        "sigma_1d": [0.005],
+        "sigma_ov": [0.003],
+        "side_trig": [1],
+    })
+    out = attach_m1_bidask_labels(inp, horizons=("H1d", "H2d"), root=tmp_path, is_macro=True)
+    assert out["no_data_H1d"][0] == 0 and out["no_data_H2d"][0] == 0
+    assert out["n_nights_H1d"][0] == 1 and out["n_nights_H2d"][0] == 2
+    assert out["r_long_noswap_H1d"][0] > out["r_long_cfd_H1d"][0] > out["r_long_cfd2_H1d"][0]
+    assert out["r_al_cfd_H1d"][0] == out["r_long_cfd_H1d"][0]
+    assert out["r_fade_cfd_H1d"][0] == out["r_short_cfd_H1d"][0]
+

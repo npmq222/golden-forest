@@ -26,18 +26,46 @@ from goldenforest.seal import exploration_end_ms, is_holdout_month
 
 ROOT = Path(__file__).resolve().parents[2]
 
+FX_G10: tuple[str, ...] = (
+    "EURUSD", "USDJPY", "GBPUSD", "AUDUSD", "USDCAD", "USDCHF", "NZDUSD", "EURJPY", "GBPJPY", "AUDJPY",
+)
+EQ_GLOBAL: tuple[str, ...] = (
+    "USA500IDXUSD", "USATECHIDXUSD", "USA30IDXUSD", "DEUIDXEUR", "GBRIDXGBP", "EUSIDXEUR", "JPNIDXJPY", "AUSIDXAUD",
+)
+CMD_5: tuple[str, ...] = ("XAUUSD", "XAGUSD", "LIGHTCMDUSD", "BRENTCMDUSD", "COPPERCMDUSD")
+
 DAILY_GROUPS: dict[str, tuple[str, ...]] = {
     "US_IDX": ("USA500IDXUSD", "USATECHIDXUSD", "USA30IDXUSD"),
     "FX": ("EURUSD", "USDJPY"),
     "XAUUSD": ("XAUUSD",),
+    "FX_G10": FX_G10,
+    "EQ_GLOBAL": EQ_GLOBAL,
+    "CMD_5": CMD_5,
 }
 COT_MARKET_MAP: dict[str, str] = {
     "USA500IDXUSD": "es",
     "USATECHIDXUSD": "nq",
     "USA30IDXUSD": "ym",
+    "DEUIDXEUR": "es",
+    "GBRIDXGBP": "es",
+    "EUSIDXEUR": "es",
+    "JPNIDXJPY": "es",
+    "AUSIDXAUD": "es",
     "EURUSD": "eur",
     "USDJPY": "jpy",
+    "GBPUSD": "dxy",
+    "AUDUSD": "dxy",
+    "USDCAD": "dxy",
+    "USDCHF": "dxy",
+    "NZDUSD": "dxy",
+    "EURJPY": "eur",
+    "GBPJPY": "jpy",
+    "AUDJPY": "jpy",
     "XAUUSD": "gold",
+    "XAGUSD": "gold",
+    "LIGHTCMDUSD": "wti",
+    "BRENTCMDUSD": "wti",
+    "COPPERCMDUSD": "wti",
 }
 TICK_SIZE: dict[str, float] = {
     "USA500IDXUSD": 0.001,
@@ -126,10 +154,18 @@ CAL_D_COLS: list[str] = [
 ]
 DAILY_TAB_COLS: list[str] = DY_ST_COLS + REG_D_COLS + XM_D_COLS + CAL_D_COLS
 MACRO_EV_COLS: list[str] = ["ev_ret_5m_z", "ev_abs_5m_z", "ev_retrace_5m"]
+MACRO_TYPE_NAMES: tuple[str, ...] = ("fomc", "ecb", "ecb_presser", "nfp", "cpi", "pce", "gdp", "retail_sales", "ppi")
+MACRO_TYPE_COLS: list[str] = [f"ev_is_{e}" for e in MACRO_TYPE_NAMES]
+
+
+def _comm_per_m(symbol: str) -> float:
+    if symbol in FX_G10 or (len(symbol) == 6 and symbol.isalpha()):
+        return 25.0
+    return 37.5
 
 
 def _market_kind(symbol: str) -> str:
-    if symbol in DAILY_GROUPS["US_IDX"]:
+    if symbol in EQ_GLOBAL or symbol in DAILY_GROUPS["US_IDX"]:
         return "index"
     return "fx"
 
@@ -653,26 +689,192 @@ def build_sequence_tensor(
     return X_seq, miss
 
 
-def _swap_cost_frac(symbol: str, side: int, n_nights: int, y3m_pct: float) -> float:
+def _swap_cost_frac(symbol: str, side: int, n_nights: int, y3m_pct: float, swap_mult: float = 1.0) -> float:
     """Conservative overnight CFD swap fraction of notional (positive = cost paid, negative = carry received)."""
-    if n_nights <= 0:
+    if n_nights <= 0 or swap_mult == 0.0:
         return 0.0
     rf = max(y3m_pct, 0.0) / 100.0
-    if symbol in DAILY_GROUPS["US_IDX"]:
-        if side > 0:
-            return n_nights * (rf + 0.025) / 360.0
-        return n_nights * max(0.025 - rf, 0.0) / 360.0
-    if symbol == "XAUUSD":
-        return n_nights * ((rf + 0.025) if side > 0 else 0.020) / 360.0
-    if symbol == "EURUSD":
-        if side > 0:
-            return n_nights * (rf + 0.015) / 360.0
-        return -n_nights * (rf - 0.015) / 360.0
-    if symbol == "USDJPY":
-        if side > 0:
-            return -n_nights * (rf - 0.015) / 360.0
-        return n_nights * (rf + 0.015) / 360.0
-    return n_nights * 0.025 / 360.0
+    if symbol in EQ_GLOBAL or symbol in DAILY_GROUPS["US_IDX"]:
+        base = (n_nights * (rf + 0.025) / 360.0) if side > 0 else (n_nights * max(0.025 - rf, 0.0) / 360.0)
+    elif symbol in CMD_5:
+        base = n_nights * ((rf + 0.025) if side > 0 else 0.020) / 360.0
+    elif symbol in ("EURUSD", "GBPUSD", "AUDUSD", "NZDUSD"):
+        base = (n_nights * (rf + 0.015) / 360.0) if side > 0 else (-n_nights * (rf - 0.015) / 360.0)
+    elif symbol in ("USDJPY", "USDCAD", "USDCHF"):
+        base = (-n_nights * (rf - 0.015) / 360.0) if side > 0 else (n_nights * (rf + 0.015) / 360.0)
+    elif symbol in ("EURJPY", "GBPJPY", "AUDJPY"):
+        base = n_nights * 0.015 / 360.0
+    else:
+        base = n_nights * 0.025 / 360.0
+    return float(swap_mult * base)
+
+
+def attach_m1_bidask_labels(
+    df: pl.DataFrame,
+    horizons: tuple[str, ...] = ("H1d", "H2d", "H5d"),
+    root: Path = ROOT,
+    is_macro: bool = False,
+) -> pl.DataFrame:
+    """
+    Strictly causal M1 bid/ask market fill labeler for expanded symbols without full tick parquet.
+    Prefers `data/derived/m1_ticks/{sym}/{ym}.parquet` else `data/dukascopy_m1/{sym}/{ym}.parquet`
+    (`bid_vol > 0 & ask_vol > 0`), with 14-day next-month spill-over.
+    Entry: first 1m bar with `ts_ms >= dec_ms` (`<= dec_ms + 300_000`), Long@ask_open, Short@bid_open.
+    Exit:  first 1m bar with `ts_ms >= ex_ms`  (`<= ex_ms + 3_600_000`), Long@bid_open, Short@ask_open.
+    Computes `noswap` (0x), `cfd` (1x), and `cfd2` (2x) net returns in R units.
+    """
+    if df.height == 0:
+        return df
+    lim = exploration_end_ms()
+    if int(df["dec_ms"].max()) > lim:
+        raise PermissionError("refused: df reaches the holdout")
+
+    tr_path = root / "data" / "daily" / "treasury.parquet"
+    if tr_path.exists():
+        tr = pl.read_parquet(tr_path).sort("available_ms").select(
+            pl.col("available_ms").cast(pl.Int64).alias("_tav"),
+            pl.col("y3m").cast(pl.Float64).alias("_y3m"),
+        ).filter(pl.col("_tav") <= lim)
+        work = df.with_row_index("_rid").sort("dec_ms").join_asof(tr, left_on="dec_ms", right_on="_tav", strategy="backward").drop("_tav")
+    else:
+        work = df.with_row_index("_rid").with_columns(pl.lit(1.0).alias("_y3m"))
+
+    work = work.with_columns(pl.from_epoch("dec_ms", time_unit="ms").dt.strftime("%Y-%m").alias("_ym"))
+    n = work.height
+    out_cols: dict[str, np.ndarray] = {}
+    for H in horizons:
+        for tag in ("noswap", "cfd", "cfd2"):
+            out_cols[f"r_long_{tag}_{H}"] = np.full(n, np.nan, dtype=np.float64)
+            out_cols[f"r_short_{tag}_{H}"] = np.full(n, np.nan, dtype=np.float64)
+            if is_macro:
+                out_cols[f"r_al_{tag}_{H}"] = np.full(n, np.nan, dtype=np.float64)
+                out_cols[f"r_fade_{tag}_{H}"] = np.full(n, np.nan, dtype=np.float64)
+        out_cols[f"exit_ms_{H}"] = np.full(n, -1, dtype=np.int64)
+        out_cols[f"n_nights_{H}"] = np.zeros(n, dtype=np.int16)
+        out_cols[f"crosses_wknd_{H}"] = np.zeros(n, dtype=np.int8)
+        out_cols[f"no_data_{H}"] = np.zeros(n, dtype=np.int8)
+
+    def _adv(d: datetime.date, k: int, mkt: str) -> datetime.date:
+        cur = d
+        for _ in range(k):
+            cur = _next_valid_day(cur, mkt)
+        return cur
+
+    def _load_m1_raw(sym: str, ym: str) -> pl.DataFrame | None:
+        ft = root / "data" / "derived" / "m1_ticks" / sym / f"{ym}.parquet"
+        fb = root / "data" / "dukascopy_m1" / sym / f"{ym}.parquet"
+        cols = ["ts_ms", "bid_open", "ask_open"]
+        if ft.exists():
+            return pl.read_parquet(ft, columns=cols).with_columns(
+                pl.col("ts_ms").cast(pl.Int64),
+                pl.col("bid_open").cast(pl.Float64),
+                pl.col("ask_open").cast(pl.Float64),
+            )
+        if fb.exists():
+            return (
+                pl.read_parquet(fb, columns=[*cols, "bid_vol", "ask_vol"])
+                .filter((pl.col("bid_vol") > 0) & (pl.col("ask_vol") > 0))
+                .select(
+                    pl.col("ts_ms").cast(pl.Int64),
+                    pl.col("bid_open").cast(pl.Float64),
+                    pl.col("ask_open").cast(pl.Float64),
+                )
+            )
+        return None
+
+    for (sym, ym), grp in work.group_by(["symbol", "_ym"], maintain_order=False):
+        if is_holdout_month(ym):
+            raise PermissionError(f"refused: month {ym} is in holdout")
+        m_cur = _load_m1_raw(sym, ym)
+        if m_cur is None or m_cur.height == 0:
+            rids = grp["_rid"].to_numpy()
+            for H in horizons:
+                out_cols[f"no_data_{H}"][rids] = 1
+            continue
+        dfs = [m_cur]
+        nxt = _next_month_str(ym)
+        if not is_holdout_month(nxt):
+            m_nxt = _load_m1_raw(sym, nxt)
+            if m_nxt is not None and m_nxt.height > 0:
+                end_nxt = int(datetime.datetime(int(nxt[:4]), int(nxt[5:7]), 14, tzinfo=datetime.timezone.utc).timestamp() * 1000)
+                dfs.append(m_nxt.filter(pl.col("ts_ms") <= end_nxt))
+        mk = pl.concat(dfs).filter((pl.col("ts_ms") <= lim) & (pl.col("bid_open") > 0) & (pl.col("ask_open") > 0)).sort("ts_ms")
+        ts = mk["ts_ms"].to_numpy().astype(np.int64)
+        bo = mk["bid_open"].to_numpy().astype(np.float64)
+        ao = mk["ask_open"].to_numpy().astype(np.float64)
+        mkt = _market_kind(sym)
+        comm_rt = 2.0 * _comm_per_m(sym) / 1e6
+
+        rids = grp["_rid"].to_numpy()
+        decs = grp["dec_ms"].to_numpy().astype(np.int64)
+        dates = grp["ny_date"].to_list()
+        s1d = grp["sigma_1d"].to_numpy().astype(np.float64)
+        sov = grp["sigma_ov"].to_numpy().astype(np.float64) if "sigma_ov" in grp.columns else s1d * 0.65
+        y3ms = grp["_y3m"].fill_null(1.0).to_numpy().astype(np.float64)
+        sides = grp["side_trig"].to_numpy().astype(np.int8) if is_macro else None
+
+        for k in range(len(rids)):
+            rid = int(rids[k])
+            dec = int(decs[k])
+            d0 = dates[k]
+            sig1 = float(s1d[k])
+            sigo = float(sov[k])
+            y3m = float(y3ms[k])
+            if not (np.isfinite(sig1) and sig1 > 0):
+                for H in horizons:
+                    out_cols[f"no_data_{H}"][rid] = 1
+                continue
+            i_in = int(np.searchsorted(ts, dec, side="left"))
+            if i_in >= len(ts) or (int(ts[i_in]) - dec) > 300_000:
+                for H in horizons:
+                    out_cols[f"no_data_{H}"][rid] = 1
+                continue
+            e_ms = int(ts[i_in])
+            e_ask, e_bid = float(ao[i_in]), float(bo[i_in])
+
+            for H in horizons:
+                if H == "OV":
+                    d_ex = _adv(d0, 1, mkt); ex_ms = ny_ms(d_ex, 9, 30)
+                    R = sigo if (np.isfinite(sigo) and sigo > 0) else sig1 * 0.65
+                elif H == "H1d":
+                    d_ex = _adv(d0, 1, mkt); ex_ms = ny_ms(d_ex, 15, 55); R = sig1
+                elif H == "H2d":
+                    d_ex = _adv(d0, 2, mkt); ex_ms = ny_ms(d_ex, 15, 55); R = sig1 * math.sqrt(2.0)
+                elif H == "H5d":
+                    d_ex = _adv(d0, 5, mkt); ex_ms = ny_ms(d_ex, 15, 55); R = sig1 * math.sqrt(5.0)
+                else:
+                    raise ValueError(H)
+                if ex_ms > lim:
+                    out_cols[f"no_data_{H}"][rid] = 1
+                    continue
+                i_ex = int(np.searchsorted(ts, ex_ms, side="left"))
+                if i_ex >= len(ts) or (int(ts[i_ex]) - ex_ms) > 3_600_000 or int(ts[i_ex]) <= e_ms:
+                    out_cols[f"no_data_{H}"][rid] = 1
+                    continue
+                x_ms = int(ts[i_ex])
+                x_bid, x_ask = float(bo[i_ex]), float(ao[i_ex])
+                gl = (x_bid - e_ask) / e_ask - comm_rt
+                gs = -(x_ask - e_bid) / e_bid - comm_rt
+                n_ng = rollovers(e_ms, x_ms)
+                sw1_l = _swap_cost_frac(sym, 1, n_ng, y3m, 1.0)
+                sw1_s = _swap_cost_frac(sym, -1, n_ng, y3m, 1.0)
+                vals = {
+                    "noswap": (gl / R, gs / R),
+                    "cfd": ((gl - sw1_l) / R, (gs - sw1_s) / R),
+                    "cfd2": ((gl - 2.0 * sw1_l) / R, (gs - 2.0 * sw1_s) / R),
+                }
+                for tag, (rlv, rsv) in vals.items():
+                    out_cols[f"r_long_{tag}_{H}"][rid] = rlv
+                    out_cols[f"r_short_{tag}_{H}"][rid] = rsv
+                    if is_macro and sides is not None:
+                        st = int(sides[k])
+                        out_cols[f"r_al_{tag}_{H}"][rid] = rlv if st > 0 else rsv
+                        out_cols[f"r_fade_{tag}_{H}"][rid] = rsv if st > 0 else rlv
+                out_cols[f"exit_ms_{H}"][rid] = x_ms
+                out_cols[f"n_nights_{H}"][rid] = int(n_ng)
+                out_cols[f"crosses_wknd_{H}"][rid] = 1 if any((d0 + datetime.timedelta(days=j)).weekday() >= 5 for j in range(1, (d_ex - d0).days)) else 0
+
+    return work.with_columns([pl.Series(k, v) for k, v in out_cols.items()]).sort("_rid").drop("_rid", "_ym", "_y3m")
 
 
 def attach_multiday_real_tick_labels(
@@ -946,9 +1148,10 @@ def build_macro_multiday_dataset(
             lo5 = float(np.min(lo[i0 : i1 + 1]))
             max_ext = max(abs(math.log(hi5 / p0)), abs(math.log(lo5 / p0)))
             retrace = (1.0 - abs(r5) / max_ext) if max_ext > 0 else 0.0
-            ev_rows.append({
+            ev_name_str = str(row["event"])
+            rec = {
                 "symbol": sym,
-                "event": str(row["event"]),
+                "event": ev_name_str,
                 "T_ms": T,
                 "dec_ms": dec,
                 "daily_dec_ms": int(d_ms[j_dp]),
@@ -958,7 +1161,10 @@ def build_macro_multiday_dataset(
                 "ev_ret_5m_z": z5,
                 "ev_abs_5m_z": abs(z5),
                 "ev_retrace_5m": float(np.clip(retrace, 0.0, 1.0)),
-            })
+            }
+            for en in MACRO_TYPE_NAMES:
+                rec[f"ev_is_{en}"] = 1.0 if ev_name_str == en else 0.0
+            ev_rows.append(rec)
         if not ev_rows:
             continue
         edf = pl.DataFrame(ev_rows).join(
