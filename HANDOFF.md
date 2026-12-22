@@ -103,12 +103,11 @@ Bàn giao cho agent tiếp theo. Đọc `research/PLAN.md` trước (nguồn s�
 - Cụm: 5 phút hoặc cùng tin (chính); 60 phút và theo ngày để kiểm độ nhạy.
 - Khoảng tin cậy: stationary bootstrap theo ngày, khối trung bình 5 ngày; 1 và 20 ngày để kiểm độ nhạy.
 - Chọn hướng: không có kiểm định riêng, đo bằng baseline B0 (đảo hướng theo cụm).
-- Danh mục: chấm từng mã trước (1 vị thế/mã, 1R/lệnh); ghép danh mục sau.
+- Danh mục (cập nhật 2026-12-22): vẫn báo kèm số từng mã/nhánh (1 vị thế/mã/nhánh, 1R/lệnh); cho phép ghép bất kỳ danh mục đa mã/đa nhánh nào (trọng số cố định hoặc nhân quả, mỗi cách ghép là 1 trial).
 - Walk-forward: cách train là cấu hình của trial, không chốt trước. Cố định: OOS 2020–2024 theo năm, chỉ dùng dữ
   liệu trước năm dự báo, purge theo horizon, không embargo, không tune trên OOS.
 - Mọi lệnh đóng trước 15:59 NY kế tiếp, không vào lệnh 15:59–18:00 NY (`fill.flat_by`, `in_rollover`).
-- **Cổng vào holdout: Sharpe OOS > 2**, tính trên lợi nhuận ròng theo ngày của hệ trên một mã, ngày không lệnh = 0,
-  √252, gộp 2020–2024, ở mức chi phí mặc định; không yêu cầu hơn baseline.
+- **Cổng vào holdout (cập nhật 2026-12-22): danh mục bất kỳ có Sharpe OOS > 2**, tính trên lợi nhuận ròng theo ngày (đã trừ spread, phí, swap), ngày không lệnh = 0, √252, gộp 2020–2024, ở mức chi phí mặc định; báo kèm Sharpe từng năm và từng mã/nhánh; không yêu cầu hơn baseline.
 - Baseline B0–B4 (B4: luôn Long, luôn Short) chỉ chạy cho trial qua cổng, ghi trong dòng trial; không phải trial.
 - DSR, PBO chỉ để báo cáo; cổng công nhận kết quả là holdout.
 

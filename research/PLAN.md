@@ -264,9 +264,7 @@ Yêu cầu ban đầu:
   thay đổi nhiều theo độ dài khối nghĩa là kết quả dựa vào vài đợt chế độ thị trường.
 - **Chọn hướng:** không có kiểm định riêng; đo bằng baseline B0 (mục 5.3), là cùng một phép tính. Không dùng sai số
   coi từng lệnh là độc lập.
-- **Danh mục** (chốt 2026-12-20): chấm từng mã trước. Mỗi mã tối đa 1 vị thế, mỗi lệnh rủi ro 1R; lợi nhuận ngày,
-  Sharpe và cổng (mục 5.3) tính riêng cho từng mã. Ghép danh mục nhiều mã (chia rủi ro theo cụm, giới hạn số vị thế)
-  làm sau, khi đã có các hệ từng mã qua cổng; mỗi cách ghép là một trial. Số liệu theo lệnh báo kèm số cụm.
+- **Danh mục** (cập nhật 2026-12-22): vẫn báo kèm số liệu từng mã / từng nhánh (mỗi mã trong một nhánh tối đa 1 vị thế, mỗi lệnh rủi ro 1R). Tuy nhiên cổng mở holdout (mục 5.3) cho phép **bất kỳ danh mục nào** (đơn mã, đa mã, hoặc ghép đa chiến lược/nhánh với trọng số cố định hoặc nhân quả); mỗi cách ghép được ghi là một trial trong `trials.jsonl`. Số liệu theo lệnh báo kèm số cụm.
 
 ### 5.2 Walk-forward (chốt 2026-12-20)
 
@@ -299,12 +297,12 @@ trial không qua cổng không chạy baseline (chốt 2026-12-20):
 - **B4 một chiều:** luôn Long, và luôn Short, trên cùng các sự kiện: tách phần lợi nhuận nhờ xu hướng chung (chỉ số
   và vàng tăng mạnh 2020–2024) với phần nhờ chọn hướng.
 
-**Cổng chính (chốt 2026-12-20):** chỉ hệ có Sharpe OOS > 2 mới được chạy holdout. Cách tính:
-- Lợi nhuận ròng theo ngày của hệ trên một mã (đã trừ spread, phí, swap; danh mục ghép sau, mục 5.1); ngày không có lệnh tính 0 và vẫn được đếm.
-- Năm hoá √252; gộp cả 5 fold OOS 2020–2024 thành một chuỗi. Sharpe từng năm báo kèm, không yêu cầu từng năm > 2.
+**Cổng chính (cập nhật 2026-12-22):** chỉ hệ hoặc **danh mục bất kỳ** có Sharpe OOS > 2 mới được chạy holdout. Cách tính:
+- Lợi nhuận ròng theo ngày của hệ hoặc danh mục (đơn mã, đa mã, hoặc đa chiến lược/nhánh ghép bằng trọng số cố định hoặc nhân quả; đã trừ spread, phí, swap); ngày không có lệnh tính 0 và vẫn được đếm.
+- Năm hoá √252; gộp cả 5 fold OOS 2020–2024 thành một chuỗi. Sharpe từng năm và từng mã/nhánh báo kèm, không yêu cầu từng năm hay từng mã > 2.
 - Ở mức chi phí mặc định (bước giá của dữ liệu, phí Dukascopy mức ≥ $25k); các mức thận trọng hơn chỉ báo kèm.
 - Không yêu cầu hơn baseline nào; baseline B0–B4 báo kèm.
-- Hệ có Sharpe OOS cao nhất trong nhiều trial bị thổi phồng do chọn; holdout là nơi đo lại.
+- Hệ/danh mục có Sharpe OOS cao nhất trong nhiều trial bị thổi phồng do chọn; holdout là nơi đo lại.
 
 ### 5.4 Thế nào là một trial
 
