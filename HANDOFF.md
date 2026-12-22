@@ -147,6 +147,14 @@ Bàn giao cho agent tiếp theo. Đọc `research/PLAN.md` trước (nguồn s�
        - **`F1c_PRE_CPI_XAUUSD_L`** (`XAUUSD`, `n=62`, **tick thật `corr=0,999899, sh_tick=+1,282`**): **`+18,10 bp, sh=+1,28/+1,25/+1,21, nT3=+0,94, p=0,0035, 4/5+`** (đối chứng `XAU +17,66 bp p=0,0033`, `XAG +17,84 bp p=0,0533`).
      - **Dev `2017–2019` lift:** `PORT4 +1,722` → `+ PRE_ECB`: **`InvVol +2,055 | EW +2,012`** → **`+ PRE_ECB + PRE_CPI_XAUUSD`: `InvVol +2,219 | EW +2,289`**.
      - Chờ Quang duyệt chạy **trial OOS `2020–2024` sạch (`T00015–T00018`)** cho `PRE_ECB`, `PRE_CPI_XAUUSD`, `PORT5` và `PORT6`.
+   - **Xong trial OOS `2020–2024`: `T00015`–`T00018` (`84fd69c`, `dirty=False`, `research/notes/trial_T00015_T00018_port5_port6_oos_2020_2024.md`, holdout `2025+` mù 100%):**
+     - **`T00015 PRE_ECB_24H_EU_EQ3_L`:** **SỤP OOS `-0,787 / -0,804 / -0,823`** (`DEUIDX -32,6 bp`, `ES50 -30,3 bp`, `FRAIDX -24,8 bp`, `10Y = -0,087`) — loại hẳn (bẫy QE `2015–2019`!). Kéo tụt `T00017 PORT5` (`InvVol +0,990 / EW +0,441`) và `T00018 PORT6` (`InvVol +1,102 / EW +0,629`; riêng `PRE_ECB` ăn `40,6%` risk và `-44,1%` PnL trong `PORT6 InvVol`).
+     - **`T00016 PRE_CPI_XAUUSD_L` (100% tick thật, `0` ML):** **SỐNG SÓT XUẤT SẮC 10 NĂM!** `OOS (n=63): +10,90/+9,45 bp, sh = +1,013/+0,977/+0,888, nT3=+0,565, p=0,0250, 5/5 năm OOS+`, thắng ngày thường (`diff=+10,33 bp, p=0,0250`), trơ với độ trễ (`lat5s: +0,877`), **`10Y (n=125): +1,156 / +1,124 / +1,062 (9/10+)`**.
+     - *Chẩn đoán mô tả hậu OOS (chỉ đọc, chưa ghi trial mới) — **5 trụ cột sống sót (`|corr| ≤ 0,057` cả 10 cặp):*** `FX2 + Gotobi + PF_CORE3 + BTC_BRK + PRE_CPI_XAU`:
+       - `fut_0x`: **`InvVol +2,109 (8Y +2,101)` | `EW +1,900 (8Y +2,063)`**.
+       - `cfd_mkp`: `InvVol +1,963 (8Y +1,962)` | `EW +1,755 (8Y +1,903)`.
+       - `cfd_real`: **`InvVol +1,944 (5/5+, nT3=+1,779, p=0,0005, 8Y +1,943)` | `EW +1,748 (4/5+, nT3=+1,564, p=0,0005, 8Y +1,898)`**.
+     - Chờ Quang quyết định: **đóng băng 5 trụ cột (EW hoặc InvVol có sàn vol) mở kiểm định mù `Holdout 2025–2026`** (cập nhật ghi chú minh bạch `N = 18` + hậu OOS bỏ `PRE_ECB`), hoặc đào tiếp nhánh thứ 6.
 6–7. Chưa đến.
 
 ## Quyết định đã chốt (chi tiết trong PLAN)
