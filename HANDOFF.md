@@ -110,7 +110,14 @@ Bàn giao cho agent tiếp theo. Đọc `research/PLAN.md` trước (nguồn s�
      - `M1` (WMR London 16:00, 12/12 âm) & `M3` (Gold PM fix/COMEX, 6/6 âm) đã loại sạch. **`M2` (0 ML, 0 swap, `assert n_nights==0`) PASS:** `M2a_ECB_STMT_EU_30M_CONT` (`n=39, +2,86 bps, sh5=+0,81, p=0,028, 5/5+`), `M2b_NFP_EU_30M_FADE` (`n=59, +7,07 bps, w=62,7%, sh5=+1,03, p=0,017, 5/5+`). (Cận ngưỡng: `ECB_PRESS_60M_FADE +0,75`, `BOJ_SPK_60M_FADE +0,73`.)
      - **Nhãn/ML/Quy tắc:** `Y_PATH_SHARPE` & `Y_WINSOR_GAUSS` thắng rõ nhãn rời rạc (`binary/ternary/barrier`). **`S2 | PLS_1`** cực ổn định (`IC=+0,1366, gap=+0,18, sh=+1,09/+1,01/+0,93, p=0,033, yr=[+1,15,+1,15,+1,34]`; với **`R3_TB_20_10`** đạt **`+1,45/+1,36/+1,26, p=0,006, nT3=+1,14`**!). `S1 | MLP_RG`: `R5b_SWAP_ADJ` (`+0,95/+0,84/+0,73`), `R1_CONT_TANH` (`+1,46/+1,27/+1,08`, nhưng không giúp `RankIC`). `S2 | R4_LIM_015R` (`28%` fill): cải thiện cả 4/4 model (`RankIC +1,10→+1,47`).
      - **Danh mục 5 nhánh sạch (đã bỏ trùng NFP, 100% tick thật, `corr=-0,11..+0,13`, `blkShuf100 p_emp=0,0099`):** `CLEAN_5_BASE`: `EW +1,86/+1,71/+1,57`, `InvVol +1,84/+1,73/+1,62`; `CLEAN_5_PLS1`: `InvVol +1,91/+1,81/+1,71`; `CLEAN_5_SWAP_TB`: `EW +2,03/+1,90/+1,78`; `CLEAN_5_TANH`: `InvVol +2,11/+2,00/+1,88` (`TANH_LIM` *28% fill*: `EW +2,50/+2,35/+2,21`).
-   - **Đang chờ Quang duyệt bước tiếp theo** (chưa đụng OOS `2020–2024` cho `S1/S2/N4/M2`, chưa đụng holdout `2025+`).
+   - **Xong trial OOS `2020–2024`: `T00003`–`T00010` (`research/notes/trial_T00003_T00006_port5_oos_2020_2024.md`, `scripts/run_trial_port5_oos.py`, parity `0,000e+00 R`, holdout `2025+` mù 100%):**
+     - `T00003`–`T00006` (`6180372`): có bug thiếu `if side_sel == 0: continue` khóa nhầm `busy[s]` → giữ nguyên append-only trong `trials.jsonl`.
+     - **`T00007`–`T00010` (`6978030`, `fixes: T00003..T00006`, `dirty=false`) — TẤT CẢ TRƯỢT CỔNG `> 2,0`:** `T00007 BASE`: `InvVol(0/1/2×) = +0,10/-0,01/-0,11`; `T00008 PLS1`: `+0,00/-0,09/-0,19`; **`T00009 SWAP_TB`**: **`+0,44/+0,42/+0,39` (`EW +0,44/+0,39/+0,34`, `Frozen +0,48`)**; `T00010 TANH`: `-0,06/-0,17/-0,28`.
+     - **3 nhánh SỤP ngoài mẫu (loại hẳn):** `S2_US_MACRO_H1d` (`IC +0,15→+0,01/-0,01`, `sh=-0,47/-0,62`), `M2a_ECB30` (`-0,43`), `M2b_NFP30` (`-0,10`), `S1 TANH` (`-0,29`).
+     - **2 nhánh SỐNG SÓT 10 NĂM (`2015–2024`, tick thật, `corr ≈ 0,03`):**
+       - **`N4_POST_GOTOBI_S`** (`USDJPY`, `0` ML, `0` swap): `OOS n=324`, **`+3,24 bps`, `w=54,0%`, `sh=+0,81` (`4/5+`)** — gộp **10 năm `n=649, +3,05 bps, med +2,58, w=55,5%, 8/10` năm bps dương (`9/10` R+)**.
+       - **`S1_FX_H2d | MLP_RG | R5b_SWAP_ADJ`**: `OOS n=512`, **`+5,92 bps`, `w=55,9%`, `sh(0/1/2×) = +0,92/+0,94/+0,97` (`fee<$5k: +0,91`, `nT3=+0,73`, `3-seed: [+0,27,+1,18]`, `4/5+` `[+0,76,+1,87,-0,75,+0,46,+2,47]`)** — cần bóc tách bao nhiêu là **USD carry thuần** (`2022–2024`) vs tín hiệu MLP.
+   - **Đang chờ Quang duyệt bước tiếp theo** (tập trung đào sâu 2 cơ chế sống sót 10 năm: FX Carry/Swap-Adjusted đa cặp & Tokyo Gotobi/fixing cơ học).
 6–7. Chưa đến.
 
 ## Quyết định đã chốt (chi tiết trong PLAN)
