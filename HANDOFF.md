@@ -98,7 +98,15 @@ Bàn giao cho agent tiếp theo. Đọc `research/PLAN.md` trước (nguồn s�
      - **Check 0 (`M1 bid/ask` vs tick thật `fill.py`, 6 mã):** **`corr = 0,99990–0,99998`**, lệch TB `< 0,0007 R`, `no_data = 0,06–0,19%`.
      - **2 nhánh thật đứng vững (tick thật, `corr = -0,06`):** **`S2_US_MACRO_TICK_H1d | RankIC` (0 HP)** vọt lên **`sh = +1,07 / +0,98 / +0,88 (p = 0,037 / 0,060, IC = +0,136 [3/3], noTop3 = +0,65)`** nhờ cờ `ev_is_ppi (+0,105)` vs `ev_is_retail_sales (-0,105)` (12/12 fold cùng dấu!); **`S1_FX_TICK_H2d`** (`LGB +0,96/+0,79/+0,62 p=0,049`; `MLP +0,90/+0,72/+0,53 [3/3 năm+]`; `RankIC +0,80/+0,59/+0,37`). Nhánh phụ `S1_FX_G10_H2d_XS2 | MLP_RG`: `n=2.896`, **`+0,90/+0,31 (p=0,052, [3/3 năm+])`**.
      - **Đã loại sạch nhánh kéo sụp:** `S3_FX_MAC_FADE` (`-1,27..-1,56`), `S5_CMD5` (`-1,14..-2,85`), `S4_EQ_GLOB_H1d_noWk_XS2` (`-2,86`), và chỉ số Âu/Á làm loãng tin Mỹ (`+1,07 → +0,31`). Ghép ngây thơ Portfolio A (`4` nhánh tick, `RankIC EW`): `+0,55/+0,35/+0,16` (`p=0,191`); Portfolio B (`5` nhánh 23 mã): `-0,55..-1,54`.
-   - **Đang chờ Quang duyệt bước tiếp theo** (chưa đụng OOS `2020–2024` cho `S1/S2`, chưa đụng holdout `2025+`).
+   - **Xong thăm dò 5 nhánh cấu trúc trực giao mới (`N1–N5`, `2015–2019`, `research/notes/explore_new_orthogonal_sleeves_2015_2019.md`):**
+     - Bắt sống & sửa lỗi đảo dấu chi phí (`sign=-1`) ở `N2a_FADE` / `N2b_FADE`: sau phí thật, **cross-timezone lead-lag sụp hoàn toàn** (`N2a_1555_FADE +1,34 → -0,14`, `N2b_0300_FADE +1,33 → -0,01`; `N3a/N3b/N5a` đều âm/phẳng; `N1_PRE_FOMC` yếu `+0,33, 2/5+`; `N5b_VRP` `+0,78` gần `B4_LONG +0,63`).
+     - **Đột phá 100% tick thật, `0` ML, `0` swap:** **`N4_USDJPY_TICK_POST_GOTOBI_S`** (`09:55→15:00 JST` Short, `n_nights==0` đã assert): `n=325`, **`mean_bps=+2,86`, `med_bps=+2,93`, `win=56,9%`, `sh5=+0,90`, `p5=0,022`, `5/5` năm dương**, `noT3_5y=+0,59` (`3y: +0,93, p=0,059`). `PRE_GOTOBI_L`: `5y +0,36 (mean_bps=+0,03` vs control `-1,83, sh5=-1,73`), `3y +1,03 (p=0,035)`.
+     - **Danh mục 100% tick thật (`2017–2019`, `corr = -0,10..+0,05`):**
+       - `PORT 2` (`S1 MLP_RG + S2 RankIC`): `InvVol120d` `+1,49 / +1,30 / +1,11` (`p_sign=0,005/0,015/0,028`).
+       - **`PORT 5`** (`S1 RankIC + S2 RankIC + N4_POST`): `EW/InvVol120d` **`+1,50..+1,51 / +1,34 / +1,17`** (`yr=[+1,67,+1,47,+1,50]`).
+       - **`PORT 6`** (`S1 MLP_RG + S2 RankIC + N4_POST`): `InvVol120d` **`+1,70 / +1,55 / +1,39`**, `noT3=+1,44/+1,26/+1,07`, `yr=[+1,83,+1,88,+1,40]`, `p_sign=0,004/0,005/0,011`, **`blkShuf100 p_emp=0,0099/0,0198/0,0198`**.
+       - **`PORT 7`** (`S1 MLP_RG + S2 RankIC + N4_PRE + N4_POST`): `InvVol120d` **`+1,85 / +1,71 / +1,58`**, `noT3=+1,59/+1,44/+1,29`, `yr=[+2,24,+1,64,+1,79]`, `p_sign=0,003/0,006/0,007`, **`blkShuf100 p_emp=0,0099/0,0099/0,0099`**.
+   - **Đang chờ Quang duyệt bước tiếp theo** (chưa đụng OOS `2020–2024` cho `S1/S2/N4`, chưa đụng holdout `2025+`).
 6–7. Chưa đến.
 
 ## Quyết định đã chốt (chi tiết trong PLAN)
