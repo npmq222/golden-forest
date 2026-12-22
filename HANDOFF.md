@@ -117,7 +117,11 @@ Bàn giao cho agent tiếp theo. Đọc `research/PLAN.md` trước (nguồn s�
      - **2 nhánh SỐNG SÓT 10 NĂM (`2015–2024`, tick thật, `corr ≈ 0,03`):**
        - **`N4_POST_GOTOBI_S`** (`USDJPY`, `0` ML, `0` swap): `OOS n=324`, **`+3,24 bps`, `w=54,0%`, `sh=+0,81` (`4/5+`)** — gộp **10 năm `n=649, +3,05 bps, med +2,58, w=55,5%, 8/10` năm bps dương (`9/10` R+)**.
        - **`S1_FX_H2d | MLP_RG | R5b_SWAP_ADJ`**: `OOS n=512`, **`+5,92 bps`, `w=55,9%`, `sh(0/1/2×) = +0,92/+0,94/+0,97` (`fee<$5k: +0,91`, `nT3=+0,73`, `3-seed: [+0,27,+1,18]`, `4/5+` `[+0,76,+1,87,-0,75,+0,46,+2,47]`)** — cần bóc tách bao nhiêu là **USD carry thuần** (`2022–2024`) vs tín hiệu MLP.
-   - **Đang chờ Quang duyệt bước tiếp theo** (tập trung đào sâu 2 cơ chế sống sót 10 năm: FX Carry/Swap-Adjusted đa cặp & Tokyo Gotobi/fixing cơ học).
+   - **Xong kiểm toán 10 năm (`2015–2024`) 2 cơ chế sống sót: `FX Swap-Adj / G10` & `Gotobi / Home-Session` (`research/notes/audit_fx_carry_g10_gotobi_2015_2024.md`, parity M1-vs-tick `0,999995`, holdout `2025+` mù 100%, `0` trial mới):**
+     - **Trụ cột 1 (`FX2_MLP_SW`):** **không phải beta USD (`corr=+0,11` với `B4_LONG_USD`)**; cả 4/4 ô `(EURUSD/USDJPY × L/S)` đều dương `spot_0x`; cao nguyên `k∈[0,25..2,00]` (`k=0,5: Dev +0,50, OOS +0,91/+0,72/+0,93`; `k=1,0: Dev +0,48, OOS +1,29/+1,10/+1,36`; `Ridge k=0,5: OOS +0,82`). Mở rộng `FX7`/`FX10` & `XS2` đều sụp/loãng (`FX7 H2d MLP k=0,5: -0,05/-0,34/+0,12`; `XS2: -0,28..-1,54`).
+     - **Trụ cột 2 (`Gotobi` & `G2`):** **`G1` cao nguyên rộng `13:00–16:00 JST`** (`10Y +2,52..+3,17 bps, sh=+0,61..+0,95, p=0,002–0,024`), lan sang **`EURJPY` (`+2,49 bps, p=0,029`)** & `GBPJPY` (`+2,44 bps`), **cuối tháng mạnh gấp đôi (`+5,14 bps, 8/10+`)**. `G2` (Breedon-Ranaldo) **bị loại** (`-1,05 bps, 1/10+`; chỉ `LDN_EURUSD_S +1,17 bps, p=0,066`).
+     - **Danh mục 2 nhánh tick thật (`INT 1: FX2_MLP_SW_k0.50 + G1a_UJ_POST_1500_S`, `corr=+0,03`):** `InvVol120d`: `spot_0x` **`Dev +1,01 | OOS +1,21 (p=0,005) | 8Y +1,14 (p=0,001)`**, `markup_only` (**`-1,5%/năm` cả 2 chiều!**) **`+0,84 | +1,09 | +1,00 (p=0,004)`**, `cfd_1x` **`+0,93 | +1,23 | +1,13`**, **`7/8` năm dương `[+0,8,+0,7,+1,5,+1,9,+1,5,+1,3,-0,5,+1,8]`**.
+   - **Đang chờ Quang duyệt bước tiếp theo** (cần thêm 2–3 trụ cột trực giao khác để đạt `> 2,0`, HOẶC cân nhắc hạ cổng holdout xuống thực tế hơn cho `INT 1` rồi đăng ký đóng băng mở holdout `2025+`).
 6–7. Chưa đến.
 
 ## Quyết định đã chốt (chi tiết trong PLAN)
