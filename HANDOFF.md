@@ -126,7 +126,14 @@ Bàn giao cho agent tiếp theo. Đọc `research/PLAN.md` trước (nguồn s�
      - **Phần 2 (Passive Limit Exhaustion, `48` cấu hình):** lọc ML giảm lỗ 70–85% (`FX H2h L75: -5,09→-0,53`, `XAUUSD H4h L75: -3,60→-0,47`), **nhưng `48/48` vẫn âm sau phí thật**.
      - **Phần 3 (Breakout/Fakeout `±0,75σ`):** `15/15` âm (`-0,08..-3,35`).
      - **Phần 4 (Risk ML trên `Gotobi` & `FX2_MLP_SW`):** lọc/scale theo `P_adv`/`P_tail` đều làm giảm Sharpe (`Gotobi +0,93→+0,33/+0,87`; `FX2 +0,95→+0,41/+0,83` dù `y_tail_mae125` đạt `AUC=0,632, BSS=+0,050`). Điểm phụ cố định: `Gotobi TP=0,8R/SL=1,5R` (`0` ML) tăng **`+0,93 → +1,06 (p=0,031, nT3=+0,92, 3/3+)`**.
-   - **Đang chờ Quang duyệt bước tiếp theo** (tìm nguồn alpha trên 47 mã M1 chưa khai thác như `TLT/IEF/SPY/QQQ/BTCUSD/XLF/XLE`, HOẶC hạ cổng holdout cho `INT 1` rồi đóng băng mở holdout `2025+`).
+   - **Xong khám phá đa tài sản bằng Simulator Tái Cân Bằng Liên Tục (`Δpos_t`, 49 mã sạch, `2015–2019`, `research/notes/explore_multiasset_continuous_2015_2019.md`, `pytest 94/94` pass, 0 đọc OOS `2020–2024` / holdout `2025+`):**
+     - Module mới [`src/goldenforest/continuous_sim.py`](file:///D:/Projects/golden-forest/golden-forest-extracted/src/goldenforest/continuous_sim.py) + [`tests/test_continuous_sim.py`](file:///D:/Projects/golden-forest/golden-forest-extracted/tests/test_continuous_sim.py) (đối chiếu scalar reference `< 1e-12`, zero-lookahead, buffer bất biến, 3 chế độ phí `fut_0x / cfd_mkp / cfd_real`, loại 5 mã lỗi split `VXX/AAPL/AMZN/MSFT/NVDA`). Parity liên tục vs rời rạc `M1 bid/ask`: **`corr = 0,99993–0,999999`**. Phát hiện bẫy spread ngoài giờ `15:55 NY` trên `UKGILTTRGBP` (`p90 = 162,8 bp`) và `USTBONDTRUSD` (`p90 = 117,6 bp, max 2.138,7 bp`); `BUNDTREUR/TLT/IEF` sạch (`max ≤ 5,8 bp`).
+     - **Loại sạch toàn bộ factor cổ điển trên `2015–2019`:** TSMOM/Breakout (trừ `BTCUSD`), Cross-Sectional Momentum/Reversal (`20/20` âm/hoà), Calendar (`TOM/EOM4/EOM_REBAL/VRP/RP` chỉ beta hoặc âm), Slow-ML (`H=10/20/60d` trên `TIER_A_33`: `-0,41..-1,73`).
+     - **2 ứng viên trực giao mới sống sót Dev (`0` ML):**
+       - **`BTCUSD_T4_BRK_d10`** (`Donchian 20/60/120`, `2017-05..2019-12`): **`+1,40 / +1,35 / +1,30 (nT3=+0,87, p=0,017, corr vs BTC_BH=-0,020, 2018 bear=+0,40)`** (cảnh báo: `2,5` năm, `1` mã, spread `144 bp`).
+       - **`PF_CORE3` (`Pre-FOMC 24h`: `USA30+XAUUSD+EURUSD`, `n=38`, `2015–2019`):** **`+1,17 / +1,13 / +1,09 (nT3=+0,84, p=0,0075, 5/5+ [+1,35,+1,66,+1,05,+1,01,+0,34])`** (cảnh báo: `EURUSD`/`XAUUSD` suy giảm `2015→2019`).
+     - **Ghép danh mục trực giao Dev (`2017–2019`, `InvVol120d` đã sửa quy đổi đơn vị R vs `%`):** `INT 1`: `+1,04/+0,88/+0,97` → `INT 1 + PF_CORE3`: `+1,35/+1,21/+1,24` → `INT 1 + BTC_T4_BRK`: `+1,68/+1,53/+1,57` → **`INT 1 + PF_CORE3 + BTC_T4_BRK`: `+1,85/+1,72/+1,72 (nT3=+1,39, p=0,0025, blkP=0,0499, 3/3+)`**.
+   - **Đang chờ Quang duyệt bước tiếp theo** (chạy kiểm định OOS `2020–2024` sạch cho **`BTCUSD_T4_BRK_d10`** và **`PF_CORE3` Pre-FOMC** ghi `trials.jsonl`, HOẶC hạ cổng holdout cho `INT 1` rồi đóng băng mở holdout `2025+`).
 6–7. Chưa đến.
 
 ## Quyết định đã chốt (chi tiết trong PLAN)
