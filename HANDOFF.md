@@ -1,6 +1,6 @@
-# HANDOFF (2026-12-21)
+# HANDOFF (2026-12-22)
 
-Bàn giao cho agent tiếp theo. Đọc `research/PLAN.md` trước (nguồn sự thật cho quy trình), rồi file này.
+Bàn giao cho agent tiếp theo. Đọc `research/PLAN.md` trước (nguồn sự thật cho quy trình), sau đó đọc file này và bản tổng hợp phiên đầy đủ + lộ trình tối ưu Sharpe OOS tại [`research/notes/session_handoff_2026-12-22.md`](file:///D:/Projects/golden-forest/golden-forest-extracted/research/notes/session_handoff_2026-12-22.md).
 
 ## Người dùng và cách làm việc
 
@@ -32,8 +32,7 @@ Bàn giao cho agent tiếp theo. Đọc `research/PLAN.md` trước (nguồn s�
    nến phút 22 mã feature; số liệu ngày; DXY tổng hợp; lịch tin 4.591 sự kiện.
 3. Kiểm tra dữ liệu — xong: ngày xấu `research/calendar/bad_days.csv`; miền phát triển chốt **2015–2024** (chỉ số
    trước 2015 không có spread hoặc mất đầu phiên cash).
-4. Engine và công cụ — xong: `fill.py` (khớp lệnh trên tick, có simulator tham chiếu), `backtest.py`, `trials.py`
-   (sổ trial chỉ ghi thêm), `stats.py` (cụm, bootstrap), `events.py` (cú sốc họ B), `ticks.py`. 30 test qua.
+4. Engine và công cụ — xong: `fill.py` (khớp lệnh trên tick, có simulator tham chiếu), `continuous_sim.py` (tái cân bằng liên tục có buffer, có tham chiếu scalar), `backtest.py`, `trials.py` (sổ trial chỉ ghi thêm, hiện **`18` trial `T00001`–`T00018`**), `stats.py` (cụm, bootstrap), `events.py` (cú sốc họ B), `ticks.py`. **`94/94` test pass.**
 5. **Thăm dò — đang làm.**
    - Xong: mô tả 2015–2019 (`research/notes/describe_2015_2019.md`).
    - Xong v1 (2026-12-20, `research/notes/features_ic_cv_2015_2019.md`) + Red-Team Audit & brainstorm 4 subagent
@@ -154,7 +153,7 @@ Bàn giao cho agent tiếp theo. Đọc `research/PLAN.md` trước (nguồn s�
        - `fut_0x`: **`InvVol +2,109 (8Y +2,101)` | `EW +1,900 (8Y +2,063)`**.
        - `cfd_mkp`: `InvVol +1,963 (8Y +1,962)` | `EW +1,755 (8Y +1,903)`.
        - `cfd_real`: **`InvVol +1,944 (5/5+, nT3=+1,779, p=0,0005, 8Y +1,943)` | `EW +1,748 (4/5+, nT3=+1,564, p=0,0005, 8Y +1,898)`**.
-     - Chờ Quang quyết định: **đóng băng 5 trụ cột (EW hoặc InvVol có sàn vol) mở kiểm định mù `Holdout 2025–2026`** (cập nhật ghi chú minh bạch `N = 18` + hậu OOS bỏ `PRE_ECB`), hoặc đào tiếp nhánh thứ 6.
+     - Đã tổng hợp toàn bộ phiên + đề xuất tối ưu sáng tạo Tầng 1/2/3 tại [`research/notes/session_handoff_2026-12-22.md`](file:///D:/Projects/golden-forest/golden-forest-extracted/research/notes/session_handoff_2026-12-22.md). Chờ Quang chọn hướng triển khai tiếp theo (gói nâng cấp Tầng 1+2 lên `T00019–T00022`, thử thêm Tầng 3, hoặc tải `ETHUSD/LTCUSD`).
 6–7. Chưa đến.
 
 ## Quyết định đã chốt (chi tiết trong PLAN)
@@ -186,7 +185,8 @@ Bàn giao cho agent tiếp theo. Đọc `research/PLAN.md` trước (nguồn s�
   `build_m1_from_ticks.py`, `build_dxy.py`, `build_events.py` + `check_events.py` (lịch tin), `check_data.py` +
   `build_bad_days.py` (chất lượng), `describe_events.py` (mô tả 2015–2019), `commit_hash.py` (dấu thời gian OTS).
 - `src/goldenforest/`: `seal`, `calendar` (XNYS, skip_day, is_bad_day), `ticks`, `fill`, `backtest`, `events`,
-  `stats`, `trials`.
+  `stats`, `trials`, `continuous_sim`, `daily_panel`, `event_window`, `factors`, `features`, `features_1m`,
+  `gru_model`, `tick_micro_1m`, `us_open_panel`.
 - Dữ liệu (không trong git): `data/dukascopy/` (tick), `data/dukascopy_m1/` (nến), `data/daily/`,
   `data/derived/` (m1_ticks, dxy_m1, quality, describe_*). Manifest trong `research/manifests/`.
 - Môi trường: `.venv` (Python 3.12), `pip install -e ".[dev,fetch]"`; chạy với `PYTHONIOENCODING=utf-8`.
