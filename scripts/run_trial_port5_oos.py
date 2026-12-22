@@ -637,6 +637,8 @@ def _eval_ml_sleeve(
                 wt = math.tanh((abs(rz[i]) - 0.5) / 1.5) / TANH_FIXED_SCALE
             else:
                 raise ValueError(rule)
+            if side_sel == 0:
+                continue
             ret = rl[i] if side_sel > 0 else rs[i]
             if not np.isfinite(ret):
                 continue
@@ -928,13 +930,13 @@ def run_oos(do_record: bool = False) -> None:
 
     # 4 Frozen Trials
     specs = [
-        ("CLEAN_5_BASE", "R0_B80_TIME", "RankIC|R0_B80_TIME", fp2_ric, cmap_s2, "RankIC", "R0_B80_TIME"),
-        ("CLEAN_5_PLS1", "R0_B80_TIME", "PLS_1|R0_B80_TIME", fp2_pls, cmap_s2, "PLS_1", "R0_B80_TIME"),
-        ("CLEAN_5_SWAP_TB", "R5b_SWAP_ADJ", "RankIC|R3_TB_20_10", fp2_ric, cmap_s2_tb, "RankIC", "R3_TB_20_10"),
-        ("CLEAN_5_TANH", "R1_CONT_TANH", "RankIC|R0_B80_TIME", fp2_ric, cmap_s2, "RankIC", "R0_B80_TIME"),
+        ("CLEAN_5_BASE", "R0_B80_TIME", "RankIC|R0_B80_TIME", fp2_ric, cmap_s2, "RankIC", "R0_B80_TIME", "T00003"),
+        ("CLEAN_5_PLS1", "R0_B80_TIME", "PLS_1|R0_B80_TIME", fp2_pls, cmap_s2, "PLS_1", "R0_B80_TIME", "T00004"),
+        ("CLEAN_5_SWAP_TB", "R5b_SWAP_ADJ", "RankIC|R3_TB_20_10", fp2_ric, cmap_s2_tb, "RankIC", "R3_TB_20_10", "T00005"),
+        ("CLEAN_5_TANH", "R1_CONT_TANH", "RankIC|R0_B80_TIME", fp2_ric, cmap_s2, "RankIC", "R0_B80_TIME", "T00006"),
     ]
 
-    for cname, s1_rl, s2_key, fp2_arr, fp2_cm, s2_mn, s2_rl in specs:
+    for cname, s1_rl, s2_key, fp2_arr, fp2_cm, s2_mn, s2_rl, fix_id in specs:
         print(f"\n{'='*118}\nTRIAL CANDIDATE: {cname} (S1 MLP_RG {s1_rl} + S2 {s2_key} + N4_POST + M2a_ECB30 + M2b_NFP30)\n{'='*118}", flush=True)
         keys = ["S1", "S2", "N4", "ECB30", "NFP30"]
         dw = {"S1": s1_w[s1_rl], "S2": s2_w[s2_key], "N4": z_warm["N4_POST_GOTOBI_S"], "ECB30": z_warm["M2a_ECB_STMT_EU_30M_CONT"], "NFP30": z_warm["M2b_NFP_EU_30M_FADE"]}
@@ -1036,8 +1038,8 @@ def run_oos(do_record: bool = False) -> None:
                 folds=folds_out,
                 baselines=baselines,
                 seeds=SEEDS_MLP,
-                fixes=None,
-                note=f"OOS 2020-2024 5-sleeve real-tick portfolio: {cname}. gate_pass={gate_pass}",
+                fixes=fix_id,
+                note=f"OOS 2020-2024 5-sleeve real-tick portfolio: {cname} (fix missing side_sel==0 skip in {fix_id}). gate_pass={gate_pass}",
             )
             print(f"  >>> RECORDED {tid} in research/trials.jsonl", flush=True)
 
