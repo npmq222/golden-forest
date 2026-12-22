@@ -133,7 +133,13 @@ Bàn giao cho agent tiếp theo. Đọc `research/PLAN.md` trước (nguồn s�
        - **`BTCUSD_T4_BRK_d10`** (`Donchian 20/60/120`, `2017-05..2019-12`): **`+1,40 / +1,35 / +1,30 (nT3=+0,87, p=0,017, corr vs BTC_BH=-0,020, 2018 bear=+0,40)`** (cảnh báo: `2,5` năm, `1` mã, spread `144 bp`).
        - **`PF_CORE3` (`Pre-FOMC 24h`: `USA30+XAUUSD+EURUSD`, `n=38`, `2015–2019`):** **`+1,17 / +1,13 / +1,09 (nT3=+0,84, p=0,0075, 5/5+ [+1,35,+1,66,+1,05,+1,01,+0,34])`** (cảnh báo: `EURUSD`/`XAUUSD` suy giảm `2015→2019`).
      - **Ghép danh mục trực giao Dev (`2017–2019`, `InvVol120d` đã sửa quy đổi đơn vị R vs `%`):** `INT 1`: `+1,04/+0,88/+0,97` → `INT 1 + PF_CORE3`: `+1,35/+1,21/+1,24` → `INT 1 + BTC_T4_BRK`: `+1,68/+1,53/+1,57` → **`INT 1 + PF_CORE3 + BTC_T4_BRK`: `+1,85/+1,72/+1,72 (nT3=+1,39, p=0,0025, blkP=0,0499, 3/3+)`**.
-   - **Đang chờ Quang duyệt bước tiếp theo** (chạy kiểm định OOS `2020–2024` sạch cho **`BTCUSD_T4_BRK_d10`** và **`PF_CORE3` Pre-FOMC** ghi `trials.jsonl`, HOẶC hạ cổng holdout cho `INT 1` rồi đóng băng mở holdout `2025+`).
+   - **Xong trial OOS `2020–2024`: `T00011`–`T00014` (`e980517`, `dirty=False`, `research/notes/trial_T00011_T00014_int1_btc_fomc_oos_2020_2024.md`, holdout `2025+` mù 100%):**
+     - **CẢ 2 nhánh `0`-ML mới ĐỀU SỐNG SÓT OOS `2020–2024`**, nâng tổng số trụ cột trực giao (`|corr| ≤ 0,057`) lên **4 nhánh 8–10 năm**:
+       - **`T00011 BTCUSD_T4_BRK_d10`** (`cfd_real = 10%/yr` mặc định): `OOS` **`+0,880 / +0,810 / +0,740`** (`nT3=+0,457, p=0,0525, corr_BH=+0,241, 2022 crash=-0,01`), **`7,5Y: +1,066 / +1,004 / +0,941`**.
+       - **`T00012 PF_CORE3_PRE_FOMC_24H`** (100% tick thật, `USA30+XAUUSD+EURUSD`): `OOS` **`+0,764 / +0,720 / +0,649`** (`4/5+`, cả 3/3 mã dương), **`10Y: +0,963 / +0,919 / +0,867`** (`9/10+`).
+     - **`T00013 PORT3` (`INT 1 + BTC`):** `InvVol120d = +1,445 / +1,298 / +1,372` (`p=0,0020`, `8Y=+1,442`) | `EW = +1,492 / +1,349 / +1,437` (`p=0,0015`, `8Y=+1,461`).
+     - **`T00014 PORT4` (`INT 1 + PF_CORE3 + BTC`):** **`InvVol120d = +1,930 / +1,785 / +1,818` (`5/5+`, `nT3=+1,645`, `p=0,0005`, `CI95=[+0,93,+2,63]`, `8Y=+1,774`)** | **`EW = +1,651 / +1,512 / +1,534` (`nT3=+1,325`, `p=0,0005`, `CI95=[+0,64,+2,34]`, `8Y=+1,633`)**.
+     - *Trạng thái cổng `> 2,0`:* tất cả `gate_pass = False` (sát nhất `T00014 InvVol120d = +1,818 / fut_0x +1,930`). Chờ Quang chọn: **hạ cổng holdout `> 1,5` đóng băng `PORT4` mở holdout `2025+`** hay **tìm thêm 1–2 nhánh trực giao nữa**.
 6–7. Chưa đến.
 
 ## Quyết định đã chốt (chi tiết trong PLAN)
