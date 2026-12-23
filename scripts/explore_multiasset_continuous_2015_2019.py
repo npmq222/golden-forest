@@ -107,15 +107,14 @@ def _p_sign_perm(v: np.ndarray, n_perm: int = 1000, seed: int = 42) -> float:
 
 
 def _block_shuffle_p(v_list: list[np.ndarray], obs_sh: float, block: int = 20, n_perm: int = 500, seed: int = 7) -> float:
-    """Empirical p-value from circular block-shifting each sleeve independently."""
+    """Null of no edge: random sign per sleeve and block (the earlier time shift kept each sleeve's mean, so it did not test edge)."""
     rng = np.random.default_rng(seed)
     n = len(v_list[0])
     cnt = 0
     for _ in range(n_perm):
         s = np.zeros(n, dtype=np.float64)
         for v in v_list:
-            sh = int(rng.integers(0, max(n // block, 1))) * block
-            s += np.roll(v, sh)
+            s += v * np.repeat(rng.choice(np.array([-1.0, 1.0]), size=n // block + 1), block)[:n]
         if _sharpe(s / len(v_list)) >= obs_sh:
             cnt += 1
     return float((cnt + 1) / (n_perm + 1))

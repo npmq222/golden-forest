@@ -30,6 +30,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import polars as pl
+from joblib import Parallel, delayed
 from scipy.stats import spearmanr
 from sklearn.neural_network import MLPRegressor
 from sklearn.preprocessing import QuantileTransformer
@@ -54,6 +55,7 @@ from goldenforest.daily_panel import (  # noqa: E402
     _swap_cost_frac,
 )
 from goldenforest.fill import Costs, Order, rollovers, simulate  # noqa: E402
+from goldenforest.rates import foreign_rate_pct  # noqa: E402
 from goldenforest.seal import exploration_end_ms, is_holdout_month  # noqa: E402
 from goldenforest.stats import stationary_bootstrap_ci  # noqa: E402
 from goldenforest.trials import record  # noqa: E402
@@ -65,6 +67,7 @@ OOS_END = datetime.date(2024, 12, 31)
 DEV_EVAL_YRS = (2017, 2018, 2019)
 OOS_YRS = (2020, 2021, 2022, 2023, 2024)
 ALL_EVAL_YRS = (*DEV_EVAL_YRS, *OOS_YRS)
+MAX_NIGHTS = 6  # normal two-day FX trades last 2-6 nights; the only longer ones (14-17) span the year-end break
 REGIMES = ("fut_0x", "cfd_mkp", "cfd_real")
 
 
@@ -116,19 +119,20 @@ def _p_sign_perm(v: np.ndarray, n_perm: int = 2000, seed: int = 42) -> float:
 
 
 def _block_shuffle_p(series_list: list[np.ndarray], obs_sh: float, block: int = 20, n_perm: int = 500, seed: int = 7) -> dict:
+    """Null of no edge: random sign per sleeve and 20-day block. (Until 2026-12-23 this rolled the sleeves in time, which keeps their
+    mean, so the null was centred on the observed Sharpe; `blkShuf500` in T00013 and T00014 is not a test of edge.)"""
     rng = np.random.default_rng(seed)
     n = len(series_list[0])
-    # Standardize each sleeve copy to comparable unit vol purely for null test symmetry
     normed = []
     for v in series_list:
         sd = float(np.std(v, ddof=1))
         normed.append(v / sd if sd > 1e-12 else v.copy())
     nulls = np.empty(n_perm, dtype=np.float64)
-    n_blk = max(n // block, 1)
+    n_blk = (n + block - 1) // block
     for b in range(n_perm):
         s = np.zeros(n, dtype=np.float64)
         for v in normed:
-            s += np.roll(v, int(rng.integers(0, n_blk)) * block)
+            s += v * np.repeat(rng.choice(np.array([-1.0, 1.0]), size=n_blk), block)[:n]
         nulls[b] = _sharpe(s)
     return {
         "null_mean": _clean_num(np.mean(nulls)),
@@ -356,7 +360,7 @@ def _build_pre_fomc_ticks(start_date: datetime.date, end_date: datetime.date) ->
                 continue
             nng = rollovers(fl.entry_ms, fl.exit_ms)
             f_mkp = nng * financing_rate_daily(sym, 1, y3m, "cfd_mkp")
-            f_real = nng * financing_rate_daily(sym, 1, y3m, "cfd_real")
+            f_real = nng * financing_rate_daily(sym, 1, y3m, "cfd_real", foreign_rate_pct(sym, dp))
 
             # Sensitivity variants
             fl_hi = simulate(ts, bid, ask, Order(side=1, decision_ms=dec_ms, exit_ms=exit_ms), Costs(tick=TICK_SIZE[sym], commission_per_m=comm_hi, latency_ms=1000))
@@ -411,10 +415,24 @@ def _causal_roll_ranks(preds: np.ndarray, days: np.ndarray, lookback_days: int =
     return rk
 
 
-def _build_fx2_mlp_sw(end_date: datetime.date, dates_grid: np.ndarray) -> dict:
-    """Recompute FX2_MLP_SW_k0.50 (5 seeds, per-seed saved) strictly matching audit_s1_carry_g10_2015_2024.py."""
+def _fit_predict_mlp(Xt: np.ndarray, y: np.ndarray, Xe: np.ndarray, sd: int) -> np.ndarray:
+    qt = QuantileTransformer(n_quantiles=min(300, max(10, len(Xt))), output_distribution="normal", random_state=sd)
+    Xq_tr = np.clip(qt.fit_transform(Xt), -5.0, 5.0)
+    Xq_ev = np.clip(qt.transform(Xe), -5.0, 5.0)
+    m = MLPRegressor(
+        hidden_layer_sizes=(32, 16), alpha=2.0, early_stopping=True,
+        n_iter_no_change=8, max_iter=100, batch_size=min(128, max(32, len(Xt) // 8)), random_state=sd,
+    ).fit(Xq_tr, y)
+    return m.predict(Xq_ev)
+
+
+def _build_fx2_mlp_sw(end_date: datetime.date, dates_grid: np.ndarray, seeds: list[int] = SEEDS_MLP, n_jobs: int = 1) -> dict:
+    """
+    FX2_MLP_SW_k0.50. Fixed on 2026-12-23 (T00009-T00018 used the old version, see their commits): the swap includes the EUR and JPY
+    policy rates, in the score and in the `cfd_real` return, and rows held over more than MAX_NIGHTS (the 22 Dec - 2 Jan break) are dropped.
+    """
     df = pl.read_parquet(ROOT / "data" / "derived" / "oos_s1_fx_2015_2024.parquet")
-    df = df.filter(pl.col("ny_date") <= end_date).sort(["dec_ms", "symbol"])
+    df = df.filter((pl.col("ny_date") <= end_date) & (pl.col("n_nights_H2d") <= MAX_NIGHTS)).sort(["dec_ms", "symbol"])
     max_ms = _utc_ms(end_date.year + (1 if end_date.month == 12 else 0), 1 if end_date.month == 12 else end_date.month + 1, 1)
 
     # Recompute exact mkp and swap columns (matching audit_s1_carry_g10_2015_2024.py)
@@ -440,8 +458,9 @@ def _build_fx2_mlp_sw(end_date: datetime.date, dates_grid: np.ndarray) -> dict:
         ng = rollovers(int(decs[i]), ny_ms(cur, 15, 55))
         iy = int(np.searchsorted(tav, int(decs[i]), "right")) - 1
         y3m = float(ty3[iy]) if iy >= 0 else 1.0
-        sw_l[i] = _swap_cost_frac(syms[i], 1, ng, y3m, 1.0) / R
-        sw_s[i] = _swap_cost_frac(syms[i], -1, ng, y3m, 1.0) / R
+        rfx = foreign_rate_pct(syms[i], dlist[i])
+        sw_l[i] = _swap_cost_frac(syms[i], 1, ng, y3m, 1.0, rfx) / R
+        sw_s[i] = _swap_cost_frac(syms[i], -1, ng, y3m, 1.0, rfx) / R
 
     X = df.select(DAILY_TAB_COLS).to_numpy().astype(np.float64)
     ems = df["exit_ms_H2d"].to_numpy().astype(np.int64)
@@ -454,8 +473,9 @@ def _build_fx2_mlp_sw(end_date: datetime.date, dates_grid: np.ndarray) -> dict:
     ev_idx = np.flatnonzero(ev_mask)
     ev_pos = np.full(len(df), -1, dtype=np.int64)
     ev_pos[ev_idx] = np.arange(len(ev_idx))
-    preds_seed = np.full((len(SEEDS_MLP), len(ev_idx)), np.nan, dtype=np.float64)
+    preds_seed = np.full((len(seeds), len(ev_idx)), np.nan, dtype=np.float64)
 
+    folds = []
     for yr in eval_yrs:
         for q in range(4):
             m0 = q * 3 + 1
@@ -468,15 +488,11 @@ def _build_fx2_mlp_sw(end_date: datetime.date, dates_grid: np.ndarray) -> dict:
             Xt, Xe = _prep_xy(X[tm], X[em])
             y_tr = y[tm]
             ep = ev_pos[em]
-            for si, sd in enumerate(SEEDS_MLP):
-                qt = QuantileTransformer(n_quantiles=min(300, max(10, len(Xt))), output_distribution="normal", random_state=sd)
-                Xq_tr = np.clip(qt.fit_transform(Xt), -5.0, 5.0)
-                Xq_ev = np.clip(qt.transform(Xe), -5.0, 5.0)
-                m = MLPRegressor(
-                    hidden_layer_sizes=(32, 16), alpha=2.0, early_stopping=True,
-                    n_iter_no_change=8, max_iter=100, batch_size=min(128, max(32, len(Xt) // 8)), random_state=sd,
-                ).fit(Xq_tr, y_tr)
-                preds_seed[si, ep] = m.predict(Xq_ev)
+            folds.append((Xt, y_tr, Xe, ep))
+    tasks = [(fi, si) for fi in range(len(folds)) for si in range(len(seeds))]
+    done = Parallel(n_jobs=n_jobs)(delayed(_fit_predict_mlp)(*folds[fi][:3], seeds[si]) for fi, si in tasks)
+    for (fi, si), pr in zip(tasks, done):
+        preds_seed[si, folds[fi][3]] = pr
 
     ev_s = df["symbol"].to_numpy()[ev_idx]
     ev_d = dys[ev_idx]
@@ -487,7 +503,7 @@ def _build_fx2_mlp_sw(end_date: datetime.date, dates_grid: np.ndarray) -> dict:
     r_cols = {
         "fut_0x": (df["r_long_noswap_H2d"].to_numpy()[ev_idx], df["r_short_noswap_H2d"].to_numpy()[ev_idx]),
         "cfd_mkp": (df["r_long_noswap_H2d"].to_numpy()[ev_idx] - mkp_cost_R[ev_idx], df["r_short_noswap_H2d"].to_numpy()[ev_idx] - mkp_cost_R[ev_idx]),
-        "cfd_real": (df["r_long_cfd_H2d"].to_numpy()[ev_idx], df["r_short_cfd_H2d"].to_numpy()[ev_idx]),
+        "cfd_real": (df["r_long_noswap_H2d"].to_numpy()[ev_idx] - sw_l[ev_idx], df["r_short_noswap_H2d"].to_numpy()[ev_idx] - sw_s[ev_idx]),
     }
     d_strs = [d.isoformat() for d in dates_grid]
     d_idx = {x: i for i, x in enumerate(d_strs)}
@@ -523,9 +539,9 @@ def _build_fx2_mlp_sw(end_date: datetime.date, dates_grid: np.ndarray) -> dict:
     ens_raw = np.nanmean(preds_seed, axis=0)
     ens_daily, n_tr = _eval_scores(ens_raw)
     # 3-seed subsets for dispersion reporting
-    combos3 = list(itertools.combinations(range(len(SEEDS_MLP)), 3))
+    combos3 = list(itertools.combinations(range(min(len(seeds), 5)), 3))
     c3_daily = [_eval_scores(np.nanmean(preds_seed[list(cb)], axis=0))[0] for cb in combos3]
-    return {"daily": ens_daily, "c3_daily": c3_daily, "n_trades": n_tr, "combos3": combos3}
+    return {"daily": ens_daily, "c3_daily": c3_daily, "n_trades": n_tr, "combos3": combos3, "preds_seed": preds_seed, "eval": _eval_scores}
 
 
 # ── Sleeve 4: G1a_UJ_POST_1500_S (Zero-swap Real Ticks) ─────────────────────────

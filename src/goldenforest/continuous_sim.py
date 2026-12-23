@@ -27,7 +27,7 @@ import numpy as np
 import polars as pl
 
 from goldenforest.calendar import is_bad_day, ny_ms, skip_day
-from goldenforest.daily_panel import FX_G10, _swap_cost_frac
+from goldenforest.daily_panel import FX_G10, _comm_per_m, _swap_cost_frac, is_fx_pair
 from goldenforest.features import months_between
 from goldenforest.fill import rollovers
 from goldenforest.seal import exploration_end_ms, is_holdout_month
@@ -98,19 +98,16 @@ def _utc_ms(d: datetime.date) -> int:
     return int(datetime.datetime(d.year, d.month, d.day, tzinfo=datetime.timezone.utc).timestamp() * 1000)
 
 
-def _is_fx_6(symbol: str) -> bool:
-    return len(symbol) == 6 and symbol.isalpha() and symbol != "BTCUSD"
-
-
 def commission_1way(symbol: str) -> float:
     """One-way commission fraction of notional (Dukascopy >= $25k tier)."""
-    return (25.0 if _is_fx_6(symbol) else 37.5) / 1e6
+    return _comm_per_m(symbol) / 1e6
 
 
-def financing_rate_daily(symbol: str, side: int, y3m: float, regime: str) -> float:
+def financing_rate_daily(symbol: str, side: int, y3m: float, regime: str, r_foreign_pct: float = 0.0) -> float:
     """
     Daily financing cost fraction of |notional| per rollover night.
     Positive value = cost paid by position; negative = carry earned (only possible in `cfd_real` FX G10).
+    `r_foreign_pct` (goldenforest.rates.foreign_rate_pct) matters for EURUSD and USDJPY in `cfd_real`.
     """
     if side == 0 or regime == "fut_0x":
         return 0.0
@@ -119,7 +116,7 @@ def financing_rate_daily(symbol: str, side: int, y3m: float, regime: str) -> flo
     if regime == "cfd_mkp":
         if symbol == "BTCUSD":
             return 0.050 / 360.0
-        if _is_fx_6(symbol):
+        if is_fx_pair(symbol):
             return 0.015 / 360.0
         return 0.025 / 360.0
 
@@ -127,7 +124,7 @@ def financing_rate_daily(symbol: str, side: int, y3m: float, regime: str) -> flo
         if symbol == "BTCUSD":
             return 0.100 / 360.0
         if symbol in FX_G10_SET:
-            return float(_swap_cost_frac(symbol, 1 if side > 0 else -1, 1, float(y3m) if math.isfinite(float(y3m)) else 1.0, 1.0))
+            return float(_swap_cost_frac(symbol, 1 if side > 0 else -1, 1, float(y3m) if math.isfinite(float(y3m)) else 1.0, 1.0, r_foreign_pct))
         if symbol in FX_EM_CONSERVATIVE:
             return 0.025 / 360.0
         # EQ / ETF / CMD / BONDS: Long pays rf + 2.5%, Short pays max(0, 2.5% - rf) (never fake carry)
@@ -378,6 +375,7 @@ def simulate_continuous_asset(
     buffer_delta: float = 0.10,
     max_leverage: float = 4.0,
     band_mode: str = "to_edge",
+    r_foreign: np.ndarray | None = None,
 ) -> dict[str, np.ndarray | float]:
     """
     Simulate continuous daily target-position rebalancing with risk-unit no-trade buffer.
@@ -459,7 +457,7 @@ def simulate_continuous_asset(
             if wt != 0.0 and nt > 0.0:
                 sd = 1 if wt > 0.0 else -1
                 fin_mkp[t + 1] = abs(wt) * nt * financing_rate_daily(symbol, sd, ym0[t], "cfd_mkp")
-                fin_real[t + 1] = abs(wt) * nt * financing_rate_daily(symbol, sd, ym0[t], "cfd_real")
+                fin_real[t + 1] = abs(wt) * nt * financing_rate_daily(symbol, sd, ym0[t], "cfd_real", float(r_foreign[t]) if r_foreign is not None else 0.0)
 
     pnl_fut_0x = pnl_gross - trade_cost
     pnl_cfd_mkp = pnl_fut_0x - fin_mkp
@@ -495,6 +493,7 @@ def simulate_continuous_reference(
     buffer_delta: float = 0.10,
     max_leverage: float = 4.0,
     band_mode: str = "to_edge",
+    r_foreign: np.ndarray | None = None,
 ) -> dict[str, np.ndarray | float]:
     """Plain-Python scalar loop reference specification for unit-test parity verification."""
     n = len(signal_f)
@@ -567,7 +566,7 @@ def simulate_continuous_reference(
                 sd = 1 if w[t] > 0.0 else -1
                 ymt = float(y3m[t])
                 fin_mkp[t + 1] = abs(w[t]) * nt * financing_rate_daily(symbol, sd, ymt, "cfd_mkp")
-                fin_real[t + 1] = abs(w[t]) * nt * financing_rate_daily(symbol, sd, ymt, "cfd_real")
+                fin_real[t + 1] = abs(w[t]) * nt * financing_rate_daily(symbol, sd, ymt, "cfd_real", float(r_foreign[t]) if r_foreign is not None else 0.0)
 
     wa = np.array(w, dtype=np.float64)
     dwa = np.array(dw, dtype=np.float64)

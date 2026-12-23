@@ -22,6 +22,7 @@ from goldenforest.factors import load_fred_group12
 from goldenforest.features import months_between
 from goldenforest.features_1m import load_m1_ohlc
 from goldenforest.fill import Costs, Order, rollovers, simulate
+from goldenforest.rates import foreign_rate_pct
 from goldenforest.seal import exploration_end_ms, is_holdout_month
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -158,10 +159,13 @@ MACRO_TYPE_NAMES: tuple[str, ...] = ("fomc", "ecb", "ecb_presser", "nfp", "cpi",
 MACRO_TYPE_COLS: list[str] = [f"ev_is_{e}" for e in MACRO_TYPE_NAMES]
 
 
+def is_fx_pair(symbol: str) -> bool:
+    """Currency pairs only: metals (XAU, XAG) and crypto also have six letters but pay the index/metal rates."""
+    return len(symbol) == 6 and symbol.isalpha() and not symbol.startswith(("XAU", "XAG", "BTC", "ETH"))
+
+
 def _comm_per_m(symbol: str) -> float:
-    if symbol in FX_G10 or (len(symbol) == 6 and symbol.isalpha()):
-        return 25.0
-    return 37.5
+    return 25.0 if is_fx_pair(symbol) else 37.5
 
 
 def _market_kind(symbol: str) -> str:
@@ -689,19 +693,24 @@ def build_sequence_tensor(
     return X_seq, miss
 
 
-def _swap_cost_frac(symbol: str, side: int, n_nights: int, y3m_pct: float, swap_mult: float = 1.0) -> float:
-    """Conservative overnight CFD swap fraction of notional (positive = cost paid, negative = carry received)."""
+def _swap_cost_frac(symbol: str, side: int, n_nights: int, y3m_pct: float, swap_mult: float = 1.0, r_foreign_pct: float = 0.0) -> float:
+    """
+    Conservative overnight CFD swap fraction of notional (positive = cost paid, negative = carry received).
+    USD pairs earn or pay the rate differential less a 1.5%/yr markup. Pass `r_foreign_pct` (goldenforest.rates.foreign_rate_pct);
+    the 0.0 default is only right when the foreign rate is about zero.
+    """
     if n_nights <= 0 or swap_mult == 0.0:
         return 0.0
     rf = max(y3m_pct, 0.0) / 100.0
+    df = rf - r_foreign_pct / 100.0  # USD minus foreign
     if symbol in EQ_GLOBAL or symbol in DAILY_GROUPS["US_IDX"]:
         base = (n_nights * (rf + 0.025) / 360.0) if side > 0 else (n_nights * max(0.025 - rf, 0.0) / 360.0)
     elif symbol in CMD_5:
         base = n_nights * ((rf + 0.025) if side > 0 else 0.020) / 360.0
     elif symbol in ("EURUSD", "GBPUSD", "AUDUSD", "NZDUSD"):
-        base = (n_nights * (rf + 0.015) / 360.0) if side > 0 else (-n_nights * (rf - 0.015) / 360.0)
+        base = (n_nights * (df + 0.015) / 360.0) if side > 0 else (-n_nights * (df - 0.015) / 360.0)
     elif symbol in ("USDJPY", "USDCAD", "USDCHF"):
-        base = (-n_nights * (rf - 0.015) / 360.0) if side > 0 else (n_nights * (rf + 0.015) / 360.0)
+        base = (-n_nights * (df - 0.015) / 360.0) if side > 0 else (n_nights * (df + 0.015) / 360.0)
     elif symbol in ("EURJPY", "GBPJPY", "AUDJPY"):
         base = n_nights * 0.015 / 360.0
     else:
@@ -856,8 +865,9 @@ def attach_m1_bidask_labels(
                 gl = (x_bid - e_ask) / e_ask - comm_rt
                 gs = -(x_ask - e_bid) / e_bid - comm_rt
                 n_ng = rollovers(e_ms, x_ms)
-                sw1_l = _swap_cost_frac(sym, 1, n_ng, y3m, 1.0)
-                sw1_s = _swap_cost_frac(sym, -1, n_ng, y3m, 1.0)
+                rfx = foreign_rate_pct(sym, d0)
+                sw1_l = _swap_cost_frac(sym, 1, n_ng, y3m, 1.0, rfx)
+                sw1_s = _swap_cost_frac(sym, -1, n_ng, y3m, 1.0, rfx)
                 vals = {
                     "noswap": (gl / R, gs / R),
                     "cfd": ((gl - sw1_l) / R, (gs - sw1_s) / R),
@@ -1006,8 +1016,9 @@ def attach_multiday_real_tick_labels(
                     out_cols[f"no_data_{H}"][rid] = 1
                     continue
                 n_ng = rollovers(fl.entry_ms, fl.exit_ms)
-                sw_l = _swap_cost_frac(sym, 1, n_ng, y3m)
-                sw_s = _swap_cost_frac(sym, -1, n_ng, y3m)
+                rfx = foreign_rate_pct(sym, d0)
+                sw_l = _swap_cost_frac(sym, 1, n_ng, y3m, 1.0, rfx)
+                sw_s = _swap_cost_frac(sym, -1, n_ng, y3m, 1.0, rfx)
                 rl0, rs0 = fl.net / R, fs.net / R
                 rlc, rsc = (fl.net - sw_l) / R, (fs.net - sw_s) / R
                 out_cols[f"r_long_noswap_{H}"][rid] = rl0
