@@ -508,7 +508,8 @@ def _build_fx2_mlp_sw(end_date: datetime.date, dates_grid: np.ndarray, seeds: li
     d_strs = [d.isoformat() for d in dates_grid]
     d_idx = {x: i for i, x in enumerate(d_strs)}
 
-    def _eval_scores(raw_scores: np.ndarray) -> tuple[dict[str, np.ndarray], int]:
+    def _eval_scores(raw_scores: np.ndarray, size: np.ndarray | None = None) -> tuple[dict[str, np.ndarray], int]:
+        """`size`: multiplier of the position of every evaluated row (default 1 = one unit of sigma_1d risk)."""
         sc = raw_scores - sw_adj
         rk = _causal_roll_ranks(sc, ev_d, 120)
         out_d = {reg: np.zeros(len(dates_grid), dtype=np.float64) for reg in REGIMES}
@@ -531,7 +532,7 @@ def _build_fx2_mlp_sw(end_date: datetime.date, dates_grid: np.ndarray, seeds: li
                 busy[s] = int(ev_em[i])
                 if str(ev_d[i]) in d_idx:
                     # Constant /100 conversion from R-units to ~10%-vol scale (0 lookahead)
-                    out_d[reg][d_idx[str(ev_d[i])]] += float(ret) / 100.0
+                    out_d[reg][d_idx[str(ev_d[i])]] += float(ret) / 100.0 * (1.0 if size is None else float(size[i]))
                 if reg == "fut_0x":
                     n_tr += 1
         return out_d, n_tr
@@ -541,7 +542,8 @@ def _build_fx2_mlp_sw(end_date: datetime.date, dates_grid: np.ndarray, seeds: li
     # 3-seed subsets for dispersion reporting
     combos3 = list(itertools.combinations(range(min(len(seeds), 5)), 3))
     c3_daily = [_eval_scores(np.nanmean(preds_seed[list(cb)], axis=0))[0] for cb in combos3]
-    return {"daily": ens_daily, "c3_daily": c3_daily, "n_trades": n_tr, "combos3": combos3, "preds_seed": preds_seed, "eval": _eval_scores}
+    return {"daily": ens_daily, "c3_daily": c3_daily, "n_trades": n_tr, "combos3": combos3, "preds_seed": preds_seed, "eval": _eval_scores,
+            "rows": {"symbol": ev_s, "dec_ms": ev_dm, "sigma_1d": s1s[ev_idx]}}
 
 
 # ── Sleeve 4: G1a_UJ_POST_1500_S (Zero-swap Real Ticks) ─────────────────────────
