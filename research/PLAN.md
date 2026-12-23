@@ -335,5 +335,6 @@ trial không qua cổng không chạy baseline (chốt 2026-12-20):
 
 - Nơi giao dịch thật và chi phí của nó (spread, phí, swap). Ứng viên: Dukascopy, Darwinex Zero (đã mua gói futures MT5;
   quote ES/NQ/YM của gói chỉ đủ dày từ 2021–2025, dùng được để đo chi phí, không dùng để thăm dò).
-- Ghi liên tục tick MT5 và sentiment realtime (IG, OANDA) từ nay, vì các nguồn này không có lịch sử.
+- Ghi sentiment realtime (IG, OANDA), vì nguồn này không có lịch sử. (Tick và swap MT5: đã duyệt 2026-12-23, `scripts/record_mt5.py`; tick MT5
+  thực ra có lịch sử trên máy chủ, chỉ swap là không.)
 - Duyệt các nháp: lịch tin (mục 1), 5.1–5.4.

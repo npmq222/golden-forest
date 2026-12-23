@@ -11,6 +11,10 @@
 > **Mô hình sự kiện gộp (Dev 2011–2019): đóng**, xem [`explore_pooled_events_2011_2019.md`](research/notes/explore_pooled_events_2011_2019.md). Mọi thử nghiệm Dev mới dùng
 > `goldenforest.validate` (lịch giả, nhãn dịch, so cặp) và ghi một dòng vào `research/dev_ledger.jsonl` bằng `log_dev`.
 > **Chỉnh khối lượng theo biến động: không áp dụng** ([`explore_vol_sizing_2015_2019.md`](research/notes/explore_vol_sizing_2015_2019.md)); `goldenforest.volforecast` giữ cho chi phí và nhãn.
+> **Ghi MT5 (Darwinex Zero):** `scripts/record_mt5.py`, tác vụ Windows `golden_forest_mt5` chạy 05:30 mỗi ngày (giờ máy), chỉ đọc. Tick mã hoá bằng
+> `research/holdout_cert.pem` (`goldenforest.vault`), khoá riêng do Quang giữ ngoài repo; swap ghi rõ ở `data/mt5/terms.jsonl`. Xem `--status`.
+> Đã biết: máy chủ còn giữ tick cũ (thấy tới 2026-01) nên tải bù được; tài khoản chỉ có 38 futures (swap tắt) và 3 cặp FX chỉ xem giá, không giao dịch được;
+> không có USDJPY, XAUUSD, CFD Dow, BTC. Đây là tài khoản thật đang bật Algo Trading: không gọi hàm đặt lệnh nào.
 
 Bàn giao cho agent tiếp theo. Đọc `research/PLAN.md` trước (nguồn sự thật cho quy trình), sau đó đọc file này và bản tổng hợp phiên đầy đủ + lộ trình tối ưu Sharpe OOS tại [`research/notes/session_handoff_2026-12-22.md`](file:///D:/Projects/golden-forest/golden-forest-extracted/research/notes/session_handoff_2026-12-22.md).
 
@@ -200,13 +204,13 @@ Bàn giao cho agent tiếp theo. Đọc `research/PLAN.md` trước (nguồn s�
 4. Holdout tháng 2026-12: tải mù sau khi hết tháng.
 5. ~~Đóng băng 5 trụ cột với trọng số EW?~~ — **Quang từ chối (2026-12-23): vẫn đang phát triển tự do.** Còn chờ: hướng thăm dò kế tiếp.
 6. (2026-12-23) Xác nhận hai chỗ lệch với PLAN: 4/5 trụ cột giữ lệnh qua rollover; "thăm dò tự do 2015–2024" so với PLAN 5.2.
-7. (2026-12-23) Mục 3 có hạn: holdout 2 bắt đầu 2027-01-01, muốn có tick MT5 và sentiment thì phải bật ghi trước ngày đó.
+7. (2026-12-23) Mục 3 có hạn: holdout 2 bắt đầu 2027-01-01, muốn có tick MT5 và sentiment thì phải bật ghi trước ngày đó. **Tick và swap MT5: Quang duyệt (2026-12-23), xem đầu file.** Sentiment: chưa hỏi.
 8. ~~Duyệt sửa lỗi swap/phí vàng/lệnh cuối năm và chấm lại FX2~~ — **đã duyệt và chạy xong (2026-12-23, `T00019`–`T00020`).**
 9. ~~Duyệt 2 trial tuần đáo hạn quyền chọn~~ — **Quang đồng ý hoãn (2026-12-23)**; mô hình gộp sau đó không ủng hộ nhánh này.
 
 ## Bản đồ repo
 
-- `scripts/`: `fetch_dukascopy.py` (tick), `fetch_dukascopy_m1.py` (nến phút), `fetch_daily.py` (số liệu ngày),
+- `scripts/`: `record_mt5.py` (tick và swap MT5 hằng ngày, mã hoá), `fetch_dukascopy.py` (tick), `fetch_dukascopy_m1.py` (nến phút), `fetch_daily.py` (số liệu ngày),
   `build_m1_from_ticks.py`, `build_dxy.py`, `build_events.py` + `check_events.py` (lịch tin), `check_data.py` +
   `build_bad_days.py` (chất lượng), `describe_events.py` (mô tả 2015–2019), `commit_hash.py` (dấu thời gian OTS).
 - `src/goldenforest/`: `seal`, `calendar` (XNYS, skip_day, is_bad_day), `ticks`, `fill`, `backtest`, `events`,
