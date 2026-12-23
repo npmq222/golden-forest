@@ -75,3 +75,11 @@ def test_causal_check(panel):
     L.check_causal(P, good)
     with pytest.raises(AssertionError):
         L.check_causal(P, bad)
+
+
+def test_confirmation_verdicts():
+    import confirm_features_2017_2019 as C
+    y = {2017: 0.1, 2018: 0.1, 2019: -0.1}
+    r = C.verdicts([{"ic": 0.1, "p": 0.004, "years": y}, {"ic": 0.05, "p": 0.09, "years": y}, {"ic": 0.05, "p": 0.09, "years": {2017: 0.2, 2018: -0.1, 2019: -0.1}},
+                    {"ic": -0.1, "p": 0.99, "years": y}, {"n": 3}])
+    assert [x["pass"] for x in r] == [True, True, False, False, False] and [x["strong"] for x in r] == [True, True, False, False, False]
