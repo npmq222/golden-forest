@@ -168,8 +168,8 @@ khoảng này cũng lấy từ bootstrap theo tuần và chưa so với nhãn d�
 
 1. **[Xong: FX2 +0,78, carry +1,09, thôi gọi là nhánh ML]** **Sửa lỗi rồi chấm lại FX2 đúng một lần** (trial loại `fixes:`). Swap có lãi suất EUR và JPY, phí vàng, không vào lệnh kéo dài quá 6 đêm, dựng lại bảng. 20 seed,
    giữ `k = 0,5`, kèm luật carry cùng swap. Dừng: nếu FX2 không thắng carry (khoảng 90% của chênh lệch trên 0) thì không gọi là nhánh ML nữa. **Đọc 2020–2024, cần Quang duyệt.**
-2. **Bộ kiểm định dùng chung:** 20 seed, nhãn dịch, tín hiệu giả, so sánh cặp, sổ ghi Dev.
-3. **Mô hình sự kiện gộp:** loại sự kiện × nhóm tài sản, 2011–2019, co về trung bình nhóm, bỏ từng loại sự kiện ra để kiểm. Dừng: nếu tương quan dự báo thấp hơn mốc 95%
+2. **[Xong: `goldenforest.validate`, sổ `research/dev_ledger.jsonl`]** **Bộ kiểm định dùng chung:** 20 seed, nhãn dịch, tín hiệu giả, so sánh cặp, sổ ghi Dev.
+3. **[Xong, đóng: không hơn lịch giả, [báo cáo](explore_pooled_events_2011_2019.md)]** **Mô hình sự kiện gộp:** loại sự kiện × nhóm tài sản, 2011–2019, co về trung bình nhóm, bỏ từng loại sự kiện ra để kiểm. Dừng: nếu tương quan dự báo thấp hơn mốc 95%
    của ngày sự kiện giả.
 4. **Biến động HAR + một đơn vị rủi ro cho mọi nhánh.** Dừng: nếu Sharpe gộp tăng dưới 0,05 thì chỉ giữ cho chi phí và nhãn.
 5. **Lọc theo spread/biến động rẻ nhất**, một ngưỡng cố định. Dừng: nếu không hơn phân vị 90 của các tập con ngẫu nhiên cùng số lệnh ở cả hai nửa Dev.

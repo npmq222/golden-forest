@@ -8,6 +8,8 @@
 > Nặng nhất: swap bỏ qua lãi suất EUR (thổi lãi FX2 OOS), vàng bị tính phí như FX, `blkP` của script INT1 vô nghĩa. **Bốn lỗi này đã sửa.**
 > **Số mới nhất (2026-12-23, `T00019`–`T00020`):** [`fixes_rescore_2026-12-23.md`](research/notes/fixes_rescore_2026-12-23.md) — 5 nhánh OOS `cfd_real` InvVol `+1,829`, EW `+1,673`,
 > thay cho `+1,944`/`+1,748`. FX2 `+0,78` thua luật carry không ML `+1,09`: **không gọi FX2 là nhánh ML nữa**.
+> **Mô hình sự kiện gộp (Dev 2011–2019): đóng**, xem [`explore_pooled_events_2011_2019.md`](research/notes/explore_pooled_events_2011_2019.md). Mọi thử nghiệm Dev mới dùng
+> `goldenforest.validate` (lịch giả, nhãn dịch, so cặp) và ghi một dòng vào `research/dev_ledger.jsonl` bằng `log_dev`.
 
 Bàn giao cho agent tiếp theo. Đọc `research/PLAN.md` trước (nguồn sự thật cho quy trình), sau đó đọc file này và bản tổng hợp phiên đầy đủ + lộ trình tối ưu Sharpe OOS tại [`research/notes/session_handoff_2026-12-22.md`](file:///D:/Projects/golden-forest/golden-forest-extracted/research/notes/session_handoff_2026-12-22.md).
 
@@ -199,7 +201,7 @@ Bàn giao cho agent tiếp theo. Đọc `research/PLAN.md` trước (nguồn s�
 6. (2026-12-23) Xác nhận hai chỗ lệch với PLAN: 4/5 trụ cột giữ lệnh qua rollover; "thăm dò tự do 2015–2024" so với PLAN 5.2.
 7. (2026-12-23) Mục 3 có hạn: holdout 2 bắt đầu 2027-01-01, muốn có tick MT5 và sentiment thì phải bật ghi trước ngày đó.
 8. ~~Duyệt sửa lỗi swap/phí vàng/lệnh cuối năm và chấm lại FX2~~ — **đã duyệt và chạy xong (2026-12-23, `T00019`–`T00020`).**
-9. (2026-12-23) Duyệt 2 trial tuần đáo hạn quyền chọn (EW 3 chỉ số, riêng và ghép 5 nhánh).
+9. ~~Duyệt 2 trial tuần đáo hạn quyền chọn~~ — **Quang đồng ý hoãn (2026-12-23)**; mô hình gộp sau đó không ủng hộ nhánh này.
 
 ## Bản đồ repo
 
