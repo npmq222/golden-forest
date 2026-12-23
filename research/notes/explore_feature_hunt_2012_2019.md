@@ -6,7 +6,7 @@ Năm agent chỉ được giao dữ liệu đến 2016; code, báo cáo và sổ
 ## Kết luận
 
 1. **Chưa có phương pháp nào đủ để giao dịch hay thêm vào danh mục.** 22 ứng viên, 4 đạt trên 2017–2019; riêng may mắn cho khoảng 2.
-2. **Trong ngày: có tín hiệu thật nhưng nhỏ hơn phí.** Nửa giờ vừa qua đảo chiều nhẹ ở FX (đúng dấu cả 8 năm), lãi gộp 0,2 điểm cơ bản, phí khoảng 1,3.
+2. **Trong ngày: có tín hiệu thật nhưng nhỏ hơn phí.** Nửa giờ vừa qua đảo chiều nhẹ ở FX (dương ở cả ba năm 2017–2019 và 2012–2015; năm 2016 gần 0), lãi gộp 0,2 điểm cơ bản, phí khoảng 1,3.
 3. Lệnh "thứ Ba đảo chiều" của chỉ số là ứng viên giao dịch được duy nhất: +13 điểm cơ bản mỗi lệnh sau phí, nhưng bỏ ba ngày tốt nhất thì Sharpe từ 0,73 còn 0,16.
 
 ## Kiểm trên 2017–2019
