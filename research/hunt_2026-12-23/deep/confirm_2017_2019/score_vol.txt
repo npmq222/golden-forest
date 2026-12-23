@@ -1,0 +1,11 @@
+reference hars
+{'task': 'vol', 'model': 'hars', 'r2': 0.5998, 'seed_r2': [0.5998], 'corr': 0.775, 'years': {2017: 0.598, 2018: 0.626, 2019: 0.579}}
+{'task': 'vol', 'model': 'mlp', 'r2': 0.6178, 'seed_r2': [0.6154, 0.6154], 'corr': 0.7864, 'years': {2017: 0.603, 2018: 0.651, 2019: 0.603}, 'mse_gain_vs_first': 0.0449, 't_weekly': 4.37, 'weeks_better': 0.68}
+{'task': 'vol', 'model': 'gru', 'r2': 0.6185, 'seed_r2': [0.6177, 0.6131], 'corr': 0.787, 'years': {2017: 0.602, 2018: 0.651, 2019: 0.606}, 'mse_gain_vs_first': 0.0467, 't_weekly': 4.67, 'weeks_better': 0.68}
+{'task': 'vol', 'model': 'lgbm', 'r2': 0.6206, 'seed_r2': [0.6193, 0.6203], 'corr': 0.7879, 'years': {2017: 0.607, 2018: 0.653, 2019: 0.605}, 'mse_gain_vs_first': 0.0518, 't_weekly': 4.86, 'weeks_better': 0.67}
+{'task': 'vol', 'model': 'gru+lgbm', 'r2': 0.6276, 'seed_r2': [], 'corr': 0.7928, 'years': {2017: 0.614, 2018: 0.66, 2019: 0.612}, 'mse_gain_vs_first': 0.0694, 't_weekly': 6.89, 'weeks_better': 0.71}
+reference lgbm
+{'task': 'vol', 'model': 'lgbm', 'r2': 0.6206, 'seed_r2': [0.6193, 0.6203], 'corr': 0.7879, 'years': {2017: 0.607, 2018: 0.653, 2019: 0.605}}
+{'task': 'vol', 'model': 'mlp', 'r2': 0.6178, 'seed_r2': [0.6154, 0.6154], 'corr': 0.7864, 'years': {2017: 0.603, 2018: 0.651, 2019: 0.603}, 'mse_gain_vs_first': -0.0073, 't_weekly': -1.49, 'weeks_better': 0.47}
+{'task': 'vol', 'model': 'gru', 'r2': 0.6185, 'seed_r2': [0.6177, 0.6131], 'corr': 0.787, 'years': {2017: 0.602, 2018: 0.651, 2019: 0.606}, 'mse_gain_vs_first': -0.0054, 't_weekly': -1.01, 'weeks_better': 0.48}
+{'task': 'vol', 'model': 'gru+lgbm', 'r2': 0.6276, 'seed_r2': [], 'corr': 0.7928, 'years': {2017: 0.614, 2018: 0.66, 2019: 0.612}, 'mse_gain_vs_first': 0.0186, 't_weekly': 6.24, 'weeks_better': 0.69}

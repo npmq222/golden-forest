@@ -135,6 +135,8 @@ khoảng này cũng lấy từ bootstrap theo tuần và chưa so với nhãn d�
 | Ràng buộc đơn điệu, EBM | Thử | Cho độ lớn và chi phí |
 | Tinh chỉnh MLP, GBDT, CatBoost cho hướng | Đóng | 30 cấu hình MLP không khác nhau [S]; LightGBM không thắng RankIC [S] |
 | GRU, TCN, transformer trên nến ngày | Đóng | Quá ít dòng |
+| GRU, TCN, transformer trên nến 15 phút | Đóng cho hướng giá | ic không hơn ridge, transformer âm trên 2017–2019; biến động thì LightGBM ngang GRU ([báo cáo](explore_deep_models_2012_2019.md)) [K] |
+| RL (DQN, PPO, FQI, tối ưu thẳng lãi) | Đóng cho hướng giá | Không hơn mô hình thường ([báo cáo](explore_rl_2012_2016.md)); chỉ thử lại khâu vào, ra lệnh khi đã có nhánh lãi [K] |
 | Trộn chuyên gia, học trực tuyến, stacking, Optuna | Thấp | Cần nhiều năm mới phân biệt được |
 | Loss Sharpe khả vi, loss đuôi, loss hạng | Thấp | Chỉ 2 mã, dễ thuộc lòng Dev |
 

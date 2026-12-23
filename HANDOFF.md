@@ -12,6 +12,10 @@
 > `goldenforest.validate` (lịch giả, nhãn dịch, so cặp) và ghi một dòng vào `research/dev_ledger.jsonl` bằng `log_dev`.
 > **Chỉnh khối lượng theo biến động: không áp dụng** ([`explore_vol_sizing_2015_2019.md`](research/notes/explore_vol_sizing_2015_2019.md)); `goldenforest.volforecast` giữ cho chi phí và nhãn.
 > **Bán phần bù biến động bằng VIX futures: đóng** ([`explore_vix_premium_2007_2019.md`](research/notes/explore_vix_premium_2007_2019.md)): `+0,47`, trừ phần theo S&P còn âm.
+> **Quang không đánh BTC (2026-12-23):** chỉ tìm FX, vàng, chỉ số, trong ngày đến một tuần. Danh mục 2017–2019 bỏ BTC: InvVol `+2,17`, EW `+2,03` (có BTC `+2,50`/`+2,41`).
+> **Săn phương pháp ([báo cáo](research/notes/explore_feature_hunt_2012_2019.md)):** 256 lượt thử trên 2012–2016, 22 ứng viên, 4 đạt trên 2017–2019 (may mắn cho khoảng 2), chưa cái nào đáng giao dịch.
+> Ý tưởng mới chấm bằng `goldenforest.feature_lab`; giữ làm feature: `efficiency_switch_4h`, `turnaround_tuesday`, `yield10_20d_equity` (1 ngày).
+> **RL và mạng chuỗi: đóng cho hướng giá** ([RL](research/notes/explore_rl_2012_2016.md), [transformer, TCN, GRU](research/notes/explore_deep_models_2012_2019.md)). Biến động 4 giờ: LightGBM là đủ.
 > **MT5 Darwinex Zero: không cần ghi live** (Quang quyết 2026-12-23, bộ ghi đã gỡ; code ở commit `17719b4`): máy chủ còn giữ tick cũ, thấy tới 2026-01. Tài khoản chỉ có 38 futures
 > (swap tắt) và 3 cặp FX chỉ xem giá; không có USDJPY, XAUUSD, CFD Dow, BTC.
 
