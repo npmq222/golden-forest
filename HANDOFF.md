@@ -1,8 +1,9 @@
 # HANDOFF (2026-12-23)
 
 > **Đọc trước:** [`research/notes/review_2026-12-23.md`](research/notes/review_2026-12-23.md) — review các commit 20–22/12 và lộ trình
-> Tầng 1/2/3. Số liệu tái lập đúng, nhưng Sharpe `+1,94` của 5 trụ cột là số sau chọn lọc (kỳ vọng thực tế khoảng `+1,2`), và
-> khuyến nghị **không** chạy `T00019`–`T00022` để vượt cổng. Đang chờ Quang quyết (mục "Đang chờ Quang").
+> Tầng 1/2/3. Số liệu tái lập đúng, nhưng Sharpe `+1,94` của 5 trụ cột là số sau chọn lọc (ước lượng thô sau khi trừ chọn lọc: `+1,2`).
+> **Quang quyết (2026-12-23): không đóng băng, dự án vẫn ở giai đoạn phát triển tự do.** Không đề xuất đóng băng hay mở holdout
+> sớm; tiếp tục thăm dò, ghi đủ trial.
 
 Bàn giao cho agent tiếp theo. Đọc `research/PLAN.md` trước (nguồn sự thật cho quy trình), sau đó đọc file này và bản tổng hợp phiên đầy đủ + lộ trình tối ưu Sharpe OOS tại [`research/notes/session_handoff_2026-12-22.md`](file:///D:/Projects/golden-forest/golden-forest-extracted/research/notes/session_handoff_2026-12-22.md).
 
@@ -182,7 +183,7 @@ Bàn giao cho agent tiếp theo. Đọc `research/PLAN.md` trước (nguồn s�
 3. PLAN mục 7: nơi giao dịch thật (Dukascopy hay Darwinex Zero); có ghi tick MT5 và sentiment realtime liên tục
    không (cần VPS; nên bắt đầu sớm nếu muốn có cho holdout 2 từ 2027).
 4. Holdout tháng 2026-12: tải mù sau khi hết tháng.
-5. (2026-12-23) Bỏ đợt `T00019`–`T00022` và đóng băng 5 trụ cột với trọng số EW? Sau đó mới tới điều kiện mở holdout.
+5. ~~Đóng băng 5 trụ cột với trọng số EW?~~ — **Quang từ chối (2026-12-23): vẫn đang phát triển tự do.** Còn chờ: hướng thăm dò kế tiếp.
 6. (2026-12-23) Xác nhận hai chỗ lệch với PLAN: 4/5 trụ cột giữ lệnh qua rollover; "thăm dò tự do 2015–2024" so với PLAN 5.2.
 7. (2026-12-23) Mục 3 có hạn: holdout 2 bắt đầu 2027-01-01, muốn có tick MT5 và sentiment thì phải bật ghi trước ngày đó.
 
