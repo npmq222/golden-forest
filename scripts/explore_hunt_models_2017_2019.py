@@ -12,7 +12,7 @@ day against 20-day realised variance, VIX against its 20-day mean, clock and wee
     1 d, 5 d  15:55 New York every day, US indices and DAX        + turnaround_tuesday, yield10_20d_equity
 A set stays in the model if the ic rises with both models and the 90% interval of the rise (week blocks) is above zero for at least one of them.
 
-Sleeve: turnaround_tuesday, notional = value / sig (value capped at 2), equal weight for each index, net of spread and financing, zero on other days.
+Sleeve: turnaround_tuesday, notional = value x 10% a year / sig (value capped at 2), equal weight for each index, net of spread and financing, zero on other days.
 Kept as a candidate if adding it to the four sleeves without BTC raises the mean of the InvVol and EW Sharpe by at least 0.05.
 These are the years on which the features were confirmed, so gains here are not independent evidence.
 """
@@ -111,7 +111,7 @@ def models(P: L.Panel) -> None:
         k = (P.date[i] >= np.datetime64("2012-01-01")) & np.isfinite(extra).all(1)
         i, s, extra = i[k], s[k], extra[k]
         if len(i) > 200_000:  # keep every second decision time
-            k = (P.slot[i] // 6) % 2 == 0
+            k = (P.slot[i] // 12) % 2 == 0
             i, s, extra = i[k], s[k], extra[k]
         z = L.outcomes(P, i, s, h)["z"]
         X = base(P, i, s)
@@ -152,7 +152,7 @@ def sleeve(P: L.Panel) -> None:
     i, s, v = i[k], s[k], np.minimum(v[k], 2.0)
     j, _ = L.exit_rows(P, i, h)
     o = L.outcomes(P, i, s, h)
-    r = o["up"] / 1e4 * v / np.asarray(P.sig[i, s], float)
+    r = o["up"] / 1e4 * v * 0.10 / np.sqrt(252) / np.asarray(P.sig[i, s], float)  # same risk unit as the other sleeves
     ok = np.isfinite(r)
     z = np.load(ROOT / "data/derived/fixes_5sleeves_2017_2019.npz", allow_pickle=True)
     g = np.array([np.datetime64(str(d)[:10]) for d in z["dates"]])
