@@ -11,6 +11,7 @@
 > **Mô hình sự kiện gộp (Dev 2011–2019): đóng**, xem [`explore_pooled_events_2011_2019.md`](research/notes/explore_pooled_events_2011_2019.md). Mọi thử nghiệm Dev mới dùng
 > `goldenforest.validate` (lịch giả, nhãn dịch, so cặp) và ghi một dòng vào `research/dev_ledger.jsonl` bằng `log_dev`.
 > **Chỉnh khối lượng theo biến động: không áp dụng** ([`explore_vol_sizing_2015_2019.md`](research/notes/explore_vol_sizing_2015_2019.md)); `goldenforest.volforecast` giữ cho chi phí và nhãn.
+> **Bán phần bù biến động bằng VIX futures: đóng** ([`explore_vix_premium_2007_2019.md`](research/notes/explore_vix_premium_2007_2019.md)): `+0,47`, trừ phần theo S&P còn âm.
 > **MT5 Darwinex Zero: không cần ghi live** (Quang quyết 2026-12-23, bộ ghi đã gỡ; code ở commit `17719b4`): máy chủ còn giữ tick cũ, thấy tới 2026-01. Tài khoản chỉ có 38 futures
 > (swap tắt) và 3 cặp FX chỉ xem giá; không có USDJPY, XAUUSD, CFD Dow, BTC.
 

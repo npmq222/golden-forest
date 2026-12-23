@@ -173,7 +173,7 @@ khoảng này cũng lấy từ bootstrap theo tuần và chưa so với nhãn d�
    của ngày sự kiện giả.
 4. **[Xong, không áp dụng: Sharpe gộp giảm 0,23, [báo cáo](explore_vol_sizing_2015_2019.md)]** **Biến động HAR + một đơn vị rủi ro cho mọi nhánh.** Dừng: nếu Sharpe gộp tăng dưới 0,05 thì chỉ giữ cho chi phí và nhãn.
 5. **Lọc theo spread/biến động rẻ nhất**, một ngưỡng cố định. Dừng: nếu không hơn phân vị 90 của các tập con ngẫu nhiên cùng số lệnh ở cả hai nửa Dev.
-6. **Một lần chạy mô hình tuyến tính ràng buộc dấu trên 20+ tài sản.** Dừng: nếu không thắng cách cộng dấu đều trong 4/5 năm thì đóng ML đoán hướng ngày.
+6. **[Đề xuất bỏ, 2026-12-23: xu hướng, xếp hạng chéo và ML chậm trên cùng 49 mã đã âm]** **Một lần chạy mô hình tuyến tính ràng buộc dấu trên 20+ tài sản.** Dừng: nếu không thắng cách cộng dấu đều trong 4/5 năm thì đóng ML đoán hướng ngày.
 
 ## 6. Giới hạn
 
