@@ -119,12 +119,12 @@ def _ic(v: np.ndarray, z: np.ndarray) -> float:
     return float(v @ z / d) if d > 0 else float("nan")
 
 
-def evaluate(P: Panel, i, s, v, h: int | str, first: str, last: str, min_shift: int = 6) -> dict:
+def evaluate(P: Panel, i, s, v, h: int | str, first: str, last: str, min_shift: int = 6, min_n: int = 30) -> dict:
     i, s, v = np.asarray(i, np.int64), np.asarray(s, np.int64), np.asarray(v, float)
     d = P.date[i]
     k = np.isfinite(v) & (v != 0) & (d >= np.datetime64(first)) & (d <= np.datetime64(last))
     i, s, v, d = i[k], s[k], v[k], d[k]
-    if len(i) < 30:
+    if len(i) < min_n:
         return {"n": int(len(i))}
     v = np.clip(v / np.sqrt(np.mean(v**2)), -4, 4)
     o = outcomes(P, i, s, h)

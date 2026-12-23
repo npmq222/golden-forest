@@ -31,6 +31,7 @@ from goldenforest import feature_lab as L  # noqa: E402
 
 FIRST, LAST = "2017-01-01", "2019-12-31"
 ALPHA, FDR = 0.10, 0.20
+DAILY = ROOT / "data" / "derived" / "feature_lab" / "daily"  # daily series and events.csv up to 2019, laid out as in the blind panel
 
 
 def verdicts(rows: list[dict]) -> list[dict]:
@@ -40,7 +41,7 @@ def verdicts(rows: list[dict]) -> list[dict]:
     cut = p[o][np.flatnonzero(ok)[-1]] if ok.any() else -1.0
     for r in rows:
         r["pass"] = bool(r.get("ic", 0) > 0 and r.get("p", 1) < ALPHA and sum(v > 0 for v in r.get("years", {}).values()) >= 2)
-        r["strong"] = r["pass"] and r["p"] <= cut
+        r["strong"] = bool(r["pass"] and r["p"] <= cut)
     return rows
 
 
@@ -65,15 +66,15 @@ def hunter(hunt: Path, n: str) -> list[dict]:
     spec = importlib.util.spec_from_file_location(f"hunt_{n}", hunt / n / "features.py")
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
-    full, blind = m.build(P, ROOT / "data" / "daily"), m.build(B, hunt / "panel_2016" / "daily")
+    full, blind = m.build(P, DAILY), m.build(B, hunt / "panel_2016" / "daily")
     assert len(full) <= 5, f"{n}: {len(full)} finalists"
-    L.check_causal(P, lambda Q: m.build(Q, ROOT / "data" / "daily"), cuts=(0.55, 0.85))
+    L.check_causal(P, lambda Q: m.build(Q, DAILY), cuts=(0.55, 0.85))
     rows = []
     for k, (i, s, v, h) in full.items():
         i2, s2, v2, _ = blind[k]
         a = {(int(x), int(y)): z for x, y, z in zip(i, s, v)}
         d = [abs(a.get((int(x), int(y)), np.inf) - z) < 1e-6 + 1e-6 * abs(z) for x, y, z in zip(i2, s2, v2) if np.isfinite(z)]
-        r = {"hunter": n, "name": k, "h": h, "same_as_blind": round(float(np.mean(d)), 4)} | L.evaluate(P, i, s, v, h, FIRST, LAST)
+        r = {"hunter": n, "name": k, "h": h, "same_as_blind": round(float(np.mean(d)), 4)} | L.evaluate(P, i, s, v, h, FIRST, LAST, min_n=20)  # 24 FOMC meetings; first run used 30 and left one finalist unscored
         t = daily_t_p(P, i, s, v, h)
         rows.append(r if t is None else r | {"p": t, "p_kind": "daily t"})
     return rows
