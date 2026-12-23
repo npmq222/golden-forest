@@ -4,6 +4,8 @@
 > Tầng 1/2/3. Số liệu tái lập đúng, nhưng Sharpe `+1,94` của 5 trụ cột là số sau chọn lọc (ước lượng thô sau khi trừ chọn lọc: `+1,2`).
 > **Quang quyết (2026-12-23): không đóng băng, dự án vẫn ở giai đoạn phát triển tự do.** Không đề xuất đóng băng hay mở holdout
 > sớm; tiếp tục thăm dò, ghi đủ trial.
+> **Lộ trình ML:** [`research/notes/ml_roadmap_2026-12-23.md`](research/notes/ml_roadmap_2026-12-23.md) — mọi hướng ML theo từng công đoạn, xếp hạng, và **11 lỗi cần sửa**.
+> Nặng nhất: swap bỏ qua lãi suất EUR (thổi lãi FX2 OOS), vàng bị tính phí như FX, `blkP` của script INT1 vô nghĩa. **Chưa sửa code.**
 
 Bàn giao cho agent tiếp theo. Đọc `research/PLAN.md` trước (nguồn sự thật cho quy trình), sau đó đọc file này và bản tổng hợp phiên đầy đủ + lộ trình tối ưu Sharpe OOS tại [`research/notes/session_handoff_2026-12-22.md`](file:///D:/Projects/golden-forest/golden-forest-extracted/research/notes/session_handoff_2026-12-22.md).
 
@@ -165,6 +167,8 @@ Bàn giao cho agent tiếp theo. Đọc `research/PLAN.md` trước (nguồn s�
      lịch mới `research/calendar/treasury_auctions.csv`. Đấu giá 30 năm trên TLT đúng dấu 4/4 cửa sổ nhưng `n=35`, 2011–2016 không xác nhận: theo dõi.
      Tuần đáo hạn, mua chỉ số Mỹ: S&P `+0,59`, Nasdaq `+0,62`, Dow `+0,57`; S&P và Dow lặp lại ở 2011–2014; không trùng FOMC. Ứng viên yếu,
      chờ Quang duyệt chấm OOS (EW 3 chỉ số).
+   - **Xong bản đồ ML (2026-12-23, 6 subagent, Dev tới 2019, không ghi trial):** MLP của FX2 chưa vượt nhãn dịch thời gian (p `0,12–0,22`); nhãn nhiều kỳ hạn
+     không lặp lại ở 8 cặp G10, đóng; IC mô hình sự kiện không phải do chi phí nhưng chỉ `+0,02..+0,03`. MLP cần ít nhất 20 seed. Hướng kế tiếp: mô hình sự kiện gộp.
 6–7. Chưa đến.
 
 ## Quyết định đã chốt (chi tiết trong PLAN)
@@ -192,6 +196,8 @@ Bàn giao cho agent tiếp theo. Đọc `research/PLAN.md` trước (nguồn s�
 5. ~~Đóng băng 5 trụ cột với trọng số EW?~~ — **Quang từ chối (2026-12-23): vẫn đang phát triển tự do.** Còn chờ: hướng thăm dò kế tiếp.
 6. (2026-12-23) Xác nhận hai chỗ lệch với PLAN: 4/5 trụ cột giữ lệnh qua rollover; "thăm dò tự do 2015–2024" so với PLAN 5.2.
 7. (2026-12-23) Mục 3 có hạn: holdout 2 bắt đầu 2027-01-01, muốn có tick MT5 và sentiment thì phải bật ghi trước ngày đó.
+8. (2026-12-23) Duyệt sửa lỗi swap/phí vàng/lệnh cuối năm và chấm lại FX2 một lần trên 2020–2024 (trial `fixes:`), kèm tải lãi suất ECB (miễn phí).
+9. (2026-12-23) Duyệt 2 trial tuần đáo hạn quyền chọn (EW 3 chỉ số, riêng và ghép 5 nhánh).
 
 ## Bản đồ repo
 
