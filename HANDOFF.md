@@ -10,6 +10,7 @@
 > thay cho `+1,944`/`+1,748`. FX2 `+0,78` thua luật carry không ML `+1,09`: **không gọi FX2 là nhánh ML nữa**.
 > **Mô hình sự kiện gộp (Dev 2011–2019): đóng**, xem [`explore_pooled_events_2011_2019.md`](research/notes/explore_pooled_events_2011_2019.md). Mọi thử nghiệm Dev mới dùng
 > `goldenforest.validate` (lịch giả, nhãn dịch, so cặp) và ghi một dòng vào `research/dev_ledger.jsonl` bằng `log_dev`.
+> **Chỉnh khối lượng theo biến động: không áp dụng** ([`explore_vol_sizing_2015_2019.md`](research/notes/explore_vol_sizing_2015_2019.md)); `goldenforest.volforecast` giữ cho chi phí và nhãn.
 
 Bàn giao cho agent tiếp theo. Đọc `research/PLAN.md` trước (nguồn sự thật cho quy trình), sau đó đọc file này và bản tổng hợp phiên đầy đủ + lộ trình tối ưu Sharpe OOS tại [`research/notes/session_handoff_2026-12-22.md`](file:///D:/Projects/golden-forest/golden-forest-extracted/research/notes/session_handoff_2026-12-22.md).
 

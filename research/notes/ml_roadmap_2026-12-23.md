@@ -171,7 +171,7 @@ khoảng này cũng lấy từ bootstrap theo tuần và chưa so với nhãn d�
 2. **[Xong: `goldenforest.validate`, sổ `research/dev_ledger.jsonl`]** **Bộ kiểm định dùng chung:** 20 seed, nhãn dịch, tín hiệu giả, so sánh cặp, sổ ghi Dev.
 3. **[Xong, đóng: không hơn lịch giả, [báo cáo](explore_pooled_events_2011_2019.md)]** **Mô hình sự kiện gộp:** loại sự kiện × nhóm tài sản, 2011–2019, co về trung bình nhóm, bỏ từng loại sự kiện ra để kiểm. Dừng: nếu tương quan dự báo thấp hơn mốc 95%
    của ngày sự kiện giả.
-4. **Biến động HAR + một đơn vị rủi ro cho mọi nhánh.** Dừng: nếu Sharpe gộp tăng dưới 0,05 thì chỉ giữ cho chi phí và nhãn.
+4. **[Xong, không áp dụng: Sharpe gộp giảm 0,23, [báo cáo](explore_vol_sizing_2015_2019.md)]** **Biến động HAR + một đơn vị rủi ro cho mọi nhánh.** Dừng: nếu Sharpe gộp tăng dưới 0,05 thì chỉ giữ cho chi phí và nhãn.
 5. **Lọc theo spread/biến động rẻ nhất**, một ngưỡng cố định. Dừng: nếu không hơn phân vị 90 của các tập con ngẫu nhiên cùng số lệnh ở cả hai nửa Dev.
 6. **Một lần chạy mô hình tuyến tính ràng buộc dấu trên 20+ tài sản.** Dừng: nếu không thắng cách cộng dấu đều trong 4/5 năm thì đóng ML đoán hướng ngày.
 
