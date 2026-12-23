@@ -159,6 +159,8 @@ Bàn giao cho agent tiếp theo. Đọc `research/PLAN.md` trước (nguồn s�
        - `cfd_mkp`: `InvVol +1,963 (8Y +1,962)` | `EW +1,755 (8Y +1,903)`.
        - `cfd_real`: **`InvVol +1,944 (5/5+, nT3=+1,779, p=0,0005, 8Y +1,943)` | `EW +1,748 (4/5+, nT3=+1,564, p=0,0005, 8Y +1,898)`**.
      - Đã tổng hợp toàn bộ phiên + đề xuất tối ưu sáng tạo Tầng 1/2/3 tại [`research/notes/session_handoff_2026-12-22.md`](file:///D:/Projects/golden-forest/golden-forest-extracted/research/notes/session_handoff_2026-12-22.md). Chờ Quang chọn hướng triển khai tiếp theo (gói nâng cấp Tầng 1+2 lên `T00019–T00022`, thử thêm Tầng 3, hoặc tải `ETHUSD/LTCUSD`).
+   - **Xong lợi suất thực và COT cực đoan (2026-12-23, Dev `2015–2019`, 132 ô, `0` ML, `research/notes/explore_real_yield_cot_2015_2019.md`):**
+     ÂM, đóng cả hai. Tốt nhất vàng L=20 `+0,50` (`p_family` 0,56, không có cao nguyên); rổ COT 7 mã âm 11/12 ô; `p_family` ≥ 0,51 mọi ô.
 6–7. Chưa đến.
 
 ## Quyết định đã chốt (chi tiết trong PLAN)
