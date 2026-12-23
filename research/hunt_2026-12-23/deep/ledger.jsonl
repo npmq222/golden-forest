@@ -1,0 +1,115 @@
+{"name": "ridge", "h": 60, "n": 189307, "days": 780, "ic": 0.0129, "p": 0.0068, "null_mean": 0.0007, "null_sd": 0.0043, "years": {"2014": 0.005, "2015": 0.025, "2016": 0.017}, "gross": 0.24, "net": -1.53, "strong_gross": 0.37, "strong_net": -1.33}
+{"name": "ridge", "h": 240, "n": 152691, "days": 780, "ic": 0.0174, "p": 0.0272, "null_mean": 0.0006, "null_sd": 0.0084, "years": {"2014": 0.015, "2015": 0.023, "2016": 0.019}, "gross": 0.33, "net": -1.49, "strong_gross": 0.68, "strong_net": -1.08}
+{"name": "ridge", "h": "1d", "n": 188971, "days": 780, "ic": 0.0127, "p": 0.1837, "null_mean": -0.0022, "null_sd": 0.0128, "years": {"2014": 0.005, "2015": 0.001, "2016": 0.046}, "gross": 1.61, "net": -0.98, "strong_gross": 2.37, "strong_net": -0.26}
+{"name": "mlp", "h": 60, "n": 189307, "days": 780, "ic": 0.0115, "p": 0.0136, "null_mean": 0.0017, "null_sd": 0.0038, "years": {"2014": 0.003, "2015": 0.025, "2016": 0.008}, "gross": 0.17, "net": -1.6, "strong_gross": 0.24, "strong_net": -1.56}
+{"name": "mlp", "h": 240, "n": 152691, "days": 780, "ic": 0.0225, "p": 0.0136, "null_mean": 0.0041, "null_sd": 0.0078, "years": {"2014": 0.018, "2015": 0.021, "2016": 0.03}, "gross": 0.54, "net": -1.28, "strong_gross": 0.78, "strong_net": -1.07}
+{"name": "mlp", "h": "1d", "n": 188971, "days": 780, "ic": 0.0272, "p": 0.0272, "null_mean": 0.006, "null_sd": 0.0106, "years": {"2014": 0.018, "2015": 0.032, "2016": 0.034}, "gross": 1.28, "net": -1.3, "strong_gross": 1.93, "strong_net": -0.66}
+{"name": "gru", "h": 60, "n": 189307, "days": 780, "ic": 0.0123, "p": 0.0136, "null_mean": 0.0039, "null_sd": 0.0036, "years": {"2014": 0.004, "2015": 0.022, "2016": 0.013}, "gross": 0.09, "net": -1.67, "strong_gross": 0.28, "strong_net": -1.51}
+{"name": "gru", "h": 240, "n": 152691, "days": 780, "ic": 0.0173, "p": 0.1429, "null_mean": 0.0094, "null_sd": 0.0072, "years": {"2014": -0.007, "2015": 0.043, "2016": 0.024}, "gross": 0.12, "net": -1.7, "strong_gross": 0.59, "strong_net": -1.26}
+{"name": "gru", "h": "1d", "n": 188971, "days": 780, "ic": 0.0177, "p": 0.068, "null_mean": 0.0032, "null_sd": 0.0105, "years": {"2014": 0.001, "2015": 0.026, "2016": 0.025}, "gross": 0.89, "net": -1.7, "strong_gross": 1.31, "strong_net": -1.32}
+{"name": "tcn", "h": 60, "n": 189307, "days": 780, "ic": 0.0062, "p": 0.1837, "null_mean": 0.0031, "null_sd": 0.0034, "years": {"2014": 0.003, "2015": 0.016, "2016": -0.001}, "gross": 0.07, "net": -1.7, "strong_gross": 0.07, "strong_net": -1.71}
+{"name": "tcn", "h": 240, "n": 152691, "days": 780, "ic": 0.0076, "p": 0.4218, "null_mean": 0.0058, "null_sd": 0.007, "years": {"2014": -0.017, "2015": 0.032, "2016": 0.018}, "gross": 0.22, "net": -1.6, "strong_gross": 0.35, "strong_net": -1.5}
+{"name": "tcn", "h": "1d", "n": 188971, "days": 780, "ic": 0.009, "p": 0.1701, "null_mean": 0.0008, "null_sd": 0.0085, "years": {"2014": -0.018, "2015": 0.026, "2016": 0.025}, "gross": 0.73, "net": -1.86, "strong_gross": 0.9, "strong_net": -1.68}
+{"name": "tfm", "h": 60, "n": 189307, "days": 780, "ic": 0.0105, "p": 0.0272, "null_mean": 0.0038, "null_sd": 0.003, "years": {"2014": 0.003, "2015": 0.022, "2016": 0.005}, "gross": 0.06, "net": -1.71, "strong_gross": 0.16, "strong_net": -1.59}
+{"name": "tfm", "h": 240, "n": 152691, "days": 780, "ic": 0.0158, "p": 0.1088, "null_mean": 0.0075, "null_sd": 0.0064, "years": {"2014": 0.005, "2015": 0.03, "2016": 0.02}, "gross": 0.43, "net": -1.39, "strong_gross": 0.61, "strong_net": -1.23}
+{"name": "tfm", "h": "1d", "n": 188971, "days": 780, "ic": 0.0115, "p": 0.0952, "null_mean": -0.0012, "null_sd": 0.0092, "years": {"2014": -0.001, "2015": 0.01, "2016": 0.033}, "gross": 0.64, "net": -1.95, "strong_gross": 0.41, "strong_net": -2.18}
+{"name": "rev1h", "h": 60, "n": 189056, "days": 780, "ic": 0.0019, "p": 0.2449, "null_mean": -0.0008, "null_sd": 0.0048, "years": {"2014": 0.012, "2015": -0.005, "2016": -0.002}, "gross": -0.02, "net": -1.79, "strong_gross": 0.08, "strong_net": -1.64}
+{"name": "rev1h", "h": 240, "n": 152499, "days": 780, "ic": -0.0045, "p": 0.8027, "null_mean": -0.0003, "null_sd": 0.0054, "years": {"2014": -0.001, "2015": -0.01, "2016": -0.003}, "gross": 0.12, "net": -1.7, "strong_gross": 0.15, "strong_net": -1.6}
+{"name": "rev1h", "h": "1d", "n": 188729, "days": 780, "ic": -0.0047, "p": 0.7891, "null_mean": -0.0002, "null_sd": 0.0053, "years": {"2014": -0.001, "2015": -0.016, "2016": 0.003}, "gross": -0.43, "net": -3.02, "strong_gross": -0.54, "strong_net": -3.08}
+{"name": "mom1d", "h": 60, "n": 189273, "days": 780, "ic": 0.0033, "p": 0.2517, "null_mean": -0.0, "null_sd": 0.0051, "years": {"2014": -0.002, "2015": 0.021, "2016": -0.009}, "gross": 0.02, "net": -1.75, "strong_gross": -0.08, "strong_net": -1.85}
+{"name": "mom1d", "h": 240, "n": 152663, "days": 780, "ic": 0.0081, "p": 0.2517, "null_mean": -0.0001, "null_sd": 0.0106, "years": {"2014": -0.003, "2015": 0.044, "2016": -0.016}, "gross": 0.02, "net": -1.8, "strong_gross": -0.3, "strong_net": -2.12}
+{"name": "mom1d", "h": "1d", "n": 188937, "days": 780, "ic": 0.0038, "p": 0.4218, "null_mean": 0.0005, "null_sd": 0.0156, "years": {"2014": 0.009, "2015": 0.018, "2016": -0.015}, "gross": -1.64, "net": -4.23, "strong_gross": -2.43, "strong_net": -5.03}
+{"task": "lin:0.02", "model": "ridge", "recovery_seeds": [0.367], "recovery": 0.367, "recovery_avg_pred": 0.367}
+{"task": "lin:0.02", "model": "mlp", "recovery_seeds": [0.173, 0.039], "recovery": 0.106, "recovery_avg_pred": 0.136}
+{"task": "lin:0.02", "model": "gru", "recovery_seeds": [0.334, 0.106], "recovery": 0.22, "recovery_avg_pred": 0.282}
+{"task": "lin:0.02", "model": "tfm", "recovery_seeds": [0.081, 0.075], "recovery": 0.078, "recovery_avg_pred": 0.09}
+{"task": "lin:0.05", "model": "ridge", "recovery_seeds": [0.772], "recovery": 0.772, "recovery_avg_pred": 0.772}
+{"task": "lin:0.05", "model": "mlp", "recovery_seeds": [0.552, 0.584], "recovery": 0.568, "recovery_avg_pred": 0.616}
+{"task": "lin:0.05", "model": "gru", "recovery_seeds": [0.65, 0.506], "recovery": 0.578, "recovery_avg_pred": 0.682}
+{"task": "lin:0.05", "model": "tfm", "recovery_seeds": [0.264, 0.332], "recovery": 0.298, "recovery_avg_pred": 0.334}
+{"task": "lin:0.1", "model": "ridge", "recovery_seeds": [0.912], "recovery": 0.912, "recovery_avg_pred": 0.912}
+{"task": "lin:0.1", "model": "mlp", "recovery_seeds": [0.809, 0.817], "recovery": 0.813, "recovery_avg_pred": 0.844}
+{"task": "lin:0.1", "model": "gru", "recovery_seeds": [0.831, 0.781], "recovery": 0.806, "recovery_avg_pred": 0.861}
+{"task": "lin:0.1", "model": "tfm", "recovery_seeds": [0.685, 0.67], "recovery": 0.677, "recovery_avg_pred": 0.729}
+{"task": "nl:0.02", "model": "ridge", "recovery_seeds": [0.077], "recovery": 0.077, "recovery_avg_pred": 0.077}
+{"task": "nl:0.02", "model": "mlp", "recovery_seeds": [0.014, -0.041], "recovery": -0.014, "recovery_avg_pred": -0.011}
+{"task": "nl:0.02", "model": "gru", "recovery_seeds": [0.028, 0.013], "recovery": 0.021, "recovery_avg_pred": 0.026}
+{"task": "nl:0.02", "model": "tfm", "recovery_seeds": [0.017, 0.038], "recovery": 0.028, "recovery_avg_pred": 0.032}
+{"task": "nl:0.05", "model": "ridge", "recovery_seeds": [0.127], "recovery": 0.127, "recovery_avg_pred": 0.127}
+{"task": "nl:0.05", "model": "mlp", "recovery_seeds": [0.045, -0.003], "recovery": 0.021, "recovery_avg_pred": 0.028}
+{"task": "nl:0.05", "model": "gru", "recovery_seeds": [0.045, 0.042], "recovery": 0.043, "recovery_avg_pred": 0.057}
+{"task": "nl:0.05", "model": "tfm", "recovery_seeds": [0.034, 0.052], "recovery": 0.043, "recovery_avg_pred": 0.05}
+{"task": "nl:0.1", "model": "ridge", "recovery_seeds": [0.172], "recovery": 0.172, "recovery_avg_pred": 0.172}
+{"task": "nl:0.1", "model": "mlp", "recovery_seeds": [0.089, 0.061], "recovery": 0.075, "recovery_avg_pred": 0.086}
+{"task": "nl:0.1", "model": "gru", "recovery_seeds": [0.078, 0.098], "recovery": 0.088, "recovery_avg_pred": 0.113}
+{"task": "nl:0.1", "model": "tfm", "recovery_seeds": [0.065, 0.079], "recovery": 0.072, "recovery_avg_pred": 0.082}
+{"task": "nl:0.5", "model": "ridge", "recovery_seeds": [0.204], "recovery": 0.204, "recovery_avg_pred": 0.204}
+{"task": "nl:0.5", "model": "mlp", "recovery_seeds": [0.274, 0.237], "recovery": 0.256, "recovery_avg_pred": 0.265}
+{"task": "nl:0.5", "model": "gru", "recovery_seeds": [0.593, 0.622], "recovery": 0.607, "recovery_avg_pred": 0.622}
+{"task": "nl:0.5", "model": "tfm", "recovery_seeds": [0.479, 0.461], "recovery": 0.47, "recovery_avg_pred": 0.491}
+{"task": "lin:0.05", "model": "tcn", "recovery_seeds": [0.522], "recovery": 0.522, "recovery_avg_pred": 0.522}
+{"task": "lin:0.05", "model": "tfmp", "recovery_seeds": [0.31], "recovery": 0.31, "recovery_avg_pred": 0.31}
+{"task": "nl:0.05", "model": "tcn", "recovery_seeds": [0.041], "recovery": 0.041, "recovery_avg_pred": 0.041}
+{"task": "nl:0.05", "model": "tfmp", "recovery_seeds": [0.045], "recovery": 0.045, "recovery_avg_pred": 0.045}
+{"task": "nl:0.1", "model": "tcn", "recovery_seeds": [0.055], "recovery": 0.055, "recovery_avg_pred": 0.055}
+{"task": "nl:0.1", "model": "tfmp", "recovery_seeds": [0.075], "recovery": 0.075, "recovery_avg_pred": 0.075}
+{"task": "nl:0.5", "model": "tcn", "recovery_seeds": [0.605], "recovery": 0.605, "recovery_avg_pred": 0.605}
+{"task": "nl:0.5", "model": "tfmp", "recovery_seeds": [0.484], "recovery": 0.484, "recovery_avg_pred": 0.484}
+{"task": "vol", "model": "har", "r2": 0.534, "seed_r2": [0.534], "corr": 0.7324, "years": {"2014": 0.49, "2015": 0.52, "2016": 0.594}}
+{"task": "vol", "model": "ridge", "r2": 0.5444, "seed_r2": [0.5444], "corr": 0.7395, "years": {"2014": 0.502, "2015": 0.535, "2016": 0.598}, "mse_gain_vs_first": 0.0222, "t_weekly": 3.91, "weeks_better": 0.71}
+{"task": "vol", "model": "mlp", "r2": 0.5933, "seed_r2": [0.5912, 0.5879], "corr": 0.7718, "years": {"2014": 0.559, "2015": 0.583, "2016": 0.639}, "mse_gain_vs_first": 0.1272, "t_weekly": 9.07, "weeks_better": 0.9}
+{"task": "vol", "model": "gru", "r2": 0.6064, "seed_r2": [0.6009, 0.6031], "corr": 0.7792, "years": {"2014": 0.578, "2015": 0.583, "2016": 0.658}, "mse_gain_vs_first": 0.1552, "t_weekly": 9.53, "weeks_better": 0.89}
+{"task": "vol", "model": "tfm", "r2": 0.6025, "seed_r2": [0.5948, 0.5946], "corr": 0.7769, "years": {"2014": 0.57, "2015": 0.592, "2016": 0.646}, "mse_gain_vs_first": 0.147, "t_weekly": 9.81, "weeks_better": 0.88}
+{"task": "vol", "model": "har+gru", "r2": 0.5916, "seed_r2": [], "corr": 0.7722, "years": {"2014": 0.556, "2015": 0.576, "2016": 0.643}, "mse_gain_vs_first": 0.1236, "t_weekly": 12.62, "weeks_better": 0.96}
+{"task": "vol", "model": "har+tfm", "r2": 0.5876, "seed_r2": [], "corr": 0.7696, "years": {"2014": 0.548, "2015": 0.576, "2016": 0.639}, "mse_gain_vs_first": 0.1149, "t_weekly": 12.98, "weeks_better": 0.97}
+{"task": "vol", "model": "har", "r2": 0.534, "seed_r2": [0.534], "corr": 0.7324, "years": {"2014": 0.49, "2015": 0.52, "2016": 0.594}}
+{"task": "vol", "model": "tcn", "r2": 0.5996, "seed_r2": [0.5996], "corr": 0.7759, "years": {"2014": 0.567, "2015": 0.582, "2016": 0.65}, "mse_gain_vs_first": 0.1406, "t_weekly": 9.32, "weeks_better": 0.87}
+{"task": "vol", "model": "tfmp", "r2": 0.596, "seed_r2": [0.596], "corr": 0.7728, "years": {"2014": 0.558, "2015": 0.58, "2016": 0.65}, "mse_gain_vs_first": 0.1329, "t_weekly": 8.85, "weeks_better": 0.87}
+{"name": "tfmp", "h": 60, "n": 189307, "days": 780, "ic": 0.004, "p": 0.6327, "null_mean": 0.0049, "null_sd": 0.0031, "years": {"2014": 0.001, "2015": 0.009, "2016": 0.004}, "gross": -0.01, "net": -1.78, "strong_gross": 0.01, "strong_net": -1.79}
+{"name": "tfmp", "h": 240, "n": 152691, "days": 780, "ic": 0.004, "p": 0.5578, "null_mean": 0.005, "null_sd": 0.0049, "years": {"2014": -0.017, "2015": 0.035, "2016": 0.006}, "gross": 0.11, "net": -1.71, "strong_gross": 0.13, "strong_net": -1.71}
+{"name": "tfmp", "h": "1d", "n": 188971, "days": 780, "ic": 0.0186, "p": 0.0544, "null_mean": 0.0043, "null_sd": 0.0089, "years": {"2014": -0.007, "2015": 0.024, "2016": 0.035}, "gross": 0.56, "net": -2.03, "strong_gross": 1.47, "strong_net": -1.12}
+{"task": "compare", "model": "ridge", "h": 60, "ic": 0.0129, "ic_se": 0.0054, "d10_net": -1.2, "d10_net_se": 0.36, "d10_years": {"2014": -1.96, "2015": -0.62, "2016": -1.03}}
+{"task": "compare", "model": "mlp", "h": 60, "ic": 0.0115, "ic_se": 0.0061, "d10_net": -1.52, "d10_net_se": 0.32, "d10_years": {"2014": -2.21, "2015": -0.7, "2016": -1.65}, "diff": -0.0014, "diff_se": 0.0053, "avg_ic": 0.0139, "avg_minus_first": 0.001, "avg_diff_se": 0.003, "corr_with_first": 0.52}
+{"task": "compare", "model": "gru", "h": 60, "ic": 0.0123, "ic_se": 0.0056, "d10_net": -1.82, "d10_net_se": 0.3, "d10_years": {"2014": -2.18, "2015": -1.34, "2016": -1.94}, "diff": -0.0006, "diff_se": 0.0059, "avg_ic": 0.0153, "avg_minus_first": 0.0024, "avg_diff_se": 0.0032, "corr_with_first": 0.35}
+{"task": "compare", "model": "tcn", "h": 60, "ic": 0.0062, "ic_se": 0.0055, "d10_net": -1.7, "d10_net_se": 0.29, "d10_years": {"2014": -1.78, "2015": -0.99, "2016": -2.34}, "diff": -0.0067, "diff_se": 0.007, "avg_ic": 0.0125, "avg_minus_first": -0.0004, "avg_diff_se": 0.0038, "corr_with_first": 0.19}
+{"task": "compare", "model": "tfm", "h": 60, "ic": 0.0105, "ic_se": 0.0061, "d10_net": -1.74, "d10_net_se": 0.36, "d10_years": {"2014": -2.21, "2015": -1.25, "2016": -1.77}, "diff": -0.0024, "diff_se": 0.007, "avg_ic": 0.0155, "avg_minus_first": 0.0026, "avg_diff_se": 0.0041, "corr_with_first": 0.16}
+{"task": "compare", "model": "tfmp", "h": 60, "ic": 0.004, "ic_se": 0.005, "d10_net": -1.65, "d10_net_se": 0.28, "d10_years": {"2014": -1.98, "2015": -1.43, "2016": -1.55}, "diff": -0.0089, "diff_se": 0.0055, "avg_ic": 0.011, "avg_minus_first": -0.0019, "avg_diff_se": 0.003, "corr_with_first": 0.2}
+{"task": "compare", "model": "ridge", "h": 240, "ic": 0.0174, "ic_se": 0.0101, "d10_net": -0.34, "d10_net_se": 1.24, "d10_years": {"2014": -0.88, "2015": 0.32, "2016": -0.46}}
+{"task": "compare", "model": "mlp", "h": 240, "ic": 0.0225, "ic_se": 0.0107, "d10_net": 0.04, "d10_net_se": 1.11, "d10_years": {"2014": -0.82, "2015": 0.25, "2016": 0.71}, "diff": 0.0051, "diff_se": 0.0096, "avg_ic": 0.0234, "avg_minus_first": 0.006, "avg_diff_se": 0.0051, "corr_with_first": 0.47}
+{"task": "compare", "model": "gru", "h": 240, "ic": 0.0173, "ic_se": 0.0105, "d10_net": -1.22, "d10_net_se": 0.88, "d10_years": {"2014": -3.58, "2015": -0.63, "2016": 0.61}, "diff": -0.0001, "diff_se": 0.0121, "avg_ic": 0.0214, "avg_minus_first": 0.004, "avg_diff_se": 0.0065, "corr_with_first": 0.33}
+{"task": "compare", "model": "tcn", "h": 240, "ic": 0.0076, "ic_se": 0.01, "d10_net": -1.49, "d10_net_se": 0.97, "d10_years": {"2014": -3.39, "2015": 1.3, "2016": -2.34}, "diff": -0.0098, "diff_se": 0.0113, "avg_ic": 0.0158, "avg_minus_first": -0.0016, "avg_diff_se": 0.0061, "corr_with_first": 0.22}
+{"task": "compare", "model": "tfm", "h": 240, "ic": 0.0158, "ic_se": 0.0105, "d10_net": -1.44, "d10_net_se": 0.91, "d10_years": {"2014": -2.95, "2015": -0.11, "2016": -1.23}, "diff": -0.0016, "diff_se": 0.0134, "avg_ic": 0.0216, "avg_minus_first": 0.0042, "avg_diff_se": 0.0073, "corr_with_first": 0.2}
+{"task": "compare", "model": "tfmp", "h": 240, "ic": 0.004, "ic_se": 0.0104, "d10_net": -1.21, "d10_net_se": 0.89, "d10_years": {"2014": -2.77, "2015": 0.35, "2016": -1.19}, "diff": -0.0134, "diff_se": 0.0119, "avg_ic": 0.0138, "avg_minus_first": -0.0036, "avg_diff_se": 0.0063, "corr_with_first": 0.23}
+{"task": "compare", "model": "ridge", "h": "1d", "ic": 0.0127, "ic_se": 0.0178, "d10_net": 3.26, "d10_net_se": 6.23, "d10_years": {"2014": -0.61, "2015": 2.55, "2016": 7.8}}
+{"task": "compare", "model": "mlp", "h": "1d", "ic": 0.0272, "ic_se": 0.0142, "d10_net": 1.7, "d10_net_se": 3.69, "d10_years": {"2014": -2.02, "2015": 5.65, "2016": 1.44}, "diff": 0.0145, "diff_se": 0.0125, "avg_ic": 0.0216, "avg_minus_first": 0.0088, "avg_diff_se": 0.006, "corr_with_first": 0.75}
+{"task": "compare", "model": "gru", "h": "1d", "ic": 0.0177, "ic_se": 0.0172, "d10_net": 2.14, "d10_net_se": 4.07, "d10_years": {"2014": 0.82, "2015": 6.36, "2016": -0.78}, "diff": 0.005, "diff_se": 0.0166, "avg_ic": 0.0172, "avg_minus_first": 0.0044, "avg_diff_se": 0.0085, "corr_with_first": 0.58}
+{"task": "compare", "model": "tcn", "h": "1d", "ic": 0.009, "ic_se": 0.0134, "d10_net": 0.92, "d10_net_se": 3.78, "d10_years": {"2014": -0.98, "2015": 4.02, "2016": -0.31}, "diff": -0.0037, "diff_se": 0.0153, "avg_ic": 0.0125, "avg_minus_first": -0.0003, "avg_diff_se": 0.0073, "corr_with_first": 0.51}
+{"task": "compare", "model": "tfm", "h": "1d", "ic": 0.0115, "ic_se": 0.0156, "d10_net": -0.8, "d10_net_se": 4.3, "d10_years": {"2014": -1.01, "2015": -1.24, "2016": -0.14}, "diff": -0.0012, "diff_se": 0.0164, "avg_ic": 0.0139, "avg_minus_first": 0.0011, "avg_diff_se": 0.0082, "corr_with_first": 0.53}
+{"task": "compare", "model": "tfmp", "h": "1d", "ic": 0.0186, "ic_se": 0.0138, "d10_net": 0.34, "d10_net_se": 3.18, "d10_years": {"2014": -3.53, "2015": 6.49, "2016": -1.97}, "diff": 0.0059, "diff_se": 0.017, "avg_ic": 0.0187, "avg_minus_first": 0.006, "avg_diff_se": 0.0083, "corr_with_first": 0.45}
+{"task": "mix:0.02", "model": "ridge", "recovery_seeds": [0.251], "recovery": 0.251, "recovery_avg_pred": 0.251}
+{"task": "mix:0.02", "model": "mlp", "recovery_seeds": [0.106], "recovery": 0.106, "recovery_avg_pred": 0.106}
+{"task": "mix:0.02", "model": "gru", "recovery_seeds": [0.106], "recovery": 0.106, "recovery_avg_pred": 0.106}
+{"task": "mix:0.02", "model": "tfm", "recovery_seeds": [0.134], "recovery": 0.134, "recovery_avg_pred": 0.134}
+{"task": "mix:0.05", "model": "ridge", "recovery_seeds": [0.401], "recovery": 0.401, "recovery_avg_pred": 0.401}
+{"task": "mix:0.05", "model": "mlp", "recovery_seeds": [0.268], "recovery": 0.268, "recovery_avg_pred": 0.268}
+{"task": "mix:0.05", "model": "gru", "recovery_seeds": [0.205], "recovery": 0.205, "recovery_avg_pred": 0.205}
+{"task": "mix:0.05", "model": "tfm", "recovery_seeds": [0.215], "recovery": 0.215, "recovery_avg_pred": 0.215}
+{"task": "mix:0.1", "model": "ridge", "recovery_seeds": [0.477], "recovery": 0.477, "recovery_avg_pred": 0.477}
+{"task": "mix:0.1", "model": "mlp", "recovery_seeds": [0.417], "recovery": 0.417, "recovery_avg_pred": 0.417}
+{"task": "mix:0.1", "model": "gru", "recovery_seeds": [0.398], "recovery": 0.398, "recovery_avg_pred": 0.398}
+{"task": "mix:0.1", "model": "tfm", "recovery_seeds": [0.353], "recovery": 0.353, "recovery_avg_pred": 0.353}
+{"task": "mix:0.5", "model": "ridge", "recovery_seeds": [0.506], "recovery": 0.506, "recovery_avg_pred": 0.506}
+{"task": "mix:0.5", "model": "mlp", "recovery_seeds": [0.689], "recovery": 0.689, "recovery_avg_pred": 0.689}
+{"task": "mix:0.5", "model": "gru", "recovery_seeds": [0.851], "recovery": 0.851, "recovery_avg_pred": 0.851}
+{"task": "mix:0.5", "model": "tfm", "recovery_seeds": [0.86], "recovery": 0.86, "recovery_avg_pred": 0.86}
+{"task": "vol", "model": "hars", "r2": 0.5651, "seed_r2": [0.5651], "corr": 0.7523, "years": {"2014": 0.524, "2015": 0.553, "2016": 0.62}}
+{"task": "vol", "model": "har", "r2": 0.534, "seed_r2": [0.534], "corr": 0.7324, "years": {"2014": 0.49, "2015": 0.52, "2016": 0.594}, "mse_gain_vs_first": -0.0715, "t_weekly": -5.35, "weeks_better": 0.22}
+{"task": "vol", "model": "mlp", "r2": 0.5933, "seed_r2": [0.5912, 0.5879], "corr": 0.7718, "years": {"2014": 0.559, "2015": 0.583, "2016": 0.639}, "mse_gain_vs_first": 0.0648, "t_weekly": 6.8, "weeks_better": 0.79}
+{"task": "vol", "model": "gru", "r2": 0.6064, "seed_r2": [0.6009, 0.6031], "corr": 0.7792, "years": {"2014": 0.578, "2015": 0.583, "2016": 0.658}, "mse_gain_vs_first": 0.0948, "t_weekly": 9.98, "weeks_better": 0.82}
+{"task": "vol", "model": "tfm", "r2": 0.6025, "seed_r2": [0.5948, 0.5946], "corr": 0.7769, "years": {"2014": 0.57, "2015": 0.592, "2016": 0.646}, "mse_gain_vs_first": 0.086, "t_weekly": 8.7, "weeks_better": 0.79}
+{"task": "vol", "model": "hars+gru", "r2": 0.604, "seed_r2": [], "corr": 0.779, "years": {"2014": 0.571, "2015": 0.588, "2016": 0.654}, "mse_gain_vs_first": 0.0894, "t_weekly": 17.44, "weeks_better": 0.95}
+{"task": "vol", "model": "hars+tfm", "r2": 0.6033, "seed_r2": [], "corr": 0.7788, "years": {"2014": 0.568, "2015": 0.592, "2016": 0.651}, "mse_gain_vs_first": 0.0877, "t_weekly": 16.25, "weeks_better": 0.92}
+{"task": "vol", "model": "mlp+gru", "r2": 0.6084, "seed_r2": [], "corr": 0.7816, "years": {"2014": 0.577, "2015": 0.594, "2016": 0.655}, "mse_gain_vs_first": 0.0995, "t_weekly": 11.6, "weeks_better": 0.87}
+{"task": "vol", "model": "mlp", "r2": 0.5933, "seed_r2": [0.5912, 0.5879], "corr": 0.7718, "years": {"2014": 0.559, "2015": 0.583, "2016": 0.639}}
+{"task": "vol", "model": "gru", "r2": 0.6064, "seed_r2": [0.6009, 0.6031], "corr": 0.7792, "years": {"2014": 0.578, "2015": 0.583, "2016": 0.658}, "mse_gain_vs_first": 0.0321, "t_weekly": 3.79, "weeks_better": 0.63}
+{"task": "vol", "model": "tfm", "r2": 0.6025, "seed_r2": [0.5948, 0.5946], "corr": 0.7769, "years": {"2014": 0.57, "2015": 0.592, "2016": 0.646}, "mse_gain_vs_first": 0.0227, "t_weekly": 2.85, "weeks_better": 0.5}
