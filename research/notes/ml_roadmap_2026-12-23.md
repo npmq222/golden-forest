@@ -16,6 +16,8 @@ Ký hiệu: **[K]** tôi đã kiểm hoặc tự đo; **[S]** subagent đo, tôi
 
 ## 2. Lỗi phải sửa trước
 
+**Cập nhật 2026-12-23:** bốn dòng đầu đã sửa; bước 1 của lộ trình đã chạy và FX2 không thắng carry, xem [`fixes_rescore_2026-12-23.md`](fixes_rescore_2026-12-23.md).
+
 | Lỗi | Ở đâu | Ảnh hưởng | Kiểm |
 |---|---|---|---|
 | Lãi suất EUR luôn bằng 0 trong swap | `daily_panel.py:692` | Bán EURUSD được ghi thừa khoảng 1,1 bp/đêm khi ECB ở 4%. Lãi FX2 OOS cao hơn khoảng 4%, tối đa khoảng 15% [S]; tác động lên việc chọn lệnh chưa biết | [K] code |
@@ -164,7 +166,7 @@ khoảng này cũng lấy từ bootstrap theo tuần và chưa so với nhãn d�
 
 ## 5. Lộ trình đề xuất
 
-1. **Sửa lỗi rồi chấm lại FX2 đúng một lần** (trial loại `fixes:`). Swap có lãi suất EUR và JPY, phí vàng, không vào lệnh kéo dài quá 6 đêm, dựng lại bảng. 20 seed,
+1. **[Xong: FX2 +0,78, carry +1,09, thôi gọi là nhánh ML]** **Sửa lỗi rồi chấm lại FX2 đúng một lần** (trial loại `fixes:`). Swap có lãi suất EUR và JPY, phí vàng, không vào lệnh kéo dài quá 6 đêm, dựng lại bảng. 20 seed,
    giữ `k = 0,5`, kèm luật carry cùng swap. Dừng: nếu FX2 không thắng carry (khoảng 90% của chênh lệch trên 0) thì không gọi là nhánh ML nữa. **Đọc 2020–2024, cần Quang duyệt.**
 2. **Bộ kiểm định dùng chung:** 20 seed, nhãn dịch, tín hiệu giả, so sánh cặp, sổ ghi Dev.
 3. **Mô hình sự kiện gộp:** loại sự kiện × nhóm tài sản, 2011–2019, co về trung bình nhóm, bỏ từng loại sự kiện ra để kiểm. Dừng: nếu tương quan dự báo thấp hơn mốc 95%
