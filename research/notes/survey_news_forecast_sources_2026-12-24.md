@@ -38,3 +38,28 @@ Khoảng lệch = dự báo của Fed Cleveland ngày làm việc trước tin t
 - **Bước 2, chỉ khi bước 1 đạt:** vào lệnh trước tin theo khoảng lệch ở vàng, EURUSD, USDJPY, chỉ số; luật chốt trước.
 - **Độ nhạy:** với khoảng 75 kỳ và độ lệch chuẩn mỗi lệnh khoảng 0,5%, chỉ phát hiện được lãi trung bình từ khoảng 0,12% mỗi lệnh.
 - Dữ liệu từ 2020 trở đi bị loại ngay khi đọc tệp, trước khi tính bất cứ gì.
+
+## Cập nhật cùng ngày: đã tải hai nguồn, bước 1 chưa chạy
+
+Quang duyệt tải số của Fed Cleveland và xuất lịch CPI từ MT5. Dữ liệu ở `D:\canopy_work\golden-forest\cpi_nowcast` (ngoài repo). Mã: [`mql5/ExportCpiCalendar.mq5`](../../mql5/ExportCpiCalendar.mq5) (chỉ đọc),
+[`scripts/build_cpi_nowcast.py`](../../scripts/build_cpi_nowcast.py). Chưa đọc giá nào.
+
+**Dự báo trong MT5 không phải dự báo thị trường, không dùng được:**
+
+- Chỉ có cho 32/77 kỳ, từ tháng 5/2017.
+- CPI tháng 1/2018: MT5 ghi 0,1%, trong khi [báo chí](https://www.ttnews.com/articles/consumer-prices-top-forecasts-sending-markets-tumbling) ghi các nhà kinh tế chờ 0,3%.
+- Tương quan với số thật chỉ 0,16 (CPI) và -0,25 (CPI lõi). MetaQuotes nói cách tính là thông tin riêng.
+- **Nếu cứ dùng, bước 1 sẽ đạt giả với tương quan 0,92**, chỉ vì số MT5 kém.
+
+| Sai số (độ lệch chuẩn, điểm %) | CPI | CPI lõi |
+|---|---|---|
+| Fed Cleveland, ngày trước tin, 76 kỳ | **0,090** | 0,082 |
+| Luôn đoán bằng trung bình | 0,218 | 0,081 |
+| Lấy tháng trước | 0,247 | 0,105 |
+| 32 kỳ có số MT5: Fed Cleveland / MT5 | 0,072 / 0,203 | 0,074 / 0,094 |
+
+- CPI chung: Fed Cleveland dự báo rất tốt. **CPI lõi: không hơn một hằng số**, nên bước 1 chỉ dùng CPI chung.
+- Số thật trong MT5 khớp số của Fed Cleveland (lệch tối đa 0,05, do làm tròn); ngày công bố khớp lịch dự án 77/77.
+
+**Nguồn thay thế cho dự báo thị trường:** blog [Calculated Risk](https://www.calculatedriskblog.com/2013/12/schedule-for-week-of-december-15th.html) đăng "Schedule for Week" cuối tuần trước tin, có ghi đồng thuận cho CPI và CPI lõi.
+Ngày đăng nằm trước tin nên kiểm được là số có trước. `robots.txt` trống. Cần đọc khoảng 77 bài, chưa làm, chờ Quang duyệt. Không nêu tên hãng khảo sát; số đăng có thể cũ hơn vài ngày so với đồng thuận cuối cùng.
