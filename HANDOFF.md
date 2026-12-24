@@ -47,6 +47,9 @@ Bàn giao cho agent tiếp theo. Đọc `research/PLAN.md` trước (nguồn s�
 
 ## Bí mật và giới hạn
 
+- **Databento** (futures CME, giá hỏi 2026-12-24 bằng `metadata.get_cost`, chưa tải gì, chưa tiêu gì): khoá ở biến môi trường `DATABENTO_API_KEY`, thư viện đã cài.
+  `statistics` 12 futures, mọi kỳ hạn, 2010–2024 (OI, khối lượng, giá thanh toán ngày): 4,30 USD. `ohlcv-1m`: khoảng 18 USD mỗi mã 2010–2024.
+  `trades` 2012–2024: GC 381, 6E 321, 6J 203 USD; ES khoảng 63–175 USD mỗi năm. `mbp-1` không rẻ hơn `trades`. Số credit còn lại phải xem trên trang tài khoản.
 - Không bao giờ in hay commit khoá. Khoá S3 Dukascopy: biến môi trường người dùng `DUKASCOPY_S3_ACCESS_KEY_ID`,
   `DUKASCOPY_S3_SECRET_ACCESS_KEY`; FRED: `FRED_API_KEY` (đọc qua registry HKCU\Environment nếu tiến trình chưa có;
   xem `fetch_dukascopy.credentials()`, `build_events.api_key()`). Không mở `D:\Projects\golden-forest\MT5_Login.txt`.
