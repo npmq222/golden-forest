@@ -27,6 +27,8 @@
 > **22 ứng viên của đợt săn trên 2020–2024, nhánh trước ngày nghỉ, cách chia tỷ trọng mới: không nhận gì** ([`trial_T00026_T00029_hunt_finalists_preholiday.md`](research/notes/trial_T00026_T00029_hunt_finalists_preholiday.md)).
 > Đảo chiều 30 phút FX, tín hiệu mạnh nhất đến 2019, đã mất từ 2020. Để qua cổng 2,0 cần một nhánh mới không tương quan, Sharpe khoảng 1,0.
 > **OI và khối lượng thật của futures CME: đóng** ([`trial_T00030_futures_open_interest_2012_2024.md`](research/notes/trial_T00030_futures_open_interest_2012_2024.md)): 0/42 ô có lãi sau phí. Bảng `data/derived/futures_oi_daily.parquet` dùng lại được.
+> **Giữ trước tin lớn ở thị trường khác: đóng; hai nhánh trước tin lỗ ở 2012–2014** ([`trial_T00031_pre_event_breadth_2012_2024.md`](research/notes/trial_T00031_pre_event_breadth_2012_2024.md)):
+> 0/12 ô được nhận. PRE_CPI -9,8 bp (39 lệnh), PF_CORE3 -7,7 (24 lệnh), Gotobi +3,6 (213 lệnh): `+1,71` có thể lạc quan. Danh mục chưa đổi.
 > **MT5 Darwinex Zero: không cần ghi live** (Quang quyết 2026-12-23, bộ ghi đã gỡ; code ở commit `17719b4`): máy chủ còn giữ tick cũ, thấy tới 2026-01. Tài khoản chỉ có 38 futures
 > (swap tắt) và 3 cặp FX chỉ xem giá; không có USDJPY, XAUUSD, CFD Dow, BTC.
 
