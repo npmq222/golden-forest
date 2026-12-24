@@ -1,5 +1,5 @@
 """
-Cleveland Fed daily nowcasts of monthly CPI and core CPI (month over month, percent), target months 2013-07 .. 2019-11, as published each day.
+Cleveland Fed daily nowcasts of monthly CPI and core CPI (month over month, percent), target months 2013-07 .. 2024-11, as published each day.
 
     python scripts/build_cpi_nowcast.py RAW_JSON OUT_CSV
 
@@ -17,7 +17,7 @@ def main(raw: str, out: str) -> None:
     rows = []
     for c in json.load(open(raw, encoding="utf-8-sig")):
         y, m = map(int, c["chart"]["subcaption"].split("-"))
-        if (y, m) > (2019, 11):  # released in December 2019 at the latest
+        if (y, m) > (2024, 11):  # released in December 2024; later months belong to the holdout
             continue
         lab = [x["label"] for x in c["categories"][0]["category"]]
         days, prev = [], None

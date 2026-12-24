@@ -22,7 +22,7 @@
 > **Nhánh lịch chỉ số Mỹ: đóng** ([`trial_T00022_T00023_index_calendar_oos_2020_2024.md`](research/notes/trial_T00022_T00023_index_calendar_oos_2020_2024.md)): Dev `+1,10`, OOS `+0,33`, danh mục chỉ thêm `0,046`.
 > Không giữ lại riêng hiệu ứng nào theo kết quả OOS. Danh mục vẫn là 4 nhánh.
 > **Khảo sát nguồn dự báo trước tin** ([`survey_news_forecast_sources_2026-12-24.md`](research/notes/survey_news_forecast_sources_2026-12-24.md)): không mua đồng thuận; đánh sau tin không đáng thử thêm.
-> Đề xuất chờ Quang duyệt: dự báo CPI của Fed Cleveland so với dự báo thị trường, đoán bất ngờ trước tin.
+> Đang thử: dự báo CPI của Fed Cleveland so với dự báo thị trường, đoán bất ngờ trước tin.
 > **MT5 Darwinex Zero: không cần ghi live** (Quang quyết 2026-12-23, bộ ghi đã gỡ; code ở commit `17719b4`): máy chủ còn giữ tick cũ, thấy tới 2026-01. Tài khoản chỉ có 38 futures
 > (swap tắt) và 3 cặp FX chỉ xem giá; không có USDJPY, XAUUSD, CFD Dow, BTC.
 
@@ -35,12 +35,12 @@ Bàn giao cho agent tiếp theo. Đọc `research/PLAN.md` trước (nguồn s�
   hoặc scratchpad). Commit kết thúc bằng `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 - **Quyết định:** đưa từng mục một, mỗi lựa chọn kèm lý do và điểm yếu, nêu đề xuất; không dùng hộp chọn nhiều đáp án
   (AskUserQuestion). Quang muốn tự chọn lần lượt.
-- "Cứ chạy lần lượt, bao giờ cần human thì báo": tự làm phần không cần quyết định; dừng hỏi khi cần chọn hướng
-  nghiên cứu, tốn tiền, hoặc tải dữ liệu mới.
-- **Mọi khoản tốn tiền (tải S3, dịch vụ) phải được duyệt kèm số tiền.**
+- **Quy tắc mới (Quang, 2026-12-24):** việc miễn phí thì tự chọn, tự chạy rồi báo kết quả, không chờ duyệt; được chạy thoải mái trên OOS 2020–2024
+  (vẫn ghi đủ trial, để biết số lần thử khi mở holdout). Tải S3 không cần hỏi trong mức **125 USD** credit miễn phí: ước tính trước mỗi lần tải,
+  cộng dồn ở dòng dưới, gần hết thì dừng và báo. **Vẫn phải hỏi:** khoản tiền khác, và mở giá holdout từ 2025.
+- **Đã tiêu S3 (cộng dồn, ước tính):** khoảng 0,25 USD ghi nhận được (31 mã M1, 2026-12-20). Các lần tải tick trước đó chưa có số trong sổ.
 - Quang không muốn quy trình bị chốt cứng kiểu pre-registration (lý do canopy không xuất bản được): thăm dò tự do
   trên miền phát triển, chỉ cố định luật chống rò rỉ và cổng.
-- Chạy trial tốn tài nguyên: làm hết những gì làm được trên miền tune 2015–2019 trước (không phải trial).
 
 ## Bí mật và giới hạn
 
