@@ -60,8 +60,9 @@ def signals(P: L.Panel, oi: pd.DataFrame, root: str) -> pd.DataFrame:
     f = pd.DataFrame({"g1": z(g, 60), "g5": z(g.rolling(5).sum(), 60), "g20": z(g.rolling(20).sum(), 250),
                       "v1": z(v, 60), "v5": z(np.log(o.volume.rolling(5).sum().where(lambda q: q > 0)), 60)})
     mid = pd.Series(np.log(P.mid(sym)[close]), index=pd.DatetimeIndex(P.date[close]))
-    r1, r5 = mid.diff().shift(1), mid.diff(5).shift(1)  # session X-1, sessions X-5 .. X-1
     day = pd.DatetimeIndex(P.date[dec])
+    mid = mid.reindex(mid.index.union(day))  # at 15:55 the 16:00 row of the day itself does not exist yet
+    r1, r5 = mid.diff().shift(1), mid.diff(5).shift(1)  # session X-1, sessions X-5 .. X-1
     f, r1, r5 = f.reindex(day), r1.reindex(day), r5.reindex(day)
     sig = pd.Series(P.f["sig"][dec, P.s(sym)].astype(float), index=day)
     out = pd.DataFrame({"oi1": sg * f.g1, "oi5": sg * f.g5, "oi20": sg * f.g20, "co1": r1 / sig * f.g1, "co5": r5 / sig / 5**0.5 * f.g5,
