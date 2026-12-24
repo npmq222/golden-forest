@@ -11,7 +11,7 @@ downloaded files are not kept (they run into the holdout), only their SHA-256.
 Sources (2026-12-19; FRED is unreachable from this machine, so yields come from the Treasury, FRED's own source):
     treasury  home.treasury.gov daily par yield curve, one CSV per year: 3 Mo, 2 Yr, 10 Yr (percent).
               Published late afternoon NY; available from the next NY day 08:00.
-    vix, vxn  cdn.cboe.com daily OHLC of VIX and VXN. Close known at 16:15 NY; available that day 16:30 NY.
+    vix, vxn, vix3m  cdn.cboe.com daily OHLC of VIX, VXN and VIX3M (from 2009-09). Close known at 16:15 NY; available that day 16:30 NY.
     putcall   cdn.cboe.com total and equity put/call ratio archives (end 2019-10-04: later data is not in a file).
               Available the next NY day 08:00.
     cot       cftc.gov legacy futures-only COT, one zip per year: open interest, non-commercial and commercial long and
@@ -205,6 +205,7 @@ def main() -> None:
         "treasury": lambda: treasury(last_year),
         "vix": lambda: cboe_index("VIX"),
         "vxn": lambda: cboe_index("VXN"),
+        "vix3m": lambda: cboe_index("VIX3M"),
         "putcall": putcall,
         "cot": lambda: cot(last_year),
         # Group 12 FRED series (features_proposal.md). BAMLH0A0HYM2 starts 2023-12-19 (ICE rolling window), skipped for 2015-2023 gap.
