@@ -46,6 +46,15 @@ def _one(sym: str) -> str:
     return B.one(sym)
 
 
+def _done(sym: str) -> bool:
+    """A symbol file left complete by an interrupted build."""
+    try:
+        with np.load(OUT / f"_{sym}.npz") as z:
+            return all(len(z[f]) for f in L.FIELDS)
+    except Exception:
+        return False
+
+
 def panel() -> None:
     B.OUT, B.CUT, B.END, B.YEARS = OUT, CUT, dt.date(2024, 12, 29), range(2011, 2025)
     (OUT / "daily").mkdir(parents=True, exist_ok=True)
@@ -53,8 +62,9 @@ def panel() -> None:
     assert g["t"].max() < CUT
     np.savez(OUT / "grid.npz", **g)
     (OUT / "symbols.json").write_text(json.dumps(B.SYMBOLS))
-    with ProcessPoolExecutor(5) as ex:
-        for x in ex.map(_one, B.SYMBOLS):
+    todo = [s for s in B.SYMBOLS if not _done(s)]
+    with ProcessPoolExecutor(1, max_tasks_per_child=1) as ex:  # one at a time: a worker needs over 1 GB and the machine is shared
+        for x in ex.map(_one, todo):
             print(x, flush=True)
     D = L.load(LAB)
     n = len(D.t) - 2  # the last bar of 2019 has no later quote in the Dev panel
@@ -100,7 +110,7 @@ def hunter(n: str) -> list[dict]:
 
 def run() -> None:
     old = {(r["hunter"], r["name"]): r for r in json.loads((HUNT / "confirm.json").read_text())}
-    with ProcessPoolExecutor(4) as ex:
+    with ProcessPoolExecutor(1, max_tasks_per_child=1) as ex:
         rows = [r for x in ex.map(hunter, NAMES) for r in x]
     for r in rows:
         o = old[(r["hunter"], r["name"])]
