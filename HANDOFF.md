@@ -29,6 +29,10 @@
 > **OI và khối lượng thật của futures CME: đóng** ([`trial_T00030_futures_open_interest_2012_2024.md`](research/notes/trial_T00030_futures_open_interest_2012_2024.md)): 0/42 ô có lãi sau phí. Bảng `data/derived/futures_oi_daily.parquet` dùng lại được.
 > **Giữ trước tin lớn ở thị trường khác: đóng; hai nhánh trước tin lỗ ở 2012–2014** ([`trial_T00031_pre_event_breadth_2012_2024.md`](research/notes/trial_T00031_pre_event_breadth_2012_2024.md)):
 > 0/12 ô được nhận. PRE_CPI -9,8 bp (39 lệnh), PF_CORE3 -7,7 (24 lệnh), Gotobi +3,6 (213 lệnh): `+1,71` có thể lạc quan. Danh mục chưa đổi.
+> **Chín luật mới (2012–2024): đóng** ([`trial_T00032_premium_batch_2012_2024.md`](research/notes/trial_T00032_premium_batch_2012_2024.md)): 0/9 qua cả hai giai đoạn.
+> **Ba nhánh trên 2003–2011** ([`check_sleeves_2003_2011.md`](research/notes/check_sleeves_2003_2011.md)): Gotobi giữ được (+4,8 bp, 9/9 năm dương), **PRE_CPI hỏng** (-3,0 bp), trước FOMC chưa rõ.
+> Bỏ PRE_CPI thì OOS còn InvVol `+1,52`, EW `+1,27` (`T00033`). **Chờ Quang quyết có bỏ PRE_CPI không;** danh mục chưa đổi.
+> Gotobi: gửi lệnh sớm để khớp đúng 09:55:00 Tokyo; trễ 5 giây mất khoảng 0,5 bp.
 > **MT5 Darwinex Zero: không cần ghi live** (Quang quyết 2026-12-23, bộ ghi đã gỡ; code ở commit `17719b4`): máy chủ còn giữ tick cũ, thấy tới 2026-01. Tài khoản chỉ có 38 futures
 > (swap tắt) và 3 cặp FX chỉ xem giá; không có USDJPY, XAUUSD, CFD Dow, BTC.
 
@@ -44,7 +48,7 @@ Bàn giao cho agent tiếp theo. Đọc `research/PLAN.md` trước (nguồn s�
 - **Quy tắc mới (Quang, 2026-12-24):** việc miễn phí thì tự chọn, tự chạy rồi báo kết quả, không chờ duyệt; được chạy thoải mái trên OOS 2020–2024
   (vẫn ghi đủ trial, để biết số lần thử khi mở holdout). Tải S3 không cần hỏi trong mức **125 USD** credit miễn phí: ước tính trước mỗi lần tải,
   cộng dồn ở dòng dưới, gần hết thì dừng và báo. **Vẫn phải hỏi:** khoản tiền khác, và mở giá holdout từ 2025.
-- **Đã tiêu S3 (cộng dồn, ước tính):** khoảng 0,25 USD ghi nhận được (31 mã M1, 2026-12-20). Các lần tải tick trước đó chưa có số trong sổ.
+- **Đã tiêu S3 (cộng dồn, ước tính):** khoảng 0,28 USD, gồm 0,03 USD nến 2003–2010 (2026-12-25) và 0,25 USD ghi nhận được (31 mã M1, 2026-12-20). Các lần tải tick trước đó chưa có số trong sổ.
 - Quang không muốn quy trình bị chốt cứng kiểu pre-registration (lý do canopy không xuất bản được): thăm dò tự do
   trên miền phát triển, chỉ cố định luật chống rò rỉ và cổng.
 
@@ -216,6 +220,7 @@ Bàn giao cho agent tiếp theo. Đọc `research/PLAN.md` trước (nguồn s�
 
 ## Đang chờ Quang
 
+0. (2026-12-25) **Bỏ PRE_CPI khỏi danh mục?** Lỗ ở 2003–2011 và 2012–2014, chỉ lãi từ 2015. Đề xuất: bỏ.
 1. ~~Duyệt tải nến phút 30 mã mới & FRED nhóm 12~~ — **đã duyệt và tải xong (2026-12-20, ~\$0,25).**
 2. Tải tick DAX 2014–2024 (1–2 GB, < $0,20) để backtest DAX — chưa hỏi.
 3. PLAN mục 7: nơi giao dịch thật (Dukascopy hay Darwinex Zero); có ghi tick MT5 và sentiment realtime liên tục
