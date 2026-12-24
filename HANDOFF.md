@@ -26,6 +26,7 @@
 > **FX cuối tháng theo S&P 500: đóng** ([`trial_T00025_month_end_fx_2012_2024.md`](research/notes/trial_T00025_month_end_fx_2012_2024.md)): Dev `+8,1` bp mỗi tháng, OOS `-6,2`.
 > **22 ứng viên của đợt săn trên 2020–2024, nhánh trước ngày nghỉ, cách chia tỷ trọng mới: không nhận gì** ([`trial_T00026_T00029_hunt_finalists_preholiday.md`](research/notes/trial_T00026_T00029_hunt_finalists_preholiday.md)).
 > Đảo chiều 30 phút FX, tín hiệu mạnh nhất đến 2019, đã mất từ 2020. Để qua cổng 2,0 cần một nhánh mới không tương quan, Sharpe khoảng 1,0.
+> **OI và khối lượng thật của futures CME: đóng** ([`trial_T00030_futures_open_interest_2012_2024.md`](research/notes/trial_T00030_futures_open_interest_2012_2024.md)): 0/42 ô có lãi sau phí. Bảng `data/derived/futures_oi_daily.parquet` dùng lại được.
 > **MT5 Darwinex Zero: không cần ghi live** (Quang quyết 2026-12-23, bộ ghi đã gỡ; code ở commit `17719b4`): máy chủ còn giữ tick cũ, thấy tới 2026-01. Tài khoản chỉ có 38 futures
 > (swap tắt) và 3 cặp FX chỉ xem giá; không có USDJPY, XAUUSD, CFD Dow, BTC.
 
@@ -47,7 +48,7 @@ Bàn giao cho agent tiếp theo. Đọc `research/PLAN.md` trước (nguồn s�
 
 ## Bí mật và giới hạn
 
-- **Databento** (futures CME, giá hỏi 2026-12-24 bằng `metadata.get_cost`, chưa tải gì, chưa tiêu gì): khoá ở biến môi trường `DATABENTO_API_KEY`, thư viện đã cài.
+- **Databento** (futures CME, giá hỏi 2026-12-24 bằng `metadata.get_cost`; đã tải `statistics`, tiêu cộng dồn 4,30 USD theo giá báo): khoá ở biến môi trường `DATABENTO_API_KEY`, thư viện đã cài.
   `statistics` 12 futures, mọi kỳ hạn, 2010–2024 (OI, khối lượng, giá thanh toán ngày): 4,30 USD. `ohlcv-1m`: khoảng 18 USD mỗi mã 2010–2024.
   `trades` 2012–2024: GC 381, 6E 321, 6J 203 USD; ES khoảng 63–175 USD mỗi năm. `mbp-1` không rẻ hơn `trades`. Số credit còn lại phải xem trên trang tài khoản.
 - Không bao giờ in hay commit khoá. Khoá S3 Dukascopy: biến môi trường người dùng `DUKASCOPY_S3_ACCESS_KEY_ID`,
