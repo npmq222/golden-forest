@@ -25,6 +25,7 @@ OUT = ROOT / "data" / "derived" / "feature_lab"
 NY, UTC = ZoneInfo("America/New_York"), dt.timezone.utc
 FIRST, END = dt.date(2011, 9, 4), dt.date(2019, 12, 29)  # Sundays; the last week stops at the end of 2019
 CUT = int(dt.datetime(2020, 1, 1, tzinfo=UTC).timestamp() * 1000)
+YEARS = range(2011, 2020)
 BLIND_LAST = np.datetime64("2016-12-30")
 
 
@@ -51,7 +52,7 @@ def grid() -> dict[str, np.ndarray]:
 def one(sym: str) -> str:
     g = np.load(OUT / "grid.npz")
     t = g["t"]
-    b = _load_symbol_m1_raw(sym, [f"{y}-{m:02d}" for y in range(2011, 2020) for m in range(1, 13)], CUT, ROOT)
+    b = _load_symbol_m1_raw(sym, [f"{y}-{m:02d}" for y in YEARS for m in range(1, 13)], CUT, ROOT)
     c, bid, ask = (b[x].to_numpy() for x in ("close_ms", "bid_close", "ask_close"))
     mid = 0.5 * (bid + ask)
     n, j1, j0 = len(t), np.searchsorted(c, t, "right"), np.searchsorted(c, t - 300_000, "right")

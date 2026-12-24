@@ -53,21 +53,21 @@ def sharpe(v: np.ndarray) -> float:
 class Market:
     """Every weekday at 15:55 New York."""
 
-    def __init__(self, P: L.Panel) -> None:
+    def __init__(self, P: L.Panel, rates: pl.DataFrame | None = None) -> None:
         wd = (P.date.astype(int) + 3) % 7
         r = np.flatnonzero((P.minute == 955) & (wd < 5))
         self.rows, self.days, self.t = r, P.date[r], P.t[r]
         self.js = [P.s(s) for s in US]
         q = {k: P.f[k][r][:, self.js].astype(float) for k in ("bid", "ask", "bid1", "ask1", "sig")}
         m1, sp = 0.5 * (q["bid1"] + q["ask1"]), q["ask1"] - q["bid1"]
-        late = self.days >= np.datetime64("2015-01-01")
+        late = (self.days >= np.datetime64("2015-01-01")) & (self.days < np.datetime64("2020-01-01"))
         floor = np.nanmedian((sp / m1)[late], 0)
-        print("spread floor, bp", np.round(1e4 * floor, 2), "| share of 2012-2014 quotes below it", np.round(np.nanmean((sp / m1)[~late] < floor, 0), 2))
+        print("spread floor, bp", np.round(1e4 * floor, 2), "| share of 2012-2014 quotes below it", np.round(np.nanmean((sp / m1)[self.days < np.datetime64("2015-01-01")] < floor, 0), 2))
         half = 0.5 * np.maximum(sp, floor * m1)
         self.buy, self.sell, self.sig = m1 + half, m1 - half, q["sig"]
         mid = 0.5 * (q["bid"] + q["ask"])
         self.mid = np.column_stack([pl.Series(x).fill_nan(None).forward_fill(5).to_numpy().astype(float) for x in mid.T])
-        tr = pl.read_parquet(LAB / "daily" / "treasury.parquet").sort("available_ms")
+        tr = pl.read_parquet(LAB / "daily" / "treasury.parquet").sort("available_ms") if rates is None else rates
         y3 = tr["y3m"].forward_fill().to_numpy().astype(float)[np.searchsorted(tr["available_ms"].to_numpy(), self.t, "right") - 1]
         self.path = {h: self._path(h, y3) for h in HOLD}
 
@@ -113,9 +113,14 @@ def calendar(P: L.Panel, M: Market) -> dict[str, list]:
             w[np.searchsorted(M.rows, np.asarray(i)[k]), a] = np.minimum(np.nan_to_num(np.asarray(v, float)[k]), cap)
         d = np.flatnonzero((w > 0).any(1) & (M.days >= FIRST) & (np.arange(n) < n - 1))
         out[tag] = [(d, 1, w[d])]
+    out["OPX"] = expiry_weeks(M, range(2012, 2020))
+    return out
+
+
+def expiry_weeks(M: Market, years: range) -> list:
     quote = np.isfinite(M.buy).any(1)
     by: dict[int, list] = {}
-    for y in range(2012, 2020):
+    for y in years:
         for m in range(1, 13):
             x = datetime.date(y, m, 1)
             x += datetime.timedelta(days=(4 - x.weekday()) % 7 + 14)
@@ -127,13 +132,12 @@ def calendar(P: L.Panel, M: Market) -> dict[str, list]:
                 b -= 1
             if M.days[b] >= FIRST:
                 by.setdefault(e - b, []).append(b)
-    out["OPX"] = [(np.array(b), h, np.ones((len(b), len(US)))) for h, b in sorted(by.items())]
-    return out
+    return [(np.array(b), h, np.ones((len(b), len(US)))) for h, b in sorted(by.items())]
 
 
-def shuffled(M: Market, cal: dict[str, list], rng: np.random.Generator) -> dict[str, list]:
+def shuffled(M: Market, cal: dict[str, list], rng: np.random.Generator, first: np.datetime64 = FIRST) -> dict[str, list]:
     """Same trades, sizes and holding times on random days with quotes; no two trades of one effect start on the same day."""
-    ok = {h: np.flatnonzero((M.days >= FIRST) & np.isfinite(M.path[h]["cfd_real"]).all((1, 2))) for h in HOLD}
+    ok = {h: np.flatnonzero((M.days >= first) & np.isfinite(M.path[h]["cfd_real"]).all((1, 2))) for h in HOLD}
     return {k: [(rng.choice(ok[h], len(d), replace=False), h, v[rng.permutation(len(d))]) for d, h, v in t] for k, t in cal.items()}
 
 
