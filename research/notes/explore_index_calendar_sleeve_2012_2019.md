@@ -44,7 +44,7 @@ Từng năm 2012 → 2019: -0,36 / 1,26 / 2,13 / 0,24 / 1,34 / 0,46 / 1,43 / 1,5
 
 ## Khác lần trước ở đâu
 
-Lệnh thứ Hai một mình từng bị loại (InvVol 2,17 → 1,74). Ở đây bỏ DAX và gộp thêm hai hiệu ứng, nên lãi trải ra nhiều ngày hơn và cách chia InvVol không còn dồn tỷ trọng sai lúc.
+Lệnh thứ Hai một mình từng bị loại (InvVol 2,17 → 1,74). Ở đây bỏ DAX và gộp thêm hai hiệu ứng, nên có vị thế nhiều ngày hơn. Chưa kiểm vì sao InvVol đổi từ giảm sang tăng; đây là một lý do nữa để không dựa nhiều vào mức +0,25.
 Mô hình gộp sự kiện từng không ủng hộ tuần đáo hạn; phép đó hỏi cả nhóm sự kiện có khác nhau hơn may rủi không, không phải hỏi riêng nhánh này.
 
 ## Đã kiểm
