@@ -16,7 +16,7 @@
 > **Bán phần bù biến động bằng VIX futures: đóng** ([`explore_vix_premium_2007_2019.md`](research/notes/explore_vix_premium_2007_2019.md)): `+0,47`, trừ phần theo S&P còn âm.
 > **Quang không đánh BTC (2026-12-23):** chỉ tìm FX, vàng, chỉ số, trong ngày đến một tuần. Nhánh BTC đã rời danh mục (Quang duyệt 2026-12-24); 2017–2019 bỏ BTC: InvVol `+2,17`, EW `+2,03` (có BTC `+2,50`/`+2,41`).
 > **Săn phương pháp ([báo cáo](research/notes/explore_feature_hunt_2012_2019.md)):** 256 lượt thử trên 2012–2016, 22 ứng viên, 4 đạt trên 2017–2019 (may mắn cho khoảng 2), chưa cái nào đáng giao dịch.
-> Ý tưởng mới chấm bằng `goldenforest.feature_lab`; giữ làm feature: `efficiency_switch_4h`, `turnaround_tuesday`, `yield10_20d_equity` (1 ngày).
+> Ý tưởng mới chấm bằng `goldenforest.feature_lab`; ba feature từng giữ (`efficiency_switch_4h`, `turnaround_tuesday`, `yield10_20d_equity`) đều không qua 2020–2024 (`T00026`).
 > **RL và mạng chuỗi: đóng cho hướng giá** ([RL](research/notes/explore_rl_2012_2016.md), [transformer, TCN, GRU](research/notes/explore_deep_models_2012_2019.md)). Biến động 4 giờ: LightGBM là đủ.
 > **Lọc phí/biến động: đóng** ([`explore_cost_vol_filter_2012_2019.md`](research/notes/explore_cost_vol_filter_2012_2019.md)): FX2, Gotobi kém đi; đảo chiều 30 phút có lãi gộp 0,27 bp, nhỏ hơn riêng hoa hồng (0,50 bp).
 > **Nhánh lịch chỉ số Mỹ: đóng** ([`trial_T00022_T00023_index_calendar_oos_2020_2024.md`](research/notes/trial_T00022_T00023_index_calendar_oos_2020_2024.md)): Dev `+1,10`, OOS `+0,33`, danh mục chỉ thêm `0,046`.
@@ -24,6 +24,8 @@
 > **Khảo sát nguồn dự báo trước tin** ([`survey_news_forecast_sources_2026-12-24.md`](research/notes/survey_news_forecast_sources_2026-12-24.md)): không mua đồng thuận; đánh sau tin không đáng thử thêm.
 > **Dự báo CPI của Fed Cleveland so với đồng thuận: đóng** ([`trial_T00024_cpi_nowcast_gap_2013_2024.md`](research/notes/trial_T00024_cpi_nowcast_gap_2013_2024.md)): lỗ 4–5 bp mỗi kỳ ở cả hai giai đoạn.
 > **FX cuối tháng theo S&P 500: đóng** ([`trial_T00025_month_end_fx_2012_2024.md`](research/notes/trial_T00025_month_end_fx_2012_2024.md)): Dev `+8,1` bp mỗi tháng, OOS `-6,2`.
+> **22 ứng viên của đợt săn trên 2020–2024, nhánh trước ngày nghỉ, cách chia tỷ trọng mới: không nhận gì** ([`trial_T00026_T00029_hunt_finalists_preholiday.md`](research/notes/trial_T00026_T00029_hunt_finalists_preholiday.md)).
+> Đảo chiều 30 phút FX, tín hiệu mạnh nhất đến 2019, đã mất từ 2020. Để qua cổng 2,0 cần một nhánh mới không tương quan, Sharpe khoảng 1,0.
 > **MT5 Darwinex Zero: không cần ghi live** (Quang quyết 2026-12-23, bộ ghi đã gỡ; code ở commit `17719b4`): máy chủ còn giữ tick cũ, thấy tới 2026-01. Tài khoản chỉ có 38 futures
 > (swap tắt) và 3 cặp FX chỉ xem giá; không có USDJPY, XAUUSD, CFD Dow, BTC.
 
