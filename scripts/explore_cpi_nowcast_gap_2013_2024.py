@@ -47,7 +47,7 @@ def releases() -> dict[str, np.ndarray]:
     r = list(csv.DictReader(open(DATA, encoding="utf-8")))
     assert max(x["release"] for x in r) < "2025-01-01"
     for x in r:
-        assert x["published"][:10] < x["release"] and x["nowcast_date"] < x["release"], x
+        assert datetime.datetime.fromisoformat(x["published"]).timestamp() * 1000 < int(x["ts_ms"]) and x["nowcast_date"] < x["release"], x
     c, n, a = (np.array([float(x[k]) for x in r]) for k in ("consensus", "nowcast", "actual_1dp"))
     return {"date": np.array([datetime.date.fromisoformat(x["release"]) for x in r]), "gap": n - c, "sur": np.round(a - c, 10), "nowcast": n, "consensus": c, "actual": a}
 
