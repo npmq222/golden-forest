@@ -19,8 +19,8 @@
 > Ý tưởng mới chấm bằng `goldenforest.feature_lab`; giữ làm feature: `efficiency_switch_4h`, `turnaround_tuesday`, `yield10_20d_equity` (1 ngày).
 > **RL và mạng chuỗi: đóng cho hướng giá** ([RL](research/notes/explore_rl_2012_2016.md), [transformer, TCN, GRU](research/notes/explore_deep_models_2012_2019.md)). Biến động 4 giờ: LightGBM là đủ.
 > **Lọc phí/biến động: đóng** ([`explore_cost_vol_filter_2012_2019.md`](research/notes/explore_cost_vol_filter_2012_2019.md)): FX2, Gotobi kém đi; đảo chiều 30 phút có lãi gộp 0,27 bp, nhỏ hơn riêng hoa hồng (0,50 bp).
-> **Nhánh lịch chỉ số Mỹ (thứ Hai giảm + trước lễ + tuần đáo hạn): đạt trên Dev** ([`explore_index_calendar_sleeve_2012_2019.md`](research/notes/explore_index_calendar_sleeve_2012_2019.md)): Sharpe `+1,10`
-> 2012–2019, danh mục 4 nhánh 2017–2019 `+0,25`. Chưa chấm 2020–2024, chờ Quang duyệt.
+> **Nhánh lịch chỉ số Mỹ: đóng** ([`trial_T00022_T00023_index_calendar_oos_2020_2024.md`](research/notes/trial_T00022_T00023_index_calendar_oos_2020_2024.md)): Dev `+1,10`, OOS `+0,33`, danh mục chỉ thêm `0,046`.
+> Không giữ lại riêng hiệu ứng nào theo kết quả OOS. Danh mục vẫn là 4 nhánh.
 > **MT5 Darwinex Zero: không cần ghi live** (Quang quyết 2026-12-23, bộ ghi đã gỡ; code ở commit `17719b4`): máy chủ còn giữ tick cũ, thấy tới 2026-01. Tài khoản chỉ có 38 futures
 > (swap tắt) và 3 cặp FX chỉ xem giá; không có USDJPY, XAUUSD, CFD Dow, BTC.
 
@@ -56,7 +56,7 @@ Bàn giao cho agent tiếp theo. Đọc `research/PLAN.md` trước (nguồn s�
    nến phút 22 mã feature; số liệu ngày; DXY tổng hợp; lịch tin 4.591 sự kiện.
 3. Kiểm tra dữ liệu — xong: ngày xấu `research/calendar/bad_days.csv`; miền phát triển chốt **2015–2024** (chỉ số
    trước 2015 không có spread hoặc mất đầu phiên cash).
-4. Engine và công cụ — xong: `fill.py` (khớp lệnh trên tick, có simulator tham chiếu), `continuous_sim.py` (tái cân bằng liên tục có buffer, có tham chiếu scalar), `backtest.py`, `trials.py` (sổ trial chỉ ghi thêm, hiện **`21` trial `T00001`–`T00021`**), `stats.py` (cụm, bootstrap), `events.py` (cú sốc họ B), `ticks.py`. **`94/94` test pass.**
+4. Engine và công cụ — xong: `fill.py` (khớp lệnh trên tick, có simulator tham chiếu), `continuous_sim.py` (tái cân bằng liên tục có buffer, có tham chiếu scalar), `backtest.py`, `trials.py` (sổ trial chỉ ghi thêm, hiện **`23` trial `T00001`–`T00023`**), `stats.py` (cụm, bootstrap), `events.py` (cú sốc họ B), `ticks.py`. **`94/94` test pass.**
 5. **Thăm dò — đang làm.**
    - Xong: mô tả 2015–2019 (`research/notes/describe_2015_2019.md`).
    - Xong v1 (2026-12-20, `research/notes/features_ic_cv_2015_2019.md`) + Red-Team Audit & brainstorm 4 subagent
