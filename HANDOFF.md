@@ -1,4 +1,4 @@
-# HANDOFF (2026-12-23)
+# HANDOFF (2026-12-24)
 
 > **Đọc trước:** [`research/notes/review_2026-12-23.md`](research/notes/review_2026-12-23.md) — review các commit 20–22/12 và lộ trình
 > Tầng 1/2/3. Số liệu tái lập đúng, nhưng Sharpe `+1,94` của 5 trụ cột là số sau chọn lọc (ước lượng thô sau khi trừ chọn lọc: `+1,2`).
@@ -6,13 +6,15 @@
 > sớm; tiếp tục thăm dò, ghi đủ trial.
 > **Lộ trình ML:** [`research/notes/ml_roadmap_2026-12-23.md`](research/notes/ml_roadmap_2026-12-23.md) — mọi hướng ML theo từng công đoạn, xếp hạng, và **11 lỗi cần sửa**.
 > Nặng nhất: swap bỏ qua lãi suất EUR (thổi lãi FX2 OOS), vàng bị tính phí như FX, `blkP` của script INT1 vô nghĩa. **Bốn lỗi này đã sửa.**
-> **Số mới nhất (2026-12-23, `T00019`–`T00020`):** [`fixes_rescore_2026-12-23.md`](research/notes/fixes_rescore_2026-12-23.md) — 5 nhánh OOS `cfd_real` InvVol `+1,829`, EW `+1,673`,
+> **Danh mục hiện tại: 4 nhánh, không BTC (2026-12-24, `T00021`, [báo cáo](research/notes/trial_T00021_no_btc_oos_2020_2024.md)):** FX2 + Gotobi + PF_CORE3 + PRE_CPI,
+> OOS `cfd_real` InvVol `+1,71`, EW `+1,50`, chưa qua cổng 2,0. Mốc so sánh cho nhánh mới là bản này.
+> **Bản 5 nhánh có BTC (2026-12-23, `T00019`–`T00020`):** [`fixes_rescore_2026-12-23.md`](research/notes/fixes_rescore_2026-12-23.md) — 5 nhánh OOS `cfd_real` InvVol `+1,829`, EW `+1,673`,
 > thay cho `+1,944`/`+1,748`. FX2 `+0,78` thua luật carry không ML `+1,09`: **không gọi FX2 là nhánh ML nữa**.
 > **Mô hình sự kiện gộp (Dev 2011–2019): đóng**, xem [`explore_pooled_events_2011_2019.md`](research/notes/explore_pooled_events_2011_2019.md). Mọi thử nghiệm Dev mới dùng
 > `goldenforest.validate` (lịch giả, nhãn dịch, so cặp) và ghi một dòng vào `research/dev_ledger.jsonl` bằng `log_dev`.
 > **Chỉnh khối lượng theo biến động: không áp dụng** ([`explore_vol_sizing_2015_2019.md`](research/notes/explore_vol_sizing_2015_2019.md)); `goldenforest.volforecast` giữ cho chi phí và nhãn.
 > **Bán phần bù biến động bằng VIX futures: đóng** ([`explore_vix_premium_2007_2019.md`](research/notes/explore_vix_premium_2007_2019.md)): `+0,47`, trừ phần theo S&P còn âm.
-> **Quang không đánh BTC (2026-12-23):** chỉ tìm FX, vàng, chỉ số, trong ngày đến một tuần. Danh mục 2017–2019 bỏ BTC: InvVol `+2,17`, EW `+2,03` (có BTC `+2,50`/`+2,41`).
+> **Quang không đánh BTC (2026-12-23):** chỉ tìm FX, vàng, chỉ số, trong ngày đến một tuần. Nhánh BTC đã rời danh mục (Quang duyệt 2026-12-24); 2017–2019 bỏ BTC: InvVol `+2,17`, EW `+2,03` (có BTC `+2,50`/`+2,41`).
 > **Săn phương pháp ([báo cáo](research/notes/explore_feature_hunt_2012_2019.md)):** 256 lượt thử trên 2012–2016, 22 ứng viên, 4 đạt trên 2017–2019 (may mắn cho khoảng 2), chưa cái nào đáng giao dịch.
 > Ý tưởng mới chấm bằng `goldenforest.feature_lab`; giữ làm feature: `efficiency_switch_4h`, `turnaround_tuesday`, `yield10_20d_equity` (1 ngày).
 > **RL và mạng chuỗi: đóng cho hướng giá** ([RL](research/notes/explore_rl_2012_2016.md), [transformer, TCN, GRU](research/notes/explore_deep_models_2012_2019.md)). Biến động 4 giờ: LightGBM là đủ.
@@ -51,7 +53,7 @@ Bàn giao cho agent tiếp theo. Đọc `research/PLAN.md` trước (nguồn s�
    nến phút 22 mã feature; số liệu ngày; DXY tổng hợp; lịch tin 4.591 sự kiện.
 3. Kiểm tra dữ liệu — xong: ngày xấu `research/calendar/bad_days.csv`; miền phát triển chốt **2015–2024** (chỉ số
    trước 2015 không có spread hoặc mất đầu phiên cash).
-4. Engine và công cụ — xong: `fill.py` (khớp lệnh trên tick, có simulator tham chiếu), `continuous_sim.py` (tái cân bằng liên tục có buffer, có tham chiếu scalar), `backtest.py`, `trials.py` (sổ trial chỉ ghi thêm, hiện **`18` trial `T00001`–`T00018`**), `stats.py` (cụm, bootstrap), `events.py` (cú sốc họ B), `ticks.py`. **`94/94` test pass.**
+4. Engine và công cụ — xong: `fill.py` (khớp lệnh trên tick, có simulator tham chiếu), `continuous_sim.py` (tái cân bằng liên tục có buffer, có tham chiếu scalar), `backtest.py`, `trials.py` (sổ trial chỉ ghi thêm, hiện **`21` trial `T00001`–`T00021`**), `stats.py` (cụm, bootstrap), `events.py` (cú sốc họ B), `ticks.py`. **`94/94` test pass.**
 5. **Thăm dò — đang làm.**
    - Xong: mô tả 2015–2019 (`research/notes/describe_2015_2019.md`).
    - Xong v1 (2026-12-20, `research/notes/features_ic_cv_2015_2019.md`) + Red-Team Audit & brainstorm 4 subagent
