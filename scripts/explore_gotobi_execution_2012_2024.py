@@ -4,6 +4,7 @@ Gotobi sleeve (short USDJPY 09:55 -> 15:00 Tokyo) on real ticks: how much does t
     python scripts/explore_gotobi_execution_2012_2024.py [--log]
 
 A. Delay of 0.2, 1, 2, 5, 15, 30, 60 seconds between 09:55:00 and the market entry (the sleeve uses 1 s). Description only, nothing is chosen.
+   Added after the first run, also description only: orders sent early and filled 30, 10, 5, 2, 0 seconds before 09:55:00 (negative delays).
 B. Calendar. The sleeve takes days 5, 10, ..., 30 and moves a weekend date to Friday, but ignores Japanese holidays. The payment convention moves a date that is
    not a Japanese bank day to the bank day before. New calendar: exactly that (Tokyo exchange sessions as bank days). Same days skipped as in the sleeve.
    Rule, committed before the run: the new calendar replaces the old one only if, on 2012-2019 AND on 2020-2024, its daily Sharpe is higher, and over 2012-2024 the added
@@ -32,7 +33,7 @@ from goldenforest.fill import Costs, Order, rollovers, simulate  # noqa: E402
 from goldenforest.validate import log_dev  # noqa: E402
 
 TOKYO = ZoneInfo("Asia/Tokyo")
-DELAYS = (200, 1000, 2000, 5000, 15000, 30000, 60000)
+DELAYS = (-30000, -10000, -5000, -2000, 0, 200, 1000, 2000, 5000, 15000, 30000, 60000)
 FIRST, LAST = dt.date(2012, 1, 1), dt.date(2024, 12, 31)
 FIVES = (5, 10, 15, 20, 25, 30)
 PERIODS = (("2012-2019", 2012, 2019), ("2020-2024", 2020, 2024))
@@ -93,7 +94,7 @@ def main(do_log: bool) -> None:
     sig = 1e4 * P.sig[k, P.s("USDJPY")].astype(float)
     a, b = np.array([old_calendar(d) for d in t["date"]]), np.array([d in new for d in t["date"]])
     yr = np.array([d.year for d in t["date"]])
-    grid = np.arange(np.datetime64(FIRST), np.datetime64(LAST) + 1)
+    grid = np.arange(np.datetime64(FIRST), np.datetime64(LAST) + np.timedelta64(1, "D"))
     grid = grid[np.is_busday(grid)]
     gy = grid.astype("datetime64[Y]").astype(int) + 1970
     pos = np.searchsorted(grid, t["date"].to_numpy().astype("datetime64[D]"))
