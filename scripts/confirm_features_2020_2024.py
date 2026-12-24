@@ -79,7 +79,7 @@ def panel() -> None:
         if p.suffix == ".parquet":
             old = pl.read_parquet(p)
             new = pl.read_parquet(ROOT / "data" / "daily" / p.name).filter(pl.col("available_ms") < CUT)
-            same = new.filter(pl.col("available_ms") <= old["available_ms"].max()).sort("available_ms").select(old.columns).equals(old.sort("available_ms"))
+            same = new.filter(pl.col("available_ms").is_between(old["available_ms"].min(), old["available_ms"].max())).sort("available_ms").select(old.columns).equals(old.sort("available_ms"))
             new.write_parquet(OUT / "daily" / p.name)
             print(p.name, "rows", len(old), "->", len(new), "same to 2019:", same)
         else:
