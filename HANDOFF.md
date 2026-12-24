@@ -19,6 +19,8 @@
 > Ý tưởng mới chấm bằng `goldenforest.feature_lab`; giữ làm feature: `efficiency_switch_4h`, `turnaround_tuesday`, `yield10_20d_equity` (1 ngày).
 > **RL và mạng chuỗi: đóng cho hướng giá** ([RL](research/notes/explore_rl_2012_2016.md), [transformer, TCN, GRU](research/notes/explore_deep_models_2012_2019.md)). Biến động 4 giờ: LightGBM là đủ.
 > **Lọc phí/biến động: đóng** ([`explore_cost_vol_filter_2012_2019.md`](research/notes/explore_cost_vol_filter_2012_2019.md)): FX2, Gotobi kém đi; đảo chiều 30 phút có lãi gộp 0,27 bp, nhỏ hơn riêng hoa hồng (0,50 bp).
+> **Nhánh lịch chỉ số Mỹ (thứ Hai giảm + trước lễ + tuần đáo hạn): đạt trên Dev** ([`explore_index_calendar_sleeve_2012_2019.md`](research/notes/explore_index_calendar_sleeve_2012_2019.md)): Sharpe `+1,10`
+> 2012–2019, danh mục 4 nhánh 2017–2019 `+0,25`. Chưa chấm 2020–2024, chờ Quang duyệt.
 > **MT5 Darwinex Zero: không cần ghi live** (Quang quyết 2026-12-23, bộ ghi đã gỡ; code ở commit `17719b4`): máy chủ còn giữ tick cũ, thấy tới 2026-01. Tài khoản chỉ có 38 futures
 > (swap tắt) và 3 cặp FX chỉ xem giá; không có USDJPY, XAUUSD, CFD Dow, BTC.
 
