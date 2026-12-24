@@ -87,7 +87,7 @@ khoảng này cũng lấy từ bootstrap theo tuần và chưa so với nhãn d�
 |---|---|---|
 | Thêm loại sự kiện (ISM, UMich, BoE, đấu giá, đáo hạn) và năm 2011–2014 | **Làm trước** | Tăng mẫu cho mô hình gộp |
 | Đếm mẫu độc lập, không đếm dòng | **Làm trước** | 92–98 nghìn dòng 5 phút chỉ tương đương khoảng 4 nghìn nhãn [S] |
-| Chỉ giao dịch khi spread/biến động ở nhóm rẻ nhất | Thử | Canopy: 2,06 → 3,09, giai đoạn hai 2,69 [S] |
+| Chỉ giao dịch khi spread/biến động ở nhóm rẻ nhất | Đóng (2026-12-24) | Không nhánh nào đạt. Số của Canopy (2,06 → 3,09, giai đoạn hai 2,69) là lọc theo khối lượng giao dịch, chỉ tương tự |
 | Lãi suất chính sách từng nước (ECB, BIS) | **Làm trước** | Cần để sửa swap, miễn phí |
 | FX và vàng 2012–2014 để kiểm độ bền | Thử | Làm IC FX2 gần như biến mất [S] |
 | Thêm 2012–2014 vào tập học FX2 | Đóng | IC -0,03 [S] |
@@ -174,7 +174,7 @@ khoảng này cũng lấy từ bootstrap theo tuần và chưa so với nhãn d�
 3. **[Xong, đóng: không hơn lịch giả, [báo cáo](explore_pooled_events_2011_2019.md)]** **Mô hình sự kiện gộp:** loại sự kiện × nhóm tài sản, 2011–2019, co về trung bình nhóm, bỏ từng loại sự kiện ra để kiểm. Dừng: nếu tương quan dự báo thấp hơn mốc 95%
    của ngày sự kiện giả.
 4. **[Xong, không áp dụng: Sharpe gộp giảm 0,23, [báo cáo](explore_vol_sizing_2015_2019.md)]** **Biến động HAR + một đơn vị rủi ro cho mọi nhánh.** Dừng: nếu Sharpe gộp tăng dưới 0,05 thì chỉ giữ cho chi phí và nhãn.
-5. **Lọc theo spread/biến động rẻ nhất**, một ngưỡng cố định. Dừng: nếu không hơn phân vị 90 của các tập con ngẫu nhiên cùng số lệnh ở cả hai nửa Dev.
+5. **[Xong, không áp dụng: không nhánh nào đạt, [báo cáo](explore_cost_vol_filter_2012_2019.md)]** **Lọc theo spread/biến động rẻ nhất**, một ngưỡng cố định. Dừng: nếu không hơn phân vị 90 của các tập con ngẫu nhiên cùng số lệnh ở cả hai nửa Dev.
 6. **[Đề xuất bỏ, 2026-12-23: xu hướng, xếp hạng chéo và ML chậm trên cùng 49 mã đã âm]** **Một lần chạy mô hình tuyến tính ràng buộc dấu trên 20+ tài sản.** Dừng: nếu không thắng cách cộng dấu đều trong 4/5 năm thì đóng ML đoán hướng ngày.
 
 ## 6. Giới hạn
