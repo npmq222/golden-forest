@@ -26,6 +26,7 @@ import csv
 import datetime
 import json
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -79,7 +80,7 @@ def window_returns(sym: str) -> dict[str, dict[datetime.date, tuple[float, float
         import polars as pl
         from goldenforest.features import months_between
         from goldenforest.features_1m import load_m1_ohlc
-        df = load_m1_ohlc(sym, months_between("2013-01", "2024-12")).filter(pl.col("ts_ms") < ny_ms(datetime.date(2025, 1, 1), 0, 0)).sort("ts_ms")
+        df = load_m1_ohlc(sym, months_between(datetime.date(2013, 1, 1), end)).filter(pl.col("ts_ms") < ny_ms(datetime.date(2025, 1, 1), 0, 0)).sort("ts_ms")
         ts, mid, spr = (df[k].to_numpy() for k in ("ts_ms", "open", "spr"))
         bid, ask = mid - spr / 2, mid + spr / 2
     else:
@@ -100,7 +101,8 @@ def window_returns(sym: str) -> dict[str, dict[datetime.date, tuple[float, float
 
 
 def step2(d: dict[str, np.ndarray], do_record: bool) -> None:
-    ret = {s: window_returns(s) for s in (*LEGS, SPX)}
+    with ProcessPoolExecutor(4) as ex:
+        ret = dict(zip((*LEGS, SPX), ex.map(window_returns, (*LEGS, SPX))))
     rng = np.random.default_rng(0)
     yr = np.array([x.year for x in d["date"]])
     big = np.abs(d["gap"]) >= 0.05 - 1e-9
