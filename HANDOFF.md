@@ -21,6 +21,8 @@
 > **Lọc phí/biến động: đóng** ([`explore_cost_vol_filter_2012_2019.md`](research/notes/explore_cost_vol_filter_2012_2019.md)): FX2, Gotobi kém đi; đảo chiều 30 phút có lãi gộp 0,27 bp, nhỏ hơn riêng hoa hồng (0,50 bp).
 > **Nhánh lịch chỉ số Mỹ: đóng** ([`trial_T00022_T00023_index_calendar_oos_2020_2024.md`](research/notes/trial_T00022_T00023_index_calendar_oos_2020_2024.md)): Dev `+1,10`, OOS `+0,33`, danh mục chỉ thêm `0,046`.
 > Không giữ lại riêng hiệu ứng nào theo kết quả OOS. Danh mục vẫn là 4 nhánh.
+> **Khảo sát nguồn dự báo trước tin** ([`survey_news_forecast_sources_2026-12-24.md`](research/notes/survey_news_forecast_sources_2026-12-24.md)): không mua đồng thuận; đánh sau tin không đáng thử thêm.
+> Đề xuất chờ Quang duyệt: dự báo CPI của Fed Cleveland so với dự báo thị trường, đoán bất ngờ trước tin.
 > **MT5 Darwinex Zero: không cần ghi live** (Quang quyết 2026-12-23, bộ ghi đã gỡ; code ở commit `17719b4`): máy chủ còn giữ tick cũ, thấy tới 2026-01. Tài khoản chỉ có 38 futures
 > (swap tắt) và 3 cặp FX chỉ xem giá; không có USDJPY, XAUUSD, CFD Dow, BTC.
 
