@@ -41,4 +41,4 @@ Tính từ biến động và phí 2015–2024, giờ 03:00–15:00 New York, ic
 | XAUUSD | 2,69 | 0,107 | 0,075 | 0,038 |
 | S&P 500 | 1,63 | 0,054 | 0,037 | 0,018 |
 
-Dòng lệnh ước lượng từ báo giá chỉ đạt khoảng 0,025 lúc mạnh nhất và còn khoảng 0,01 ở kỳ hạn dài hơn ([`explore_1m_tk_fx_2015_2019.md`](explore_1m_tk_fx_2015_2019.md)). Lệnh khớp thật phải tốt hơn vài lần mới hoà vốn.
+Dòng lệnh ước lượng từ báo giá trên EURUSD chỉ đạt khoảng 0,025 ở 5 phút và 0,011–0,021 ở 60 phút ([`explore_1m_tk_fx_2015_2019.md`](explore_1m_tk_fx_2015_2019.md)). Lệnh khớp thật phải tốt hơn ít nhất khoảng 2 lần mới hoà vốn, và nhiều hơn thế ở vàng.
