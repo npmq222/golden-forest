@@ -23,6 +23,7 @@
 > Không giữ lại riêng hiệu ứng nào theo kết quả OOS. Danh mục vẫn là 4 nhánh.
 > **Khảo sát nguồn dự báo trước tin** ([`survey_news_forecast_sources_2026-12-24.md`](research/notes/survey_news_forecast_sources_2026-12-24.md)): không mua đồng thuận; đánh sau tin không đáng thử thêm.
 > **Dự báo CPI của Fed Cleveland so với đồng thuận: đóng** ([`trial_T00024_cpi_nowcast_gap_2013_2024.md`](research/notes/trial_T00024_cpi_nowcast_gap_2013_2024.md)): lỗ 4–5 bp mỗi kỳ ở cả hai giai đoạn.
+> **FX cuối tháng theo S&P 500: đóng** ([`trial_T00025_month_end_fx_2012_2024.md`](research/notes/trial_T00025_month_end_fx_2012_2024.md)): Dev `+8,1` bp mỗi tháng, OOS `-6,2`.
 > **MT5 Darwinex Zero: không cần ghi live** (Quang quyết 2026-12-23, bộ ghi đã gỡ; code ở commit `17719b4`): máy chủ còn giữ tick cũ, thấy tới 2026-01. Tài khoản chỉ có 38 futures
 > (swap tắt) và 3 cặp FX chỉ xem giá; không có USDJPY, XAUUSD, CFD Dow, BTC.
 
