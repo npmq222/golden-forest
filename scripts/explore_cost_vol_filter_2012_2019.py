@@ -50,6 +50,9 @@ def cost_ratio(P: L.Panel, rows: np.ndarray, syms: list[str], n: int) -> dict[st
     js = [P.s(x) for x in syms]
     lag = -(-n // 288)
     win = rows[:, None] - np.arange(6)
+    day = P.week[rows].astype(np.int64) * 5 + P.slot[rows] // 288
+    # one decision a day is one clock, even when daylight saving moves its New York time (Gotobi is fixed in Tokyo time)
+    clock = P.minute[rows] if len(np.unique(day)) < len(rows) else np.zeros(len(rows), int)
     out = {k: np.full((len(rows), len(js)), np.nan) for k in ("spr", "fc")}
     fut_row = rows + n
     inside = fut_row < len(P.t)
@@ -65,8 +68,8 @@ def cost_ratio(P: L.Panel, rows: np.ndarray, syms: list[str], n: int) -> dict[st
         y[inside] = cs[fut_row[inside] + 1] - cs[rows[inside] + 1]
         s = P.f["sig"][rows, j].astype(float)
         y = np.where(y > 0, y / s**2, np.nan)
-        for m in np.unique(P.minute[rows]):
-            z = np.flatnonzero(P.minute[rows] == m)
+        for m in np.unique(clock):
+            z = np.flatnonzero(clock == m)
             e = FXF._ewm(y[z][:, None], HL)[:, 0]
             cnt = np.cumsum(np.isfinite(y[z]))
             e[cnt < 40] = np.nan
@@ -75,7 +78,6 @@ def cost_ratio(P: L.Panel, rows: np.ndarray, syms: list[str], n: int) -> dict[st
             out["fc"][z, a] = 1e4 * s[z] * np.sqrt(f)
     fee = 2 * np.array([L.COMMISSION_BP[L.kind(x)] for x in syms])
     c = (out["spr"] + fee) / out["fc"]
-    day = P.week[rows].astype(np.int64) * 5 + P.slot[rows] // 288
     u, first = np.unique(day, return_index=True)
     first = np.r_[first, len(rows)]
     thr = np.full(len(rows), np.nan)
@@ -161,7 +163,7 @@ def sharpe(v: np.ndarray) -> float:
     return float(v.mean() / v.std(ddof=1) * np.sqrt(252))
 
 
-def run(P: L.Panel) -> None:
+def run(P: L.Panel, note: str = "") -> None:
     import run_trial_int1_btc_fomc_oos as A
 
     from goldenforest.validate import log_dev
@@ -230,17 +232,18 @@ def run(P: L.Panel) -> None:
             verdict[name] = (all(passed) and gain.mean() >= 0.05, res, round(float(gain.mean()), 2))
         print(f"  {name}: {'PASS' if verdict[name][0] else 'fail'}")
     log_dev("COST_VOL_FILTER", "scripts/explore_cost_vol_filter_2012_2019.py", 3, "FX2 2017-2019, Gotobi 2015-2019, half-hour reversal 2012-2019",
-            "; ".join(f"{k} {'pass' if v[0] else 'fail'} halves {v[1]} portfolio {v[2]}" for k, v in verdict.items()))
+            "; ".join(f"{k} {'pass' if v[0] else 'fail'} halves {v[1]} portfolio {v[2]}" for k, v in verdict.items()) + note)
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--run", action="store_true")
+    ap.add_argument("--note", default="", help="added to the ledger line")
     x = ap.parse_args()
     P = L.load(LAB)
     assert P.t.max() < 1_577_836_800_000 + 1
     if x.check:
         check(P)
     if x.run:
-        run(P)
+        run(P, x.note)
